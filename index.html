@@ -60,7 +60,9 @@
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
   <!-- The "What's implemented" section fetches the README from here at runtime -->
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
+  <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
+  <link rel="preconnect" href="https://api.github.com" crossorigin>
+  <link rel="stylesheet" href="style.css?v=6">
   <script>
     // Theme button — same mechanism as the Apace panel: html.dark class +
     // localStorage("darkMode"). Runs before first paint to avoid a flash.
@@ -363,6 +365,30 @@
       </div>
     </section>
 
+    <!-- ======================= WHO MAKES APACE ========================= -->
+    <!-- Contributor cards are fetched LIVE from the GitHub API at runtime
+         by contributors.js (all ApaceProject repos, aggregated). The
+         fallback link below is static on purpose: the section stays
+         useful without JS or when the API rate-limits us. -->
+    <section id="team" class="section">
+      <div class="container">
+        <h2>Who makes Apace?</h2>
+        <p class="section-sub">
+          A community project, built in the open &mdash; everyone below has
+          pushed commits to ApaceProject.
+        </p>
+        <p class="contrib-lead">
+          Project lead: <a href="https://github.com/KotPasztet" target="_blank" rel="noopener">KotPasztet</a>
+        </p>
+        <div id="apace-contributors" aria-live="polite">
+          <div class="contrib-msg"><p>Loading contributors&hellip;</p></div>
+        </div>
+        <p class="small-note">
+          <a href="https://github.com/ApaceProject" target="_blank" rel="noopener">Full contributor stats on GitHub</a>.
+        </p>
+      </div>
+    </section>
+
     <!-- ==================== TECHNICAL DETAILS (hidden) =================== -->
     <div class="tech-wrap" id="tech-details">
       <div class="container">
@@ -528,5 +554,7 @@
   </script>
   <!-- Live "What's implemented" section — deferred, never blocks render -->
   <script src="features.js?v=4" defer></script>
+  <!-- Live "Who makes Apace?" contributor cards — deferred, never blocks render -->
+  <script src="contributors.js?v=1" defer></script>
 </body>
 </html>
