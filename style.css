@@ -1079,3 +1079,92 @@ html.theme-auto .dmb-auto { display: inline; }
     .feat-bars .bar-fill { transition: none; width: var(--w, 0%); }
     .feat-donut-fill { transition: none; stroke-dashoffset: var(--o, 326.73); }
 }
+
+/* ---------- Who makes Apace (live GitHub contributors) ---------- */
+/* Cards are rendered by contributors.js into #apace-contributors. */
+
+.contrib-lead {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: -16px 0 24px;   /* tucks the project-lead line under the .section-sub gap */
+}
+
+.contrib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+}
+
+.contrib-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 10px 14px;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.contrib-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-3px);
+    text-decoration: none;
+    color: var(--text);
+}
+
+.contrib-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;          /* circular avatars */
+    border: 3px solid var(--border-accent);
+    background: var(--surface-2);
+    image-rendering: auto;       /* photos, not pixel art */
+}
+
+.contrib-login {
+    color: var(--accent-soft);
+    font-size: 0.85rem;
+    word-break: break-word;
+}
+
+.contrib-count {
+    color: var(--lead);
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+
+.contrib-count-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* Loading / API-failure message (same look as the .feat-msg panel) */
+.contrib-msg {
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.contrib-msg p { margin: 0; }
+
+/* Subtle marker shown when a stale cache had to be used */
+.contrib-cached {
+    color: var(--disclaimer);
+    font-size: 0.75rem;
+    margin: 12px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contrib-card { transition: none; }
+    .contrib-card:hover { transform: none; }
+}
