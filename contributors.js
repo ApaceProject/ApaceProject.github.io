@@ -83,6 +83,13 @@
 
   /* ---------------- rendering ---------------- */
 
+  // Permanent per-user annotations, applied at render time so they also
+  // show up on cached data (never stored in the localStorage cache).
+  const NOTES = {
+    BitcoderCZ: 'Creator of Solace — the original architecture Apace grew ' +
+      'from. These commits are Solace work, made before the Apace split.'
+  };
+
   const cardHtml = (u) => '' +
     '<a class="contrib-card" href="' + escapeHtml(u.html_url) + '" target="_blank" rel="noopener">' +
       '<img class="contrib-avatar" src="' + escapeHtml(u.avatar_url) + '"' +
@@ -91,6 +98,9 @@
       '<span class="contrib-login">' + escapeHtml(u.login) + '</span>' +
       '<span class="contrib-count">' + u.contributions.toLocaleString('en-US') +
         '<span class="contrib-count-label">commits</span></span>' +
+      (NOTES[u.login]
+        ? '<span class="contrib-note">' + escapeHtml(NOTES[u.login]) + '</span>'
+        : '') +
     '</a>';
 
   const renderCards = (users, isStale) => {
