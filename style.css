@@ -1145,6 +1145,15 @@ html.theme-auto .dmb-auto { display: inline; }
     text-transform: uppercase;
 }
 
+/* Permanent per-user annotation (see NOTES in contributors.js) */
+.contrib-note {
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    margin-top: 2px;
+    padding: 0 4px;
+}
+
 /* Loading / API-failure message (same look as the .feat-msg panel) */
 .contrib-msg {
     background: var(--panel-tint);
