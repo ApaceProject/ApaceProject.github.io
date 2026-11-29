@@ -87,7 +87,9 @@
   // show up on cached data (never stored in the localStorage cache).
   const NOTES = {
     BitcoderCZ: 'Creator of Solace — the original architecture Apace grew ' +
-      'from. These commits are Solace work, made before the Apace split.'
+      'from. These commits are Solace work, made before the Apace split.',
+    KotPasztet: 'Founder of the Apace project — created it from day one and ' +
+      'still leads and develops it to this day.'
   };
 
   const cardHtml = (u) => '' +
