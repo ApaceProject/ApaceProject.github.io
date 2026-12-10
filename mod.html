@@ -158,9 +158,8 @@
         <div class="mod-tabs" role="tablist" aria-label="Creator Mod sections">
           <button class="mod-tab" type="button" role="tab" id="tab-overview" data-tab="panel-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
           <button class="mod-tab" type="button" role="tab" id="tab-adventures" data-tab="panel-adventures" aria-controls="panel-adventures" aria-selected="false">Adventures</button>
-          <button class="mod-tab" type="button" role="tab" id="tab-howto" data-tab="panel-howto" aria-controls="panel-howto" aria-selected="false">How to use</button>
-          <a class="mod-tab" href="trigger-builder.html" title="Open the Trigger Builder subpage">Trigger Builder <span class="tab-ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (opens a subpage)</span></a>
-          <button class="mod-tab" type="button" role="tab" id="tab-progress" data-tab="panel-progress" aria-controls="panel-progress" aria-selected="false">Progress</button>
+          <button class="mod-tab" type="button" role="tab" id="tab-docs" data-tab="panel-docs" aria-controls="panel-docs" aria-selected="false">Documentation</button>
+          <button class="mod-tab" type="button" role="tab" id="tab-whatsnew" data-tab="panel-whatsnew" aria-controls="panel-whatsnew" aria-selected="false">What&rsquo;s new</button>
         </div>
 
         <!-- ========================= TAB: OVERVIEW ========================= -->
@@ -232,8 +231,9 @@
           </p>
         </section>
 
-        <!-- ========================= TAB: HOW TO USE ======================== -->
-        <section class="tab-panel" id="panel-howto" role="tabpanel" aria-labelledby="tab-howto" hidden>
+        <!-- ======================= TAB: DOCUMENTATION ======================= -->
+        <section class="tab-panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+          <h2>How to use</h2>
           <div class="start-steps">
             <ol class="steps">
               <li>Download the mod jar from <a href="https://github.com/ApaceProject/Apace-Creator-Mod/actions/workflows/build.yml" target="_blank" rel="noopener">GitHub Actions</a> and drop it into your <code>mods</code> folder.</li>
@@ -243,14 +243,22 @@
               <li>Import the file on your panel&rsquo;s Buildplates page &mdash; and play it in Minecraft Earth.</li>
             </ol>
           </div>
+          <h2>Interactive tools</h2>
+          <div class="tool-card">
+            <div>
+              <h3>Adventure Trigger Builder</h3>
+              <p>Click your triggers together, see the command as you go, copy it into a command block &mdash; no syntax to memorize.</p>
+            </div>
+            <a class="btn-panel" href="trigger-builder.html">Open the builder</a>
+          </div>
           <p class="small-note">
             Needs Minecraft Java 1.20.4 with Fabric. Full docs on
             <a href="https://github.com/ApaceProject/Apace-Creator-Mod#readme" target="_blank" rel="noopener">GitHub</a>.
           </p>
         </section>
 
-        <!-- ========================= TAB: PROGRESS =========================== -->
-        <section class="tab-panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
+        <!-- ========================= TAB: WHAT'S NEW ========================= -->
+        <section class="tab-panel" id="panel-whatsnew" role="tabpanel" aria-labelledby="tab-whatsnew" hidden>
           <h2>What&rsquo;s new in the Creator Mod</h2>
           <!-- Live progress: mod.js fetches the mod's README and replaces the
                static list below (kept as the no-JS / offline snapshot). -->
@@ -286,10 +294,8 @@
       </div>
       <nav class="footer-links" aria-label="Footer">
         <a href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
-        <a href="index.html">Dev site</a>
         <a href="trigger-builder.html">Trigger Builder</a>
         <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
-        <a href="https://github.com/ApaceProject/Apace-Creator-Mod#readme" target="_blank" rel="noopener">Docs</a>
         <a href="#top">Back to top</a>
       </nav>
       <div class="footer-bottom">
