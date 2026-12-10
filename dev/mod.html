@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apace Creator Mod — build Minecraft Earth buildplates in Minecraft</title>
-  <meta name="description" content="A client-side Fabric mod for Minecraft Java 1.20.4: build Minecraft Earth buildplates in singleplayer Minecraft, author adventures with a trigger DSL, playtest them in place, and export .buildplate files straight into the Apace panel.">
+  <meta name="description" content="A mod for Minecraft Java: build your Minecraft Earth buildplates in regular Minecraft, export them to your Apace panel and play them in Minecraft Earth.">
   <meta name="author" content="ApaceProject">
   <link rel="canonical" href="https://apaceproject.github.io/dev/mod.html">
   <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
   <meta property="og:title" content="Apace Creator Mod">
-  <meta property="og:description" content="Build Minecraft Earth buildplates in singleplayer Minecraft and export them to Apace — right from the game menu.">
+  <meta property="og:description" content="Build Minecraft Earth buildplates in regular Minecraft and play them in Minecraft Earth.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://apaceproject.github.io/dev/mod.html">
   <meta property="og:image" content="https://apaceproject.github.io/assets/Apace_Banner.png">
@@ -127,40 +127,30 @@
   </div>
 
   <main id="main">
-    <!-- ============================== MOD HERO ============================== -->
-    <section class="section mod-page-hero">
+    <!-- ============================== MOD ============================== -->
+    <section class="section">
       <div class="container">
         <p class="section-kicker">Featured mod</p>
         <h1>Apace Creator Mod</h1>
         <p class="section-sub">
-          Build Minecraft Earth&trade; buildplates in singleplayer Minecraft
-          and export them to Apace &mdash; right from the game menu.
+          Build your Minecraft Earth&trade; buildplates in regular Minecraft,
+          export them to your panel and play them in Minecraft Earth.
         </p>
         <div class="mod-hero">
           <figure class="shot mod-shot">
-            <img src="assets/mod-buildplate.png" alt="A buildplate world inside regular Minecraft Java Edition: the plate with its build, floating over the void" width="512" height="512">
-            <figcaption>A buildplate in plain Minecraft — plate bounds, world border and the void below.</figcaption>
+            <img src="assets/mod-buildplate.png" alt="A buildplate inside regular Minecraft" width="512" height="512">
           </figure>
           <div class="app-hero-copy">
-            <h3>One client-side mod, the whole creator loop</h3>
             <p>
-              Create a Buildplate world like any other world, build with full
-              vanilla tools, author Earth-style adventures with a trigger DSL,
-              playtest them in place, and export a <code>.buildplate</code> file
-              the panel imports as a playable template &mdash; no server-side
-              mod, no Fabric API required.
+              A mod for Minecraft Java. Create a buildplate world, build
+              whatever you want, add an adventure if you feel like it
+              &mdash; then export it straight to your Apace panel.
             </p>
-            <ul class="chips" aria-label="Requirements">
+            <ul class="chips" aria-label="At a glance">
               <li>Minecraft Java 1.20.4</li>
-              <li>Fabric Loader 0.15+</li>
-              <li>Java 17</li>
-              <li>Client-side only</li>
+              <li>Fabric mod</li>
+              <li>Free</li>
             </ul>
-            <div class="hero-actions app-actions">
-              <a class="btn btn-primary btn-lg" href="https://github.com/ApaceProject/Apace-Creator-Mod/actions/workflows/build.yml" target="_blank" rel="noopener">Get the latest build</a>
-              <a class="btn btn-secondary btn-lg" href="trigger-builder.html">Trigger Builder</a>
-              <a class="btn btn-ghost btn-lg" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
-            </div>
           </div>
         </div>
 
@@ -168,6 +158,7 @@
         <div class="mod-tabs" role="tablist" aria-label="Creator Mod sections">
           <button class="mod-tab" type="button" role="tab" id="tab-overview" data-tab="panel-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
           <button class="mod-tab" type="button" role="tab" id="tab-adventures" data-tab="panel-adventures" aria-controls="panel-adventures" aria-selected="false">Adventures</button>
+          <button class="mod-tab" type="button" role="tab" id="tab-howto" data-tab="panel-howto" aria-controls="panel-howto" aria-selected="false">How to use</button>
           <a class="mod-tab" href="trigger-builder.html" title="Open the Trigger Builder subpage">Trigger Builder <span class="tab-ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (opens a subpage)</span></a>
           <button class="mod-tab" type="button" role="tab" id="tab-progress" data-tab="panel-progress" aria-controls="panel-progress" aria-selected="false">Progress</button>
         </div>
@@ -179,125 +170,82 @@
               <div class="icon-box">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h3v3H2V2zm4.5 0h3v3h-3V2zM11 2h3v3h-3V2zM2 6.5h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3zM2 11h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3z"/></svg>
               </div>
-              <h3>Buildplate world type</h3>
-              <p>The world creation screen opens with the Buildplate type preselected; a Plate Size button picks 8&times;8 Small, 16&times;16 Medium or 32&times;32 Adventure. The plate is laid out on bedrock, dirt and stone &mdash; centered on (0, 0), world border exactly on the bounds, spawn on the plate, true void around it.</p>
+              <h3>Buildplate worlds</h3>
+              <p>Create a world with the Buildplate type &mdash; a clean plate, ready to build on.</p>
             </article>
             <article class="card">
               <div class="icon-box">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 1h2v6h3l-4 5-4-5h3zM1 13h14v2H1z"/></svg>
               </div>
-              <h3>Import existing buildplates</h3>
-              <p>Drop Apace buildplate files (<code>.zip</code> or <code>.buildplate</code>) into <code>.minecraft/Apace-Creator/Buildplates/</code> and pick one on the world creation screen &mdash; blocks, chests with contents, block entities, mobs and all.</p>
+              <h3>Import</h3>
+              <p>Drop in a buildplate you already have and keep building on it.</p>
             </article>
             <article class="card">
               <div class="icon-box">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M8 1l7 4.2v5.6L8 15 1 10.8V5.2L8 1zm0 3L4 6.4v3.2L8 12l4-2.4V6.4L8 4z"/></svg>
               </div>
-              <h3>Build with full vanilla tools</h3>
-              <p>The plate is an ordinary singleplayer world &mdash; everything inside the border becomes part of the buildplate, entities included, and your gamemode is never changed. WorldEdit works too.</p>
-            </article>
-            <article class="card">
-              <div class="icon-box">
-                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 1h6v2h4v11H1V3h4V1zm1 1v1h4V2H6zM2 4v9h12V4H2zm2 2h8v1H4V6zm0 2h8v1H4V8zm0 2h5v1H4v-1z"/></svg>
-              </div>
-              <h3>One hub, everything Buildplate</h3>
-              <p>The pause menu (and the title screen) has an Apace Buildplate button: current plate status, the export screen and the buildplate library &mdash; with thumbnails from each file&rsquo;s <code>preview.png</code> &mdash; live behind it.</p>
+              <h3>Build in vanilla</h3>
+              <p>It is a normal singleplayer world &mdash; your tools, your mobs, your WorldEdit.</p>
             </article>
             <article class="card">
               <div class="icon-box">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1l4 5H9v6H7V6H4l4-5zM1 13h14v2H1v-2z"/></svg>
               </div>
-              <h3>Export from the game menu</h3>
-              <p>The export screen summarizes the plate, lets you tweak the ground level and the night flag, warns about blocks Minecraft Earth cannot display, and writes a <code>.buildplate</code> (a regular ZIP) with a preview render of the whole plate inside.</p>
-            </article>
-            <article class="card">
-              <div class="icon-box">
-                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1V3zm1 3h12v8H2V6zm5 1h2v3H7V7z"/></svg>
-              </div>
-              <h3>Adventures built in</h3>
-              <p>Hidden chests, trigger rules, mobs and per-rarity loot &mdash; authored on the plate, playtested in place, validated before export. The <a href="#tab-adventures" class="mod-tab-inline">Adventures tab</a> walks the whole loop.</p>
+              <h3>Export to the panel</h3>
+              <p>One click in the game menu sends your buildplate straight to your Apace panel.</p>
             </article>
           </div>
-          <p class="small-note">
-            Getting the mod: no releases are published &mdash; grab the latest
-            jar from the
-            <a href="https://github.com/ApaceProject/Apace-Creator-Mod/actions/workflows/build.yml" target="_blank" rel="noopener">GitHub Actions build artifacts</a>
-            and drop it into <code>.minecraft/mods</code>. Full guide in the
-            <a href="https://github.com/ApaceProject/Apace-Creator-Mod#how-to-use" target="_blank" rel="noopener">README on GitHub</a>.
-          </p>
         </section>
 
         <!-- ======================== TAB: ADVENTURES ========================= -->
         <section class="tab-panel" id="panel-adventures" role="tabpanel" aria-labelledby="tab-adventures" hidden>
           <p class="section-sub">
-            Buildplates can carry a full Minecraft Earth-style adventure:
-            a hidden chest, trigger rules, mobs and per-rarity loot.
+            An adventure is a hidden chest, some rules and the mobs guarding
+            it &mdash; a welcome message, an ambush, a reward for clearing the plate.
           </p>
           <div class="grid cards-3">
-            <div class="start-steps">
-              <ol class="steps">
-                <li>Place a chest on the plate, look at it and run <code>/adventure set chest</code>.</li>
-                <li>Write trigger rules in command blocks &mdash; or generate them in the <a href="trigger-builder.html">Trigger Builder</a>.</li>
-                <li>Grab the creator wand: <code>/adventure wand</code> clicks copy copy-ready positions.</li>
-                <li>Validate with <code>/adventure check</code> and playtest with <code>/adventure start</code>.</li>
-                <li>Export &mdash; the adventure travels inside the <code>.buildplate</code> as <code>adventure.json</code>.</li>
-              </ol>
-            </div>
             <div class="codeblock">
               <div class="codeblock-head">
-                <span>Reveal the chest when the plate is cleared</span>
+                <span>Clear the plate, get the chest</span>
                 <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when mobs.cleared() then chest.appear()">Copy</button>
               </div>
               <pre><code>adventure trigger when mobs.cleared() then chest.appear()</code></pre>
             </div>
             <div class="codeblock">
               <div class="codeblock-head">
-                <span>Lever and mobs, actions chained</span>
-                <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear() + sound.play(minecraft:block.note_block.pling)">Copy</button>
+                <span>Flip a lever too</span>
+                <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear()">Copy</button>
               </div>
-              <pre><code>adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear() + sound.play(minecraft:block.note_block.pling)</code></pre>
+              <pre><code>adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear()</code></pre>
             </div>
             <div class="codeblock">
               <div class="codeblock-head">
-                <span>Guardian ambush on block break</span>
+                <span>Ambush</span>
                 <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when block.mined(-1 6 -1) then mob.spawn(minecraft:zombie, -1 8 -1, 2)">Copy</button>
               </div>
               <pre><code>adventure trigger when block.mined(-1 6 -1) then mob.spawn(minecraft:zombie, -1 8 -1, 2)</code></pre>
             </div>
-            <div class="codeblock">
-              <div class="codeblock-head">
-                <span>A welcome message</span>
-                <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when player.joined() then message.show(The old inn hides a cellar. Something stirs below...)">Copy</button>
-              </div>
-              <pre><code>adventure trigger when player.joined() then message.show(The old inn hides a cellar. Something stirs below...)</code></pre>
-            </div>
           </div>
           <p class="small-note">
-            One command block = one rule: conditions join with <code>and</code>
-            (all must hold on the same tick), actions chain with <code>+</code>
-            (run in order, exactly once per playtest). Whether the chest waits
-            for a trigger or is found by digging is inferred from your rules
-            &mdash; nothing to configure. Adventure rewards are rolled from the
-            rarity, not the chest contents: <code>/adventure check</code> notes
-            it when the marked chest holds items.
+            Rules live in command blocks, one per block &mdash; or click them together
+            in the <a href="trigger-builder.html">Trigger Builder</a>.
           </p>
+        </section>
+
+        <!-- ========================= TAB: HOW TO USE ======================== -->
+        <section class="tab-panel" id="panel-howto" role="tabpanel" aria-labelledby="tab-howto" hidden>
+          <div class="start-steps">
+            <ol class="steps">
+              <li>Download the mod jar from <a href="https://github.com/ApaceProject/Apace-Creator-Mod/actions/workflows/build.yml" target="_blank" rel="noopener">GitHub Actions</a> and drop it into your <code>mods</code> folder.</li>
+              <li>Create a new world &mdash; pick the <strong>Buildplate</strong> type and a plate size.</li>
+              <li>Build your plate. Optionally <a href="#tab-adventures">add an adventure</a>.</li>
+              <li>Press <strong>Esc</strong> &rarr; <strong>Apace Buildplate</strong> &rarr; <strong>Export</strong>.</li>
+              <li>Import the file on your panel&rsquo;s Buildplates page &mdash; and play it in Minecraft Earth.</li>
+            </ol>
+          </div>
           <p class="small-note">
-            <strong>Playtests restore everything.</strong> <code>/adventure start</code>
-            arms the adventure in place &mdash; survival mode, mobs awake, chest
-            hidden under its cover &mdash; and <code>/adventure stop</code>
-            restores the authoring world block by block, chest contents included.
-            The demo plate <code>The_Ruined_Shrine</code> in the repo&rsquo;s docs
-            is a complete reference adventure: a night plate with zombie and
-            skeleton guardians, a plate-wide <code>mobs.cleared()</code> reveal
-            and a dig-for-gold secret.
-          </p>
-          <p class="small-note">
-            Full references:
-            <a href="https://github.com/ApaceProject/Apace-Creator-Mod/blob/main/docs/adventures.md" target="_blank" rel="noopener">docs/adventures.md</a>
-            (quickstart, chest, commands, loot) and
-            <a href="https://github.com/ApaceProject/Apace-Creator-Mod/blob/main/docs/triggers.md" target="_blank" rel="noopener">docs/triggers.md</a>
-            (every condition and action, DSL and JSON forms) &mdash; or compose
-            rules visually in the <a href="trigger-builder.html">Trigger Builder</a>.
+            Needs Minecraft Java 1.20.4 with Fabric. Full docs on
+            <a href="https://github.com/ApaceProject/Apace-Creator-Mod#readme" target="_blank" rel="noopener">GitHub</a>.
           </p>
         </section>
 
@@ -317,16 +265,9 @@
             This list is a snapshot &mdash; the live version loads from the
             <a href="https://github.com/ApaceProject/Apace-Creator-Mod#whats-new" target="_blank" rel="noopener">Creator Mod README</a>.
           </p>
-          <h3>On the Apace side (dev branch)</h3>
           <p class="small-note">
-            The panel&rsquo;s <code>dev</code> branch has been moving fast &mdash;
-            friends with live shared buildplate sessions, adventure experience,
-            life-size buildplates and the passive <code>.buildplate</code> import
-            above. The dev site&rsquo;s
-            <a href="index.html#features">What&rsquo;s implemented section</a>
-            pulls its live status straight from the
-            <a href="https://github.com/ApaceProject/Apace/blob/dev/README.md" target="_blank" rel="noopener">Apace <code>dev</code> README</a>,
-            and the &ldquo;Fresh on dev&rdquo; list there details every theme.
+            The panel&rsquo;s dev branch moves too &mdash; see
+            <a href="index.html#features">What&rsquo;s implemented</a> on the dev site.
           </p>
         </section>
       </div>
@@ -410,6 +351,6 @@
     })();
   </script>
   <!-- Tabs + live progress from the mod's README — deferred, never blocks render -->
-  <script src="mod.js?v=1" defer></script>
+  <script src="mod.js?v=2" defer></script>
 </body>
 </html>

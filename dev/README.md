@@ -20,7 +20,7 @@ GitHub Pages serves `main` at the root, so the dev preview works by keeping a co
 What currently lives only on `dev`:
 
 - A **dev preview strip** on every page, so nobody mistakes `/dev` for the stable site.
-- The **featured mod page** — `mod.html`, the Apace Creator Mod with tabs (Overview / Adventures / Trigger Builder / Progress). The Trigger Builder is deliberately its own subpage (`trigger-builder.html`), not a card in a scrolling panel.
+- The **featured mod page** — `mod.html`, the Apace Creator Mod with tabs (Overview / Adventures / How to use / Trigger Builder / Progress). The Trigger Builder is deliberately its own subpage (`trigger-builder.html`, reskinned with the site stylesheet), not a card in a scrolling panel.
 - **Live progress pulled from the dev READMEs**: `features.js` on `dev` fetches the feature table from the Apace **`dev`** branch README first (main is the fallback), and the Progress tab on `mod.html` fetches the Creator Mod README's *What's new* section at runtime.
 
 ## Contributing to the site
