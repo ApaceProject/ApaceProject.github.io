@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventure Trigger Builder — Apace Creator Mod</title>
+<style>
+:root{
+  --bg:#131316;--panel:#1c1c22;--panel2:#191920;--in:#101014;--row:#202027;
+  --bd:#32323c;--bd2:#454551;
+  --tx:#e8e8ec;--mut:#9fa0ac;--dim:#70717d;
+  --grn:#46c85f;--grn-b:#6ae886;--grn-d:#1d5a2c;
+  --gold:#e9c46a;--amb:#e8b13f;--err:#ff8080;
+  --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--tx);font-family:var(--sans);
+  font-size:clamp(15px,1.5vw,17px);line-height:1.55;
+  background:radial-gradient(1100px 520px at 50% -120px,#1e2f22 0%,rgba(30,47,34,0) 70%),#131316;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(12px,3vw,32px)}
+code,.mono{font-family:var(--mono)}
+code{color:var(--grn-b);background:#10140f;border:1px solid #273229;border-radius:3px;padding:.06em .3em;overflow-wrap:anywhere}
+
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 clamp(16px,3vw,28px)}
+header .creeper{flex:0 0 auto;image-rendering:pixelated;border:3px solid #0b0b0d;box-shadow:0 4px 0 rgba(0,0,0,.45);border-radius:4px}
+h1{margin:0;font-size:clamp(1.45rem,5vw,2.3rem);line-height:1.15;letter-spacing:.02em;text-shadow:3px 3px 0 rgba(0,0,0,.55)}
+h1 .g{color:var(--grn-b)}
+.sub{margin:.35em 0 0;color:var(--mut);font-size:clamp(.85rem,2.4vw,1rem);max-width:52ch}
+
+.panel{
+  background:linear-gradient(180deg,var(--panel),#17171c);
+  border:2px solid var(--bd);border-radius:6px;
+  padding:clamp(14px,2.5vw,24px);margin:0 0 clamp(16px,3vw,28px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.03),0 4px 0 rgba(0,0,0,.35);
+}
+h2{display:flex;align-items:center;gap:.6em;margin:0 0 .55em;font-size:clamp(1.1rem,3.6vw,1.45rem);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+h2 .n{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:1.75em;height:1.75em;border-radius:4px;background:var(--grn-d);
+  border:2px solid var(--grn);color:var(--grn-b);font-size:.8em;font-family:var(--mono);text-shadow:none;
+}
+h3{margin:1.1em 0 .5em;font-size:clamp(.95rem,2.8vw,1.1rem);color:var(--grn-b);letter-spacing:.03em;text-transform:uppercase}
+.lead{margin:.2em 0 .8em;color:var(--mut)}
+.lead strong{color:var(--tx)}
+
+/* buttons */
+.btn{
+  font:inherit;font-weight:700;color:#101510;cursor:pointer;
+  background:linear-gradient(180deg,#58d46c,#38a44d);
+  border:2px solid #1b5228;border-radius:4px;
+  padding:10px 16px;min-height:44px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.26),0 3px 0 #0c1c10;
+  text-shadow:0 1px 0 rgba(255,255,255,.25);
+  transition:filter .12s ease;
+}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.26)}
+.btn:disabled{filter:grayscale(.75) brightness(.62);cursor:not-allowed;transform:none}
+.btn.add{
+  width:100%;background:linear-gradient(180deg,#3c3c45,#2b2b33);color:var(--tx);
+  border-color:var(--bd2);box-shadow:inset 0 2px 0 rgba(255,255,255,.05),inset 0 -3px 0 rgba(0,0,0,.3),0 3px 0 #0c0c0e;
+  text-shadow:0 1px 0 rgba(0,0,0,.6);
+}
+.btn.add:hover{border-color:var(--grn);color:var(--grn-b);filter:none}
+.btn.copied{background:linear-gradient(180deg,#7ce88f,#46c85f)}
+.btn.copyfail{background:linear-gradient(180deg,#e0a05a,#c07a35);border-color:#6e4620}
+.btn-del{
+  flex:0 0 auto;font:inherit;font-weight:700;width:44px;height:44px;
+  color:var(--mut);background:#24242b;border:2px solid var(--bd);border-radius:4px;cursor:pointer;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.05),0 2px 0 #0c0c0e;
+}
+.btn-del:hover{color:#ffb0b0;border-color:#8c3c3c;background:#2d1c1e}
+
+/* rows (condition/action cards) */
+.rows{display:block}
+.row{background:var(--row);border:2px solid var(--bd);border-radius:5px;padding:12px;margin-bottom:10px}
+.row-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row-head .sel{flex:1 1 230px;min-width:0}
+.badge{
+  flex:0 0 auto;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 8px;border-radius:3px;white-space:nowrap;
+}
+.badge.live{background:#12301b;color:#6ae886;border:1px solid #2c6b41}
+.badge.latched{background:#31250e;color:#e8b13f;border:1px solid #6b542c}
+.row-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.fld{min-width:0}
+.fld.wide{grid-column:1/-1}
+.lbl{display:block;font-size:.78rem;font-weight:700;color:var(--mut);margin-bottom:5px;letter-spacing:.03em;text-transform:uppercase}
+.hint{font-size:.75rem;color:var(--dim);margin:5px 0 0;line-height:1.45}
+.empty{
+  margin:0 0 10px;padding:14px;border:2px dashed var(--bd);border-radius:5px;
+  color:var(--dim);font-size:.9rem;text-align:center;
+}
+
+/* fields */
+.in,.sel{
+  width:100%;background:var(--in);color:var(--tx);border:2px solid var(--bd);border-radius:4px;
+  padding:9px 10px;font-size:16px;min-height:44px;font-family:inherit;
+}
+.sel{font-size:15px}
+.in:focus,.sel:focus{outline:2px solid var(--grn);outline-offset:1px;border-color:var(--grn)}
+.in.bad{border-color:var(--err);background:#1d1013}
+.in.mono{font-family:var(--mono);font-size:15px}
+.pos3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{display:block;font-size:.68rem;font-weight:700;color:var(--dim);margin-bottom:3px;letter-spacing:.06em}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;color:var(--tx);font-size:.92rem}
+.chk input{width:20px;height:20px;accent-color:#46c85f;flex:0 0 auto}
+.w100{width:100%}
+
+/* command preview */
+.previewBox{margin-top:16px;background:#0b0e0c;border:2px solid #2c3a2e;border-radius:5px;overflow:hidden}
+.previewHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:2px solid #223025}
+.previewHead .pt{font-weight:700;color:var(--mut);font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+pre.cmd{
+  margin:0;padding:14px;font-family:var(--mono);font-size:clamp(.8rem,2.6vw,.98rem);
+  line-height:1.75;color:#cfe8d2;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+pre.cmd .kw{color:var(--gold);font-weight:700}
+pre.cmd .fn{color:var(--grn-b);font-weight:700}
+pre.cmd .dim{color:var(--dim)}
+.errors{border-top:2px solid #223025;background:#1d1114;padding:10px 12px 12px;color:#ffc2c2;font-size:.9rem}
+.errors .errT{margin:0 0 6px;font-weight:700;color:var(--err)}
+.errors ul{margin:0;padding-left:20px}
+.errors li{margin:4px 0;overflow-wrap:anywhere}
+
+/* cheat sheet */
+details{border:2px solid var(--bd);border-radius:5px;margin:10px 0;background:#191920}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--grn);font-size:.9em;transition:transform .15s ease}
+details[open] summary::before{transform:rotate(90deg)}
+summary:hover{color:var(--grn-b)}
+details[open] summary{border-bottom:2px solid var(--bd)}
+.pad{padding:12px 14px 14px}
+.table-wrap{overflow-x:auto;margin:8px 0;border:2px solid var(--bd);border-radius:4px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:.88rem}
+th,td{padding:8px 10px;border-bottom:1px solid #2a2a32;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;background:#17171c}
+td code{white-space:nowrap}
+ul.notes{margin:.4em 0;padding-left:22px}
+ul.notes li{margin:7px 0}
+pre.ex{margin:8px 0;padding:10px 12px;background:#0b0e0c;border:2px solid #22322a;border-radius:4px;font-family:var(--mono);font-size:.85rem;color:#cfe8d2;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* how to use */
+ol.how{margin:.4em 0;padding-left:24px}
+ol.how li{margin:10px 0}
+ol.how li strong{color:var(--grn-b)}
+
+footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;line-height:1.6}
+
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (max-width:640px){
+  .row-body{grid-template-columns:1fr}
+  .previewHead{flex-direction:column;align-items:stretch}
+  .previewHead .btn{width:100%}
+  .pos3{gap:6px}
+  table{min-width:540px}
+}
+</style>
+</head>
+<body>
+<!-- ============ Site chrome — prepended when the builder became a
+     subpage of the Apace dev site. Self-contained: .tb-* only. ============ -->
+<style>
+@font-face{font-family:'MinecraftFive';src:url('assets/fonts/minecraftfive-regular.ttf') format('truetype');font-display:swap}
+.tb-topnav{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 18px;background:rgba(20,20,20,.94);border-bottom:3px solid #3a3a3a;backdrop-filter:blur(4px)}
+.tb-topnav .tb-brand{display:inline-flex;align-items:center;gap:10px;color:#e0e0e0;font-family:'MinecraftFive',system-ui,sans-serif;font-size:1.05rem;letter-spacing:.03em;text-decoration:none}
+.tb-topnav .tb-brand img{width:28px;height:28px;image-rendering:pixelated}
+.tb-topnav .tb-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto}
+.tb-topnav a.tb-link{color:#9a9ab0;text-decoration:none;font-size:.9rem}
+.tb-topnav a.tb-link:hover,.tb-topnav a.tb-brand:hover{color:#8bc34a}
+.tb-dev{display:inline-flex;align-items:center;gap:7px;color:#9a9ab0;font-size:.78rem}
+.tb-dev b{color:#8bc34a}
+.tb-dev .dot{width:8px;height:8px;border-radius:50%;background:#8bc34a;box-shadow:0 0 0 3px rgba(139,195,74,.25)}
+@media(max-width:640px){.tb-topnav .tb-links{margin-left:0}}
+</style>
+<div class="tb-topnav">
+  <a class="tb-brand" href="index.html"><img src="assets/Apace_Favicon_Compact.png" alt="">Apace</a>
+  <span class="tb-dev"><span class="dot" aria-hidden="true"></span><b>Dev preview</b></span>
+  <span class="tb-links">
+    <a class="tb-link" href="mod.html">Creator Mod</a>
+    <a class="tb-link" href="index.html">Dev site</a>
+    <a class="tb-link" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
+  </span>
+</div>
+<!-- ============ end site chrome ============ -->
+
+<div class="wrap">
+
+<header>
+  <svg class="creeper" viewBox="0 0 8 8" width="56" height="56" role="img" aria-label="Pixel creeper face" style="shape-rendering:crispEdges">
+    <rect width="8" height="8" fill="#3f9b47"/>
+    <rect x="0" y="0" width="1" height="1" fill="#54b25c"/><rect x="3" y="1" width="1" height="1" fill="#357f3d"/>
+    <rect x="7" y="0" width="1" height="1" fill="#357f3d"/><rect x="6" y="4" width="1" height="1" fill="#54b25c"/>
+    <rect x="0" y="5" width="1" height="1" fill="#357f3d"/><rect x="4" y="7" width="1" height="1" fill="#54b25c"/>
+    <rect x="2" y="0" width="1" height="1" fill="#4aa851"/><rect x="1" y="6" width="1" height="1" fill="#4aa851"/>
+    <rect x="1" y="2" width="2" height="2" fill="#0d1f10"/>
+    <rect x="5" y="2" width="2" height="2" fill="#0d1f10"/>
+    <rect x="3" y="3" width="2" height="2" fill="#0d1f10"/>
+    <rect x="2" y="4" width="1" height="3" fill="#0d1f10"/>
+    <rect x="5" y="4" width="1" height="3" fill="#0d1f10"/>
+  </svg>
+  <div>
+    <h1>Adventure <span class="g">Trigger Builder</span></h1>
+    <p class="sub">Adventure command generator (the command-block DSL) for the <strong>Apace Creator Mod</strong> (Fabric, Minecraft). Syntax matches <code>docs/triggers.md</code> 1:1. Works fully offline.</p>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 1. TRIGGER RULE BUILDER ============ -->
+<section class="panel" id="sec-trigger">
+  <h2><span class="n">1</span> Trigger rule builder</h2>
+  <p class="lead">One command block = one rule: <code>adventure trigger when &lt;conditions&gt; then &lt;actions&gt;</code>. Conditions are joined with <code>and</code> (all of them must hold <strong>on the same tick</strong>); actions are chained with <code>+</code> (they run in order, <strong>exactly once</strong> per playtest).</p>
+
+  <h3>Conditions (when)</h3>
+  <div id="condList" class="rows"></div>
+  <button id="addCondition" class="btn add" type="button">+ Add condition</button>
+
+  <h3>Actions (then)</h3>
+  <div id="actList" class="rows"></div>
+  <button id="addAction" class="btn add" type="button">+ Add action</button>
+
+  <div class="previewBox">
+    <div class="previewHead">
+      <span class="pt">Command preview (live)</span>
+      <button id="copyTrigger" class="btn" type="button">Copy</button>
+    </div>
+    <pre id="triggerPreview" class="cmd" aria-live="polite"></pre>
+    <div id="triggerErrors" class="errors" hidden></div>
+  </div>
+</section>
+
+<!-- ============ 2. HOW TO USE ============ -->
+<section class="panel" id="sec-how">
+  <h2><span class="n">2</span> How to use</h2>
+  <ol class="how">
+    <li><strong>Copy the command</strong> from the preview with the “Copy” button.</li>
+    <li>In the buildplate world, place a <strong>command block</strong> inside the plate footprint — any height works; a small “authoring nook” under the plate floor is a convenient spot.</li>
+    <li>Paste the command into the block. One block = one command: one <code>adventure trigger …</code> rule. Need more rules? Use more command blocks. A welcome message is an ordinary rule: <code>adventure trigger when player.joined() then message.show(Welcome to my adventure!)</code>.</li>
+    <li>The compiler scans the command blocks at <code>/adventure start</code> and at plate export. The rule id comes from the block’s position — <code>cb_&lt;x&gt;_&lt;y&gt;_&lt;z&gt;</code> — which is what <code>/adventure status</code> and error messages print.</li>
+    <li>Command blocks <strong>never travel into an exported plate</strong> (they are rewritten to air) — they are authoring scaffolding. Note: a block outside the plate footprint is invisible to the compiler and survives the export unscathed, so keep your authoring blocks on the plate.</li>
+    <li>Validation at <code>/adventure start</code> and at export: block specs must be known block states, mob types and sound ids must exist, and <code>block.is</code>/<code>block.replaced</code> positions must sit inside the plate bounds.</li>
+    <li>Full documentation: <strong><code>docs/triggers.md</code></strong> in the Apace Creator Mod repository.</li>
+  </ol>
+</section>
+
+<!-- ============ 3. DSL CHEAT SHEET ============ -->
+<section class="panel" id="sec-cheat">
+  <h2><span class="n">3</span> DSL cheat sheet</h2>
+
+  <details>
+    <summary>Triggers — conditions (when)</summary>
+    <div class="pad">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DSL</th><th>Kind</th><th>Fires when…</th></tr></thead>
+          <tbody>
+            <tr><td><code>block.is(x y z, &lt;block&gt;)</code></td><td><span class="badge live">live</span></td><td>The block at the position matches the block spec <em>right now</em> (subset match on properties).</td></tr>
+            <tr><td><code>block.mined(x y z)</code></td><td><span class="badge latched">latched</span></td><td>A player broke a block at the position during the playtest.</td></tr>
+            <tr><td><code>block.placed(x y z)</code></td><td><span class="badge latched">latched</span></td><td>A player placed a block at the position.</td></tr>
+            <tr><td><code>block.used(x y z)</code></td><td><span class="badge latched">latched</span></td><td>A player’s right-click on the block at the position was accepted.</td></tr>
+            <tr><td><code>block.removed(x y z)</code></td><td><span class="badge live">live</span></td><td>The position is air right now.</td></tr>
+            <tr><td><code>block.replaced(x y z, &lt;block&gt;)</code></td><td><span class="badge live">live</span></td><td>The block at the position is now the given spec.</td></tr>
+            <tr><td><code>mob.killed(&lt;uuid&gt;)</code></td><td><span class="badge latched">latched</span></td><td>That specific mob died during the playtest (the UUID is read from <code>/data get entity</code>).</td></tr>
+            <tr><td><code>mobs.cleared()</code></td><td><span class="badge live">live</span></td><td>No monsters are alive anywhere on the plate.</td></tr>
+            <tr><td><code>mobs.cleared(x1 y1 z1, x2 y2 z2)</code></td><td><span class="badge live">live</span></td><td>No monsters are alive inside the from..to box — monsters outside the area do not block the rule.</td></tr>
+            <tr><td><code>chest.found()</code></td><td><span class="badge latched">latched</span></td><td>The adventure chest’s hiding cell was mined through/uncovered.</td></tr>
+            <tr><td><code>player.joined()</code></td><td><span class="badge latched">latched</span></td><td>Any player is inside the plate bounds — true from the first tick someone is on the plate.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint"><strong>latched</strong> — the condition becomes true when the event happens during the playtest and stays true for the rest of the session (a mined block does not “un-mine” when it is replaced). <strong>live</strong> — the condition is re-checked against the world every server tick (a lever flipped back off stops matching again).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Actions (then)</summary>
+    <div class="pad">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DSL</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>chest.appear()</code></td><td>Reveals the adventure chest (per-rarity loot; idempotent — once per playtest).</td></tr>
+            <tr><td><code>block.set(x y z, &lt;block&gt;)</code></td><td>Changes the block at the position to the given spec.</td></tr>
+            <tr><td><code>block.remove(x y z)</code></td><td>Removes the block at the position (it becomes air).</td></tr>
+            <tr><td><code>mob.spawn(&lt;type&gt;, x y z, [count])</code></td><td>Spawns <code>count</code> (default 1) mobs of the entity id at the position.</td></tr>
+            <tr><td><code>sound.play(&lt;sound&gt;, [x y z])</code></td><td>Plays a sound — at the position, or to every player when the position is omitted. In the DSL volume and pitch are always 1.0 (the <code>volume</code>/<code>pitch</code> fields exist only in the JSON form).</td></tr>
+            <tr><td><code>message.show(&lt;text&gt;)</code></td><td>Shows a chat message to every player on the plate (plain text, spaces allowed).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Grammar and semantics (latched/live, AND)</summary>
+    <div class="pad">
+      <pre class="ex">adventure trigger when &lt;condition&gt; [and &lt;condition&gt;]… then &lt;action&gt; [+ &lt;action&gt;]…</pre>
+      <ul class="notes">
+        <li><strong>Parentheses guard spaces</strong> — the statement is split into words at whitespace <em>outside</em> parentheses, so coordinates are written space-separated inside the call (<code>block.mined(10 4 2)</code>) and a message is free text inside <code>message.show(...)</code>.</li>
+        <li><strong>Keyword and function names are case-insensitive</strong>; arguments are kept verbatim (block ids, sound ids and UUIDs keep their case).</li>
+        <li><strong>A leading <code>/</code> is tolerated</strong> — useful when the command is pasted from chat.</li>
+        <li><strong>AND</strong> — all conditions of one rule must hold on the same tick (latched events stay true, live checks must hold right then); each rule fires its actions exactly once per playtest, in the order they are written.</li>
+        <li><strong>Positions</strong> are the world coordinates of your buildplate world: the plate is centered on (0, 0), so x/z are plate-relative (a 16×16 plate spans <code>-8..7</code>); Y is the real height.</li>
+        <li><strong>Block specs</strong> are written the way Minecraft prints block states: id plus optional <code>[key=value,…]</code>; matching is a subset match — unlisted properties never fail the match.</li>
+      </ul>
+      <p><strong>Examples from the docs (docs/triggers.md):</strong></p>
+      <pre class="ex">adventure trigger when block.mined(-1 6 -1) then mob.spawn(minecraft:zombie, -1 8 -1, 2)</pre>
+      <pre class="ex">adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear()</pre>
+      <pre class="ex">adventure trigger when mobs.cleared(-6 6 -6, 0 12 0) then chest.appear() + sound.play(minecraft:block.note_block.pling) + message.show(Clear!)</pre>
+      <pre class="ex">adventure trigger when player.joined() then message.show(Welcome to my adventure!)</pre>
+      <pre class="ex">adventure trigger when player.joined() then message.show(The old inn hides a cellar. Something stirs below...)</pre>
+    </div>
+  </details>
+</section>
+
+<footer>
+  Unofficial authoring tool for the Apace Creator Mod — generates the DSL syntax from <code>docs/triggers.md</code>.<br>
+  A static file: no external resources, nothing is sent over the network.
+</footer>
+
+</main>
+</div>
+
+<datalist id="dl-blocks">
+  <option value="minecraft:lever[powered=true]"></option>
+  <option value="minecraft:lever[powered=false]"></option>
+  <option value="minecraft:redstone_lamp[lit=true]"></option>
+  <option value="minecraft:air"></option>
+  <option value="minecraft:cobblestone"></option>
+  <option value="minecraft:stone"></option>
+  <option value="minecraft:iron_door[half=upper,open=true]"></option>
+  <option value="minecraft:oak_trapdoor[open=true]"></option>
+</datalist>
+<datalist id="dl-mobs">
+  <option value="minecraft:zombie"></option>
+  <option value="minecraft:skeleton"></option>
+  <option value="minecraft:creeper"></option>
+  <option value="minecraft:spider"></option>
+  <option value="minecraft:drowned"></option>
+  <option value="minecraft:silverfish"></option>
+  <option value="minecraft:witch"></option>
+</datalist>
+<datalist id="dl-sounds">
+  <option value="minecraft:block.note_block.pling"></option>
+  <option value="minecraft:entity.zombie.ambient"></option>
+  <option value="minecraft:block.lever.click"></option>
+  <option value="minecraft:entity.player.levelup"></option>
+  <option value="minecraft:block.chest.open"></option>
+  <option value="minecraft:entity.experience_orb.pickup"></option>
+  <option value="minecraft:ui.toast.challenge_complete"></option>
+  <option value="minecraft:block.note_block.bass"></option>
+</datalist>
+
+<script>
+"use strict";
+/* ===== CORE-BEGIN ===== */
+const CORE = (function () {
+  "use strict";
+
+  var INT_MIN = -2147483648, INT_MAX = 2147483647;
+
+  function trim(v) { return (v === null || v === undefined) ? "" : String(v).trim(); }
+
+  /* Field validators — each returns {ok, value, error}.
+     value is the canonical form to splice into the command (always valid DSL
+     when ok === true). */
+
+  function vInt(v, what) {
+    var s = trim(v);
+    if (s === "") return { ok: false, value: "", error: what + " — the field is empty; enter an integer" };
+    var n;
+    if (/^[+-]?\d+$/.test(s)) { n = Number(s); }
+    else {
+      n = Number(s);
+      if (!Number.isInteger(n)) return { ok: false, value: s, error: what + " (\"" + s + "\") is not an integer" };
+    }
+    if (n < INT_MIN || n > INT_MAX) {
+      return { ok: false, value: s, error: what + " (\"" + s + "\") is out of the 32-bit integer range (-2147483648..2147483647)" };
+    }
+    return { ok: true, value: String(n), error: null };
+  }
+
+  function vPos(p, what) {
+    if (!p) return { ok: false, value: "", error: what + " — missing position" };
+    var r = { x: vInt(p.x, what + ": X position"), y: vInt(p.y, what + ": Y position"), z: vInt(p.z, what + ": Z position") };
+    if (!r.x.ok) return { ok: false, value: "", error: r.x.error };
+    if (!r.y.ok) return { ok: false, value: "", error: r.y.error };
+    if (!r.z.ok) return { ok: false, value: "", error: r.z.error };
+    return { ok: true, value: r.x.value + " " + r.y.value + " " + r.z.value, error: null };
+  }
+
+  function vBlockSpec(v, what) {
+    var s = trim(v);
+    if (s === "") return { ok: false, value: "", error: what + " — enter a block spec, e.g. minecraft:lever[powered=true] (the field is empty)" };
+    if (/\s/.test(s)) return { ok: false, value: s, error: what + " (\"" + s + "\") must not contain spaces — the whole spec is one argument of the call" };
+    /* a comma outside [] () would split the call's arguments (splitArgs in the parser) */
+    var depth = 0, i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (ch === "[" || ch === "(") depth++;
+      else if (ch === "]" || ch === ")") depth = Math.max(0, depth - 1);
+      else if (ch === "," && depth === 0) {
+        return { ok: false, value: s, error: what + " (\"" + s + "\") contains a comma outside brackets — it would split the call's arguments" };
+      }
+    }
+    var bracket = s.indexOf("[");
+    if (bracket < 0) {
+      if (s.indexOf("=") >= 0) return { ok: false, value: s, error: what + " (\"" + s + "\") — a stray \"=\" does not belong in a block id" };
+      return { ok: true, value: s, error: null };
+    }
+    if (s.charAt(s.length - 1) !== "]") {
+      return { ok: false, value: s, error: what + " (\"" + s + "\") — missing a closing \"]\"" };
+    }
+    var id = s.slice(0, bracket);
+    if (trim(id) === "") return { ok: false, value: s, error: what + " (\"" + s + "\") — no block id before \"[\"" };
+    if (id.indexOf("=") >= 0 || id.indexOf("[") >= 0) {
+      return { ok: false, value: s, error: what + " (\"" + s + "\") — the block id contains a stray bracket or \"=\"" };
+    }
+    var body = s.slice(bracket + 1, s.length - 1).trim();
+    if (body !== "") {
+      var pairs = body.split(",");
+      for (i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].trim();
+        var eq = pair.indexOf("=");
+        if (pair === "" || eq <= 0 || eq === pair.length - 1) {
+          return { ok: false, value: s, error: what + " (\"" + s + "\") — property \"" + pair + "\" must look like key=value" };
+        }
+        if (pair.slice(0, eq).trim() === "" || pair.slice(eq + 1).trim() === "") {
+          return { ok: false, value: s, error: what + " (\"" + s + "\") — empty key or value in property \"" + pair + "\"" };
+        }
+      }
+    }
+    return { ok: true, value: s, error: null };
+  }
+
+  function vToken(v, what, example) {
+    var s = trim(v);
+    if (s === "") return { ok: false, value: "", error: what + " — the field is empty; enter e.g. " + example };
+    if (/\s/.test(s)) return { ok: false, value: s, error: what + " (\"" + s + "\") must not contain spaces — it is one argument of the call" };
+    if (s.indexOf(",") >= 0) return { ok: false, value: s, error: what + " (\"" + s + "\") must not contain a comma — it is one argument of the call" };
+    if (s.indexOf("(") >= 0 || s.indexOf(")") >= 0) {
+      return { ok: false, value: s, error: what + " (\"" + s + "\") must not contain parentheses" };
+    }
+    return { ok: true, value: s, error: null };
+  }
+
+  function vUuid(v, what) {
+    var s = trim(v);
+    if (s === "") return { ok: false, value: "", error: what + " — enter the mob's UUID (read it with /data get entity)" };
+    if (/\s/.test(s)) return { ok: false, value: s, error: what + " — the UUID must not contain spaces" };
+    if (s.indexOf(",") >= 0) return { ok: false, value: s, error: what + " — the UUID must not contain a comma" };
+    if (s.indexOf("(") >= 0 || s.indexOf(")") >= 0) return { ok: false, value: s, error: what + " — the UUID must not contain parentheses" };
+    return { ok: true, value: s, error: null };
+  }
+
+  function vMessage(v, what) {
+    var s = trim(v);
+    if (s === "") return { ok: false, value: "", error: what + " — the message text cannot be empty" };
+    /* a comma outside parentheses: the parser splits arguments there and would cut the text */
+    var depth = 0, i, ch;
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i);
+      if (ch === "(" || ch === "[") depth++;
+      else if (ch === ")" || ch === "]") depth--;
+      if (depth < 0) {
+        return { ok: false, value: s, error: what + " — parentheses in the text are unbalanced (a \")\" or \"]\" without an opening one); tokenization would break the command into words" };
+      }
+      if (ch === "," && depth === 0) {
+        return { ok: false, value: s, error: what + " — the text contains a comma outside parentheses; the parser would cut the message at the comma — remove it or wrap it in parentheses" };
+      }
+    }
+    if (depth !== 0) {
+      return { ok: false, value: s, error: what + " — parentheses in the text are unbalanced (missing closing ones); tokenization would break the command into words" };
+    }
+    return { ok: true, value: s, error: null };
+  }
+
+  function vCount(v, what) {
+    var s = trim(v);
+    if (s === "") return { ok: true, value: null, error: null }; /* omitted → default 1 */
+    var n;
+    if (/^\d+$/.test(s)) n = Number(s);
+    else {
+      n = Number(s);
+      if (!Number.isInteger(n)) return { ok: false, value: s, error: what + " (\"" + s + "\") — the mob count must be a whole number" };
+    }
+    if (n < 1) return { ok: false, value: s, error: what + " (\"" + s + "\") — the mob count must be at least 1" };
+    if (n > INT_MAX) return { ok: false, value: s, error: what + " (\"" + s + "\") — out of the 32-bit range" };
+    return { ok: true, value: String(n), error: null };
+  }
+
+  /* Builders — a condition/action is an object in the UI form:
+     condition: {type, pos:{x,y,z}, block, uuid, area, from:{x,y,z}, to:{x,y,z}}
+     action:    {type, pos:{x,y,z}, block, mob, count, sound, usePos, text} */
+
+  function buildCondition(c, index) {
+    var where = "Condition " + index + " (" + c.type + ")", r;
+    switch (c.type) {
+      case "block.is":
+        r = vPos(c.pos, where); if (!r.ok) return { ok: false, error: r.error };
+        r = vBlockSpec(c.block, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: "block.is(" + vPos(c.pos, where).value + ", " + r.value + ")" };
+      case "block.mined":
+      case "block.placed":
+      case "block.used":
+      case "block.removed":
+        r = vPos(c.pos, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: c.type + "(" + r.value + ")" };
+      case "block.replaced":
+        r = vPos(c.pos, where); if (!r.ok) return { ok: false, error: r.error };
+        r = vBlockSpec(c.block, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: "block.replaced(" + vPos(c.pos, where).value + ", " + r.value + ")" };
+      case "mob.killed":
+        r = vUuid(c.uuid, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: "mob.killed(" + r.value + ")" };
+      case "mobs.cleared":
+        if (!c.area) return { ok: true, value: "mobs.cleared()" };
+        var f = vPos(c.from, where + ": \"from\" position");
+        if (!f.ok) return { ok: false, error: f.error };
+        var t = vPos(c.to, where + ": \"to\" position");
+        if (!t.ok) return { ok: false, error: t.error };
+        return { ok: true, value: "mobs.cleared(" + f.value + ", " + t.value + ")" };
+      case "chest.found":
+        return { ok: true, value: "chest.found()" };
+      case "player.joined":
+        return { ok: true, value: "player.joined()" };
+      default:
+        return { ok: false, error: where + ": unknown condition type \"" + c.type + "\"" };
+    }
+  }
+
+  function buildAction(a, index) {
+    var where = "Action " + index + " (" + a.type + ")", r;
+    switch (a.type) {
+      case "chest.appear":
+        return { ok: true, value: "chest.appear()" };
+      case "block.set":
+        r = vPos(a.pos, where); if (!r.ok) return { ok: false, error: r.error };
+        r = vBlockSpec(a.block, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: "block.set(" + vPos(a.pos, where).value + ", " + r.value + ")" };
+      case "block.remove":
+        r = vPos(a.pos, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: "block.remove(" + r.value + ")" };
+      case "mob.spawn":
+        r = vToken(a.mob, where + ": entity type", "minecraft:zombie"); if (!r.ok) return { ok: false, error: r.error };
+        var p = vPos(a.pos, where); if (!p.ok) return { ok: false, error: p.error };
+        var n = vCount(a.count, where + ": mob count"); if (!n.ok) return { ok: false, error: n.error };
+        return { ok: true, value: "mob.spawn(" + r.value + ", " + p.value + (n.value !== null ? ", " + n.value : "") + ")" };
+      case "sound.play":
+        r = vToken(a.sound, where + ": sound id", "minecraft:block.note_block.pling"); if (!r.ok) return { ok: false, error: r.error };
+        if (a.usePos) {
+          var sp = vPos(a.pos, where); if (!sp.ok) return { ok: false, error: sp.error };
+          return { ok: true, value: "sound.play(" + r.value + ", " + sp.value + ")" };
+        }
+        return { ok: true, value: "sound.play(" + r.value + ")" };
+      case "message.show":
+        r = vMessage(a.text, where); if (!r.ok) return { ok: false, error: r.error };
+        return { ok: true, value: "message.show(" + r.value + ")" };
+      default:
+        return { ok: false, error: where + ": unknown action type \"" + a.type + "\"" };
+    }
+  }
+
+  function buildTrigger(input) {
+    var conditions = (input && input.conditions) || [];
+    var actions = (input && input.actions) || [];
+    var errors = [], parts = [], acts = [], i, r;
+    for (i = 0; i < conditions.length; i++) {
+      r = buildCondition(conditions[i], i + 1);
+      if (r.ok) parts.push(r.value); else errors.push(r.error);
+    }
+    for (i = 0; i < actions.length; i++) {
+      r = buildAction(actions[i], i + 1);
+      if (r.ok) acts.push(r.value); else errors.push(r.error);
+    }
+    if (conditions.length === 0) errors.unshift("A trigger needs at least one condition after \"when\" — add a condition.");
+    if (actions.length === 0) errors.push("A trigger needs at least one action after \"then\" — add an action.");
+    if (errors.length) return { ok: false, value: null, errors: errors };
+    return { ok: true, value: "adventure trigger when " + parts.join(" and ") + " then " + acts.join(" + "), errors: [] };
+  }
+
+  var CONDITION_KIND = {
+    "block.is": "live", "block.mined": "latched", "block.placed": "latched",
+    "block.used": "latched", "block.removed": "live", "block.replaced": "live",
+    "mob.killed": "latched", "mobs.cleared": "live", "chest.found": "latched",
+    "player.joined": "latched"
+  };
+
+  return {
+    vInt: vInt, vPos: vPos, vBlockSpec: vBlockSpec, vToken: vToken,
+    vUuid: vUuid, vMessage: vMessage, vCount: vCount,
+    buildCondition: buildCondition, buildAction: buildAction,
+    buildTrigger: buildTrigger,
+    CONDITION_KIND: CONDITION_KIND
+  };
+})();
+/* ===== CORE-END ===== */
+</script>
+
+<script>
+"use strict";
+(function () {
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- type metadata (friendly labels, live/latched badge) ---------- */
+
+  var CONDS = {
+    "block.is":       { label: "A block is in place", kind: "live" },
+    "block.mined":    { label: "A block is mined", kind: "latched" },
+    "block.placed":   { label: "A block is placed", kind: "latched" },
+    "block.used":     { label: "A block is used", kind: "latched" },
+    "block.removed":  { label: "A block is removed", kind: "live" },
+    "block.replaced": { label: "A block is replaced", kind: "live" },
+    "mob.killed":     { label: "A specific mob is killed", kind: "latched" },
+    "mobs.cleared":   { label: "All mobs are defeated", kind: "live" },
+    "chest.found":    { label: "The chest is found", kind: "latched" },
+    "player.joined":  { label: "A player joins the adventure", kind: "latched" }
+  };
+
+  var ACTS = {
+    "chest.appear": { label: "Make the chest appear" },
+    "block.set":    { label: "Set a block" },
+    "block.remove": { label: "Remove a block" },
+    "mob.spawn":    { label: "Spawn a mob" },
+    "sound.play":   { label: "Play a sound" },
+    "message.show": { label: "Show a message in chat" }
+  };
+
+  var KIND_TXT = {
+    live: "LIVE · every tick",
+    latched: "LATCHED · stays true"
+  };
+
+  var DEFAULT_POS = { x: "0", y: "8", z: "0" };
+  var AREA_FROM = { x: "-6", y: "6", z: "-6" };
+  var AREA_TO = { x: "0", y: "12", z: "0" };
+
+  var EMPTY_TXT = {
+    cond: "No conditions yet — a trigger needs at least one condition after \"when\".",
+    act: "No actions yet — a trigger needs at least one action after \"then\"."
+  };
+
+  var state = { conditions: [], actions: [] };
+  var uidSeq = 0;
+  var lastCmd = { trigger: null };
+
+  function nextUid() { uidSeq += 1; return uidSeq; }
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /* ---------- default rows ---------- */
+
+  function defaultCondition(type) {
+    return {
+      uid: nextUid(), type: type,
+      pos: { x: DEFAULT_POS.x, y: DEFAULT_POS.y, z: DEFAULT_POS.z },
+      from: { x: AREA_FROM.x, y: AREA_FROM.y, z: AREA_FROM.z },
+      to: { x: AREA_TO.x, y: AREA_TO.y, z: AREA_TO.z },
+      block: "minecraft:lever[powered=true]",
+      uuid: "",
+      area: false
+    };
+  }
+
+  function defaultAction(type) {
+    return {
+      uid: nextUid(), type: type,
+      pos: { x: DEFAULT_POS.x, y: DEFAULT_POS.y, z: DEFAULT_POS.z },
+      block: "minecraft:redstone_lamp[lit=true]",
+      mob: "minecraft:zombie",
+      count: "",
+      sound: "minecraft:block.note_block.pling",
+      usePos: false,
+      text: ""
+    };
+  }
+
+  /* ---------- field templates ---------- */
+
+  function posField(prefix, field, pos, label) {
+    return '<div class="fld">' +
+      '<span class="lbl">' + esc(label) + '</span>' +
+      '<div class="pos3">' +
+        '<label><span class="mini">X</span><input type="number" step="1" inputmode="numeric" class="in mono" data-field="' + field + '" data-sub="x" value="' + esc(pos.x) + '" aria-label="' + esc(label) + ', X"></label>' +
+        '<label><span class="mini">Y</span><input type="number" step="1" inputmode="numeric" class="in mono" data-field="' + field + '" data-sub="y" value="' + esc(pos.y) + '" aria-label="' + esc(label) + ', Y"></label>' +
+        '<label><span class="mini">Z</span><input type="number" step="1" inputmode="numeric" class="in mono" data-field="' + field + '" data-sub="z" value="' + esc(pos.z) + '" aria-label="' + esc(label) + ', Z"></label>' +
+      '</div>' +
+      '<p class="hint">Buildplate world coordinates: x/z are plate-relative (a 16×16 plate spans -8..7), Y is the real height.</p>' +
+    '</div>';
+  }
+
+  function blockField(prefix, block) {
+    return '<div class="fld">' +
+      '<label class="lbl" for="' + prefix + '-block">Block spec</label>' +
+      '<input id="' + prefix + '-block" class="in mono" type="text" list="dl-blocks" data-field="block" value="' + esc(block) + '" placeholder="minecraft:lever[powered=true]">' +
+      '<p class="hint">The way Minecraft prints it: id + [key=value,…]. Subset matching — properties you leave out never fail the match.</p>' +
+    '</div>';
+  }
+
+  function uuidField(prefix, uuid) {
+    return '<div class="fld">' +
+      '<label class="lbl" for="' + prefix + '-uuid">Mob UUID</label>' +
+      '<input id="' + prefix + '-uuid" class="in mono" type="text" data-field="uuid" value="' + esc(uuid) + '" placeholder="e.g. 7f3d9a2e-1b4c-4d5e-9f60-2a3b4c5d6e7f">' +
+      '<p class="hint">The UUID of one specific mob — read it with /data get entity while authoring. For an ordinary “defeat all the mobs” check, pick “All mobs are defeated” instead.</p>' +
+    '</div>';
+  }
+
+  function areaToggle(row) {
+    return '<div class="fld wide">' +
+      '<label class="chk"><input type="checkbox" data-field="area"' + (row.area ? " checked" : "") + '> Limit to an area (from..to) — unchecked = the whole plate</label>' +
+    '</div>';
+  }
+
+  /* ---------- row templates ---------- */
+
+  function condHtml(row) {
+    var prefix = "c" + row.uid;
+    var body = "";
+    switch (row.type) {
+      case "block.is":
+        body = posField(prefix, "pos", row.pos, "Position (x y z)") + blockField(prefix, row.block);
+        break;
+      case "block.mined":
+      case "block.placed":
+      case "block.used":
+      case "block.removed":
+        body = posField(prefix, "pos", row.pos, "Position (x y z)");
+        break;
+      case "block.replaced":
+        body = posField(prefix, "pos", row.pos, "Position (x y z)") + blockField(prefix, row.block);
+        break;
+      case "mob.killed":
+        body = uuidField(prefix, row.uuid);
+        break;
+      case "mobs.cleared":
+        body = areaToggle(row) +
+          (row.area ? posField(prefix, "from", row.from, "Area — from (x1 y1 z1)") + posField(prefix, "to", row.to, "Area — to (x2 y2 z2)") : "");
+        break;
+      case "chest.found":
+        body = '<div class="fld wide"><p class="hint">This condition has no parameters. It latches the moment a player mines through the chest’s hiding cell — when some rule makes the chest appear, it can latch early (digging then leaves a hole), so use it for optional “you’re close!” hints rather than gating the chest.</p></div>';
+        break;
+      case "player.joined":
+        body = '<div class="fld wide"><p class="hint">This condition has no parameters. It latches on the first tick any player stands inside the plate bounds — a tester already on the plate when the playtest begins is joined from the very first tick, so this fires right after /adventure start. It is the ordinary-rule way to greet players.</p></div>';
+        break;
+    }
+    var options = "";
+    for (var k in CONDS) {
+      options += '<option value="' + k + '"' + (k === row.type ? " selected" : "") + ">" + esc(CONDS[k].label) + "</option>";
+    }
+    return '<article class="row" data-kind="cond" data-uid="' + row.uid + '">' +
+      '<div class="row-head">' +
+        '<select class="sel" data-cmd="type" aria-label="Condition type">' + options + '</select>' +
+        '<span class="badge ' + CONDS[row.type].kind + '">' + KIND_TXT[CONDS[row.type].kind] + '</span>' +
+        '<button type="button" class="btn-del" data-cmd="remove" aria-label="Remove condition" title="Remove condition">✕</button>' +
+      '</div>' +
+      '<div class="row-body">' + body + '</div>' +
+    '</article>';
+  }
+
+  function actHtml(row) {
+    var prefix = "a" + row.uid;
+    var body = "";
+    switch (row.type) {
+      case "chest.appear":
+        body = '<div class="fld wide"><p class="hint">No parameters. Reveals the adventure chest (idempotent — firing it twice reveals the chest once, once per playtest).</p></div>';
+        break;
+      case "block.set":
+        body = posField(prefix, "pos", row.pos, "Position (x y z)") + blockField(prefix, row.block);
+        break;
+      case "block.remove":
+        body = posField(prefix, "pos", row.pos, "Position (x y z)");
+        break;
+      case "mob.spawn":
+        body = '<div class="fld">' +
+            '<label class="lbl" for="' + prefix + '-mob">Entity type</label>' +
+            '<input id="' + prefix + '-mob" class="in mono" type="text" list="dl-mobs" data-field="mob" value="' + esc(row.mob) + '" placeholder="minecraft:zombie">' +
+            '<p class="hint">Entity id, e.g. minecraft:zombie — no spaces or commas.</p>' +
+          '</div>' +
+          posField(prefix, "pos", row.pos, "Position (x y z)") +
+          '<div class="fld">' +
+            '<label class="lbl" for="' + prefix + '-count">Mob count</label>' +
+            '<input id="' + prefix + '-count" class="in mono" type="number" step="1" min="1" inputmode="numeric" data-field="count" value="' + esc(row.count) + '" placeholder="1">' +
+            '<p class="hint">Optional — empty = 1.</p>' +
+          '</div>';
+        break;
+      case "sound.play":
+        body = '<div class="fld wide">' +
+            '<label class="lbl" for="' + prefix + '-sound">Sound id</label>' +
+            '<input id="' + prefix + '-sound" class="in mono" type="text" list="dl-sounds" data-field="sound" value="' + esc(row.sound) + '" placeholder="minecraft:block.note_block.pling">' +
+            '<p class="hint">A vanilla sound id. Note: in the DSL volume and pitch are always 1.0 — the volume/pitch fields exist only in the JSON form (adventure.json).</p>' +
+          '</div>' +
+          '<div class="fld wide">' +
+            '<label class="chk"><input type="checkbox" data-field="usePos"' + (row.usePos ? " checked" : "") + '> Play at a position (instead of to every player on the plate)</label>' +
+          '</div>' +
+          (row.usePos ? posField(prefix, "pos", row.pos, "Position (x y z)") : "");
+        break;
+      case "message.show":
+        body = '<div class="fld wide">' +
+            '<label class="lbl" for="' + prefix + '-text">Message text</label>' +
+            '<input id="' + prefix + '-text" class="in w100" type="text" data-field="text" value="' + esc(row.text) + '" placeholder="e.g. The pack leader is down!">' +
+            '<p class="hint">Any text with spaces; no formatting. No commas outside parentheses and no unbalanced brackets (the parser would cut or break the command).</p>' +
+          '</div>';
+        break;
+    }
+    var options = "";
+    for (var k in ACTS) {
+      options += '<option value="' + k + '"' + (k === row.type ? " selected" : "") + ">" + esc(ACTS[k].label) + "</option>";
+    }
+    return '<article class="row" data-kind="act" data-uid="' + row.uid + '">' +
+      '<div class="row-head">' +
+        '<select class="sel" data-cmd="type" aria-label="Action type">' + options + '</select>' +
+        '<button type="button" class="btn-del" data-cmd="remove" aria-label="Remove action" title="Remove action">✕</button>' +
+      '</div>' +
+      '<div class="row-body">' + body + '</div>' +
+    '</article>';
+  }
+
+  /* ---------- rendering ---------- */
+
+  function listFor(kind) {
+    return kind === "cond" ? state.conditions : state.actions;
+  }
+
+  function renderList(kind, htmlOf) {
+    var container = kind === "cond" ? $("condList") : $("actList");
+    var list = listFor(kind);
+    if (!list.length) {
+      container.innerHTML = '<p class="empty">' + esc(EMPTY_TXT[kind]) + '</p>';
+      return;
+    }
+    container.innerHTML = list.map(htmlOf).join("");
+  }
+
+  function renderAll() {
+    renderList("cond", function (r) { return condHtml(r); });
+    renderList("act", function (r) { return actHtml(r); });
+    updatePreviews();
+  }
+
+  /* ---------- preview highlighting ---------- */
+
+  var KW = { "adventure": 1, "trigger": 1, "when": 1, "then": 1, "and": 1, "+": 1 };
+
+  function tokenizeDsl(s) { /* same rule as the Java parser: whitespace outside parentheses */
+    var out = [], cur = "", depth = 0, i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charAt(i);
+      if (c === "(") depth++;
+      else if (c === ")") depth = Math.max(0, depth - 1);
+      if (/\s/.test(c) && depth === 0) { if (cur !== "") { out.push(cur); cur = ""; } }
+      else { cur += c; }
+    }
+    if (cur !== "") out.push(cur);
+    return out;
+  }
+
+  function highlightCmd(cmd) {
+    var words = tokenizeDsl(cmd);
+    return words.map(function (w) {
+      if (KW[w.toLowerCase()]) return '<span class="kw">' + esc(w) + "</span>";
+      var open = w.indexOf("(");
+      if (open > 0) return '<span class="fn">' + esc(w.slice(0, open)) + "</span>" + esc(w.slice(open));
+      return esc(w);
+    }).join(" ");
+  }
+
+  /* ---------- preview + errors ---------- */
+
+  function applyPreview(result, key) {
+    var pre = $(key + "Preview");
+    var errBox = $(key + "Errors");
+    var btn = $("copy" + key.charAt(0).toUpperCase() + key.slice(1));
+    if (result.ok) {
+      pre.innerHTML = highlightCmd(result.value);
+      errBox.hidden = true;
+      errBox.innerHTML = "";
+      btn.disabled = false;
+      lastCmd[key] = result.value;
+    } else {
+      pre.innerHTML = '<span class="dim">Fix the errors below — the valid command will appear here.</span>';
+      errBox.hidden = false;
+      errBox.innerHTML = '<p class="errT">The command is not valid DSL yet:</p><ul>' +
+        result.errors.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>";
+      btn.disabled = true;
+      lastCmd[key] = null;
+    }
+  }
+
+  function updatePreviews() {
+    applyPreview(CORE.buildTrigger({ conditions: state.conditions, actions: state.actions }), "trigger");
+  }
+
+  /* ---------- flagging invalid fields ---------- */
+
+  function markBad(input, field) {
+    var v = input.value, ok;
+    switch (field) {
+      case "pos": case "from": case "to": ok = CORE.vInt(v, "").ok; break;
+      case "block": ok = CORE.vBlockSpec(v, "").ok; break;
+      case "mob": case "sound": ok = CORE.vToken(v, "", "").ok; break;
+      case "uuid": ok = CORE.vUuid(v, "").ok; break;
+      case "text": ok = CORE.vMessage(v, "").ok; break;
+      case "count": ok = CORE.vCount(v, "").ok; break;
+      default: ok = true;
+    }
+    input.classList.toggle("bad", !ok);
+  }
+
+  /* ---------- events ---------- */
+
+  function bindList(kind) {
+    var container = kind === "cond" ? $("condList") : $("actList");
+
+    container.addEventListener("input", function (e) {
+      var t = e.target;
+      if (!t.matches("input:not([type=checkbox]), textarea")) return;
+      var rowEl = t.closest("[data-uid]");
+      if (!rowEl) return;
+      var row = listFor(rowEl.dataset.kind).find(function (r) { return r.uid === Number(rowEl.dataset.uid); });
+      if (!row) return;
+      var f = t.getAttribute("data-field");
+      if (!f) return;
+      if (t.getAttribute("data-sub")) row[f][t.getAttribute("data-sub")] = t.value;
+      else row[f] = t.value;
+      markBad(t, f);
+      updatePreviews();
+    });
+
+    container.addEventListener("change", function (e) {
+      var t = e.target;
+      var rowEl = t.closest("[data-uid]");
+      if (!rowEl) return;
+      var row = listFor(rowEl.dataset.kind).find(function (r) { return r.uid === Number(rowEl.dataset.uid); });
+      if (!row) return;
+      if (t.matches("select[data-cmd=type]")) {
+        row.type = t.value; /* other parameters stay — the card keeps its full set of fields */
+        renderAll();
+      } else if (t.matches("input[type=checkbox][data-field]")) {
+        row[t.getAttribute("data-field")] = t.checked;
+        renderAll();
+      }
+    });
+
+    container.addEventListener("click", function (e) {
+      var btnDel = e.target.closest("button[data-cmd=remove]");
+      if (!btnDel) return;
+      var rowEl = btnDel.closest("[data-uid]");
+      if (!rowEl) return;
+      var list = listFor(rowEl.dataset.kind);
+      var uid = Number(rowEl.dataset.uid);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].uid === uid) { list.splice(i, 1); break; }
+      }
+      renderAll();
+    });
+  }
+
+  function bindAdd(btnId, makeRow, containerId) {
+    $(btnId).addEventListener("click", function () {
+      var container = $(containerId);
+      var list = containerId === "condList" ? state.conditions : state.actions;
+      list.push(makeRow());
+      renderAll();
+      var rows = container.querySelectorAll(".row");
+      if (rows.length) rows[rows.length - 1].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+
+  /* ---------- copying ---------- */
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function bindCopy(btnId, key, preId) {
+    var btn = $(btnId);
+    btn.addEventListener("click", function () {
+      var cmd = lastCmd[key];
+      if (!cmd) return;
+      var original = btn.innerHTML;
+      var finished = false;
+      var done = function (ok) {
+        if (finished) return;
+        finished = true;
+        if (ok) {
+          btn.classList.add("copied");
+          btn.textContent = "Copied!";
+        } else {
+          btn.classList.add("copyfail");
+          btn.textContent = "Select the text and press Ctrl+C";
+          var pre = $(preId);
+          var range = document.createRange();
+          range.selectNodeContents(pre);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        window.setTimeout(function () {
+          btn.classList.remove("copied");
+          btn.classList.remove("copyfail");
+          btn.innerHTML = original;
+        }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(
+          function () { done(true); },
+          function () { done(legacyCopy(cmd)); }
+        );
+      } else {
+        done(legacyCopy(cmd));
+      }
+    });
+  }
+
+  /* ---------- init ---------- */
+
+  var seedCond = defaultCondition("player.joined");
+  state.conditions.push(seedCond);
+
+  var seedAct = defaultAction("message.show");
+  seedAct.text = "Welcome to my adventure!";
+  state.actions.push(seedAct);
+
+  bindList("cond");
+  bindList("act");
+  bindAdd("addCondition", function () { return defaultCondition("block.mined"); }, "condList");
+  bindAdd("addAction", function () { return defaultAction("chest.appear"); }, "actList");
+  bindCopy("copyTrigger", "trigger", "triggerPreview");
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

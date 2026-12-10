@@ -1,0 +1,1328 @@
+/* ============================================================
+   Apace landing — style.css (redesign)
+   Same panel identity (dark jungle green, pixel bevels, Minecraft
+   font) — lighter content, more air, simpler shapes.
+     bg #141414 · surface #1a1a1a · borders #3a3a3a
+     primary #3B8526 / hover #4B9736 / active #236212
+     accent text #8bc34a (hover #aed581) · headings #81c784
+     muted #9a9ab0 · lead #b0b0b0
+   ============================================================ */
+
+/* ---------- Fonts: same Minecraft Five faces the panel loads (local) ---------- */
+@font-face {
+    font-family: 'Minecraft';
+    src: url('assets/fonts/minecraftfive-regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Minecraft';
+    src: url('assets/fonts/minecraftfive-bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ---------- Tokens (Dark default) ---------- */
+:root {
+    --bg: #141414;
+    --surface: #1a1a1a;
+    --surface-2: #2a2a2a;
+    --panel-tint: rgba(0, 0, 0, 0.35);
+    --overlay: rgba(0, 0, 0, 0.68);
+    --nav-bg: rgba(20, 20, 20, 0.92);
+    --nav-mobile-bg: rgba(20, 20, 20, 0.98);
+    --footer-bg: rgba(20, 20, 20, 0.95);
+    --bg-image: url('assets/backgrounds/dark.png');
+    --btn-2: #39393B;
+    --btn-2-hover: #47484A;
+    --btn-2-active: #2A2B2C;
+    --btn-2-text: #fff;
+    --border: #3a3a3a;
+    --border-accent: #4a5d23;
+    --primary: #3B8526;
+    --primary-hover: #4B9736;
+    --primary-active: #236212;
+    --accent: #8bc34a;
+    --accent-hover: #aed581;
+    --accent-soft: #81c784;
+    --hero-glow-word: #c5e1a5;
+    --text: #e0e0e0;
+    --text-body: #d0d0d0;
+    --muted: #9a9ab0;
+    --lead: #b0b0b0;
+    --disclaimer: #707070;
+    --icon-box-bg: rgba(139, 195, 74, 0.08);
+    --code-head-bg: rgba(0, 0, 0, 0.2);
+    --track-bg: rgba(0, 0, 0, 0.45);
+    --chip-bg: rgba(0, 0, 0, 0.3);
+    --bar-alt: #55555a;
+    --glow: 0 4px 12px rgba(139, 195, 74, 0.4);
+    --shadow-card: 0 4px 0 #0a0a0a, 0 6px 16px rgba(0, 0, 0, 0.4);
+    --shadow-hero: 0 6px 0 #1a3a0a, 0 0 50px rgba(139, 195, 74, 0.12);
+    --font: 'Minecraft', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Dusk theme (html.dark) — the Apace panel's alternate theme,
+   toggled by the same .dark class + localStorage("darkMode") as the panel ---------- */
+html.dark {
+    --bg: #2b3a1f;
+    --surface: #38492a;
+    --surface-2: #2f3d24;
+    --panel-tint: rgba(40, 54, 28, 0.92);
+    --overlay: rgba(20, 30, 10, 0.35);
+    --nav-bg: rgba(40, 54, 28, 0.95);
+    --nav-mobile-bg: rgba(40, 54, 28, 0.98);
+    --footer-bg: rgba(40, 54, 28, 0.95);
+    --bg-image: linear-gradient(rgba(20, 30, 10, 0.55), rgba(20, 30, 10, 0.55)),
+        url('assets/backgrounds/light.png');
+    --btn-2: #46562f;
+    --btn-2-hover: #566b39;
+    --btn-2-active: #354421;
+    --btn-2-text: #eef0e6;
+    --border: #5a6a3a;
+    --border-accent: #6a7a45;
+    --primary: #3B8526;
+    --primary-hover: #4B9736;
+    --primary-active: #236212;
+    --accent: #cdeb8a;
+    --accent-hover: #d4ff7a;
+    --accent-soft: #cdeb8a;
+    --hero-glow-word: #d4ff7a;
+    --text: #eef0e6;
+    --text-body: #dfe4cd;
+    --muted: #a8b18a;
+    --lead: #cfd8be;
+    --disclaimer: #7d8660;
+    --icon-box-bg: rgba(206, 235, 138, 0.1);
+    --code-head-bg: rgba(0, 0, 0, 0.15);
+    --track-bg: rgba(0, 0, 0, 0.3);
+    --chip-bg: rgba(0, 0, 0, 0.25);
+    --bar-alt: #6a7a52;
+    --glow: 0 4px 12px rgba(206, 235, 138, 0.35);
+    --shadow-card: 0 6px 0 #1c2613, 0 8px 20px rgba(0, 0, 0, 0.3);
+    --shadow-hero: 0 6px 0 #24331a, 0 0 50px rgba(206, 235, 138, 0.12);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    font-size: 15px;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--bg);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Same dimming overlay the panel lays over its background art */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    pointer-events: none;
+    z-index: 0;
+}
+
+header, main, footer { position: relative; z-index: 1; }
+
+img { max-width: 100%; height: auto; image-rendering: pixelated; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.6em; }
+
+p { margin: 0 0 1em; }
+
+code {
+    background: var(--surface-2);
+    color: var(--accent);
+    padding: 2px 6px;
+    font-size: 0.85em;
+    border: 1px solid var(--border);
+    font-family: 'Courier New', Courier, monospace;
+    word-break: break-all;
+}
+
+::selection { background: var(--primary); color: #fff; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+*::-webkit-scrollbar { width: 12px; }
+*::-webkit-scrollbar-track { background: var(--bg); }
+*::-webkit-scrollbar-thumb { background: var(--primary); border: 3px solid var(--bg); }
+*::-webkit-scrollbar-thumb:hover { background: var(--primary-hover); }
+
+.container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--surface);
+    color: var(--accent);
+    padding: 8px 16px;
+    border: 3px solid var(--border);
+    z-index: 200;
+}
+.skip-link:focus { left: 8px; top: 8px; }
+
+/* ---------- Top navigation ---------- */
+.topnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--nav-bg);
+    backdrop-filter: blur(4px);
+    border-bottom: 3px solid var(--border);
+}
+
+.topnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 58px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.brand:hover { color: var(--accent-hover); text-decoration: none; }
+.brand img { width: 32px; height: 32px; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.nav-links a {
+    color: var(--lead);
+    padding: 8px 12px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+.nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+.nav-links a.nav-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: 8px;
+    border: 2px solid var(--border);
+    background: var(--btn-2);
+    color: var(--btn-2-text);
+}
+.nav-links a.nav-github:hover { background: var(--btn-2-hover); color: var(--btn-2-text); }
+.nav-links a.nav-github svg { width: 16px; height: 16px; }
+
+/* ---------- Theme toggle button (copied from the panel's .theme-btn) ---------- */
+.theme-btn {
+    background: #3B8526;
+    color: #fff;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 4px 4px 8px 4px;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
+    padding: 0 10px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.1s;
+    margin-left: 8px;
+    line-height: 1;
+    border-radius: 0;
+    font-family: inherit;
+    font-weight: 700;
+}
+
+.theme-btn:hover { background: #4B9736; border-image-source: url('assets/button-accent-hover.png'); }
+.theme-btn:active { background: #236212; border-width: 4px; border-image: url('assets/checkbox-checked-pressed.png') 4 / 4px stretch; margin-top: 4px; }
+
+/* Sun/moon/auto label swap — like the panel's dark-mode button, plus the AUTO
+   state of the light -> dark -> auto cycle; .theme-auto wins over .dark so the
+   AUTO label shows even when auto currently renders the dark palette. */
+.dmb-sun { display: none; }
+.dmb-moon { display: inline; }
+.dmb-auto { display: none; }
+html.dark .dmb-moon { display: none; }
+html.dark .dmb-sun { display: inline; }
+html.theme-auto .dmb-moon { display: none; }
+html.theme-auto .dmb-sun { display: none; }
+html.theme-auto .dmb-auto { display: inline; }
+
+.nav-toggle {
+    display: none;
+    background: none;
+    border: 2px solid var(--border);
+    padding: 8px 10px;
+    cursor: pointer;
+}
+.nav-toggle span {
+    display: block;
+    width: 22px;
+    height: 3px;
+    background: var(--accent);
+    margin: 4px 0;
+}
+
+/* ---------- Hero ---------- */
+.hero { padding: 64px 0 8px; }
+
+.hero-panel {
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 48px 28px 44px;
+    text-align: center;
+}
+
+.hero-banner {
+    display: block;
+    margin: 0 auto 24px;
+    width: 100%;
+    max-width: 720px;
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    color: var(--accent);
+    text-shadow: var(--glow);
+    margin-bottom: 14px;
+}
+
+.hero h1 .glow { color: var(--hero-glow-word); }
+
+.hero .lead {
+    color: var(--lead);
+    max-width: 560px;
+    margin: 0 auto 28px;
+    font-size: 1.08rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+/* ---------- Buttons (pixel bevel, like the panel's border-image buttons) ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border-style: solid;
+    border-width: 3px 3px 6px 3px;
+    padding: 8px 18px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:hover { text-decoration: none; }
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary-hover) var(--primary-active) var(--primary-active) var(--primary-hover);
+    color: #fff;
+}
+.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+.btn-primary:active { background: var(--primary-active); border-color: var(--primary-active); transform: translateY(2px); }
+
+.btn-secondary {
+    background: var(--btn-2);
+    border-color: var(--btn-2-hover) var(--btn-2-active) var(--btn-2-active) var(--btn-2-hover);
+    color: var(--btn-2-text);
+}
+.btn-secondary:hover { background: var(--btn-2-hover); color: var(--btn-2-text); }
+.btn-secondary:active { background: var(--btn-2-active); border-color: var(--btn-2-active); transform: translateY(2px); }
+
+.btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--lead);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-lg { padding: 11px 26px; font-size: 1rem; }
+.btn-sm { padding: 2px 10px; font-size: 0.75rem; border-width: 2px 2px 4px 2px; }
+
+.btn:disabled { opacity: 0.7; cursor: wait; }
+
+.btn-icon { width: 20px; height: 20px; }
+
+/* ---------- Sections ---------- */
+.section { padding: 64px 0 8px; }
+
+.section h2 {
+    font-size: 1.7rem;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: inline-block;
+    padding-bottom: 8px;
+    border-bottom: 3px solid var(--primary);
+    margin-bottom: 14px;
+}
+
+.section-sub {
+    color: var(--muted);
+    max-width: 640px;
+    margin-bottom: 30px;
+}
+
+/* ---------- Cards ---------- */
+.grid {
+    display: grid;
+    gap: 18px;
+}
+
+.cards-3 {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.card:hover { border-color: var(--border-accent); transform: translateY(-3px); }
+
+.card h3 {
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.card p { color: var(--text-body); font-size: 0.9rem; margin-bottom: 0; }
+
+.icon-box {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    background: var(--icon-box-bg);
+    border: 2px solid var(--border-accent);
+    margin-bottom: 14px;
+}
+
+.icon-box svg { width: 26px; height: 26px; color: var(--accent); }
+
+/* ---------- Panel screenshots ---------- */
+.shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+}
+
+.shot {
+    margin: 0;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 10px;
+}
+
+.shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border: 2px solid var(--border);
+    image-rendering: auto;
+}
+
+.shot figcaption {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* ---------- What's implemented (live README data) ---------- */
+/* Placeholder / error / loading panel */
+.feat-msg {
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.feat-msg p { margin: 0 0 8px; }
+.feat-msg p:last-of-type { margin-bottom: 0; }
+
+.feat-error { border-color: var(--border-accent); }
+
+/* Donut + bars grid */
+.feat-grid {
+    display: grid;
+    grid-template-columns: minmax(230px, 320px) 1fr;
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 18px;
+}
+
+.feat-donut {
+    background: var(--surface);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-card);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.feat-donut-wrap { position: relative; width: 168px; height: 168px; }
+
+.feat-donut-svg { width: 100%; height: 100%; display: block; }
+
+.feat-donut-svg circle {
+    fill: none;
+    stroke-width: 11;
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+}
+
+.feat-donut-track { stroke: var(--track-bg); }
+
+.feat-donut-fill {
+    stroke: var(--accent);
+    filter: drop-shadow(0 0 4px rgba(139, 195, 74, 0.45));
+    stroke-linecap: butt;
+    stroke-dasharray: 326.73;
+    stroke-dashoffset: 326.73;              /* hidden until scrolled into view */
+    transition: stroke-dashoffset 1.2s ease-out 0.15s;
+}
+
+.feat-status.animate .feat-donut-fill { stroke-dashoffset: var(--o, 326.73); }
+
+.feat-donut-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.feat-pct {
+    color: var(--accent);
+    text-shadow: var(--glow);
+    font-size: 2.2rem;
+    line-height: 1;
+}
+
+.feat-pct-label {
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.feat-total {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+/* Status bars — reuses the .bar-row / .bar-track pattern from "Why Apace" */
+.feat-bars {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px 18px;
+    display: grid;
+    gap: 12px;
+    align-content: center;
+}
+
+.feat-bars .bar-fill { width: 0; transition: width 0.9s ease-out 0.25s; }
+.feat-status.animate .feat-bars .bar-fill { width: var(--w, 0%); }
+
+.fstat-fill-done    { background: var(--accent); }
+.fstat-fill-wip     { background: #d9a520; }
+.fstat-fill-not     { background: #d95d5d; }
+
+.feat-bars-note {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 4px 0 0;
+}
+
+/* Feature table */
+.feat-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    font-size: 0.85rem;
+}
+
+.feat-table thead th {
+    text-align: left;
+    background: var(--code-head-bg);
+    border-bottom: 3px solid var(--border);
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.72rem;
+    padding: 10px 14px;
+}
+
+.feat-table tbody th,
+.feat-table tbody td {
+    padding: 9px 14px;
+    border-bottom: 2px solid var(--border);
+    vertical-align: top;
+}
+
+.feat-table tbody tr:last-child th,
+.feat-table tbody tr:last-child td { border-bottom: none; }
+
+.feat-table tbody tr:hover { background: var(--icon-box-bg); }
+
+.feat-table .feat-name {
+    color: var(--text);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.feat-note { color: var(--muted); font-size: 0.8rem; }
+
+.feat-note-empty { color: var(--disclaimer); }
+
+/* Status badges */
+.fstat {
+    display: inline-block;
+    border: 2px solid var(--border);
+    padding: 1px 8px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.fstat.s-done    { border-color: var(--accent);        color: var(--accent); }
+.fstat.s-wip     { border-color: #d9a520;              color: #d9a520; }
+.fstat.s-not     { border-color: #d95d5d;              color: #d95d5d; }
+
+/* Section footer: branch note */
+.feat-branch-note {
+    color: #d9a520;
+    font-size: 0.78rem;
+    margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+    .feat-grid { grid-template-columns: 1fr; }
+    .feat-donut { padding: 18px; }
+}
+
+@media (max-width: 620px) {
+    /* Compact table on phones: notes column collapses, tooltip carries them */
+    .feat-table .feat-col-notes { display: none; }
+    .feat-table .feat-name { white-space: normal; }
+}
+
+/* ---------- Get started ---------- */
+.start-grid { align-items: stretch; }
+
+.codeblock {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+}
+
+.codeblock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--code-head-bg);
+    border-bottom: 3px solid var(--border);
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.78rem;
+}
+
+.codeblock pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    flex-grow: 1;
+}
+
+.codeblock code {
+    display: block;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--accent);
+}
+
+.start-steps {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+}
+
+.steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 14px 44px;
+    color: var(--text-body);
+    font-size: 0.9rem;
+}
+
+.steps li:last-child { padding-bottom: 0; }
+
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid var(--primary-hover);
+    font-size: 0.85rem;
+}
+
+.small-note {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 18px;
+}
+
+/* ---------- Why Apace: speed chart ---------- */
+.chart {
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px 18px;
+    display: grid;
+    gap: 12px;
+    max-width: 760px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 52px;
+    align-items: center;
+    gap: 12px;
+}
+
+.bar-label {
+    color: var(--lead);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: right;
+}
+
+.bar-row.top .bar-label {
+    color: var(--accent);
+    text-shadow: var(--glow);
+}
+
+.bar-track {
+    background: var(--track-bg);
+    border: 2px solid var(--border);
+    height: 28px;
+    overflow: hidden;
+}
+
+.bar-row.top .bar-track { border-color: var(--border-accent); }
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(180deg, var(--primary-hover) 0 40%, var(--primary) 40% 100%);
+}
+
+.bar-fill.alt { background: var(--bar-alt); }
+
+.bar-count {
+    color: var(--accent);
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+@media (max-width: 620px) {
+    .bar-row { grid-template-columns: 104px 1fr 40px; gap: 8px; }
+    .bar-label { font-size: 0.7rem; }
+    .bar-track { height: 22px; }
+    .bar-count { font-size: 0.78rem; }
+}
+
+/* ---------- Get started: mobile app hero ---------- */
+.app-hero {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    gap: 30px;
+    align-items: center;
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 30px;
+    margin-bottom: 40px;
+}
+
+.phone-frame {
+    border: 4px solid var(--border-accent);
+    border-radius: 18px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: var(--shadow-card);
+}
+
+.phone-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: auto;
+}
+
+.app-hero-copy h3 {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1.15rem;
+    text-shadow: var(--glow);
+}
+
+.app-hero-copy p {
+    color: var(--text-body);
+    font-size: 0.92rem;
+}
+
+.badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 2px solid var(--primary-hover);
+    padding: 1px 8px;
+    margin-right: 10px;
+    vertical-align: middle;
+    transform: translateY(-2px);
+}
+
+.chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.chips li {
+    background: var(--chip-bg);
+    border: 2px solid var(--border);
+    color: var(--muted);
+    font-size: 0.76rem;
+    letter-spacing: 0.5px;
+    padding: 2px 10px;
+}
+
+/* Small footnote under the requirement chips (the RAM note) */
+.app-note {
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    margin: -10px 0 18px;
+}
+
+.app-actions { justify-content: flex-start; }
+
+.host-block h3 {
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1rem;
+    margin-bottom: 6px;
+}
+
+.host-sub {
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+/* ---------- Technical details (click-to-reveal) ---------- */
+.tech-wrap {
+    padding: 26px 0 64px;
+    text-align: center;
+}
+
+.tech-toggle .chev {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.15s;
+}
+
+.tech-toggle.open .chev { transform: rotate(90deg); }
+
+.tech-panel {
+    margin-top: 22px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 26px 24px;
+    text-align: left;
+}
+
+.tech-lead {
+    color: var(--muted);
+    max-width: 640px;
+    margin-bottom: 24px;
+}
+
+.tech-panel .card { background: var(--surface); }
+
+.tech-panel .card p { color: var(--text-body); font-size: 0.85rem; }
+
+@media (max-width: 900px) {
+    .app-hero { grid-template-columns: 1fr; padding: 20px; }
+    .phone-frame { max-width: 420px; margin: 0 auto; }
+    .app-actions .btn { flex: 1 1 auto; }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    margin-top: 72px;
+    background: var(--footer-bg);
+    border-top: 3px solid var(--border);
+    padding: 30px 0 36px;
+}
+
+.footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.footer-brand {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 420px;
+}
+
+.footer-brand img { width: 28px; height: 28px; margin-top: 3px; }
+
+.footer-brand strong {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.95rem;
+}
+
+.footer-brand p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 4px 0 0;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 18px;
+}
+
+.footer-links a {
+    color: var(--lead);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.footer-links a:hover { color: var(--accent); }
+
+.footer-bottom {
+    width: 100%;
+    border-top: 3px solid var(--border);
+    padding-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.footer-legal { flex: 1 1 540px; }
+
+.footer-legal p {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin: 0 0 6px;
+}
+
+.footer-legal .disclaimer {
+    color: var(--disclaimer);
+    font-size: 0.72rem;
+    max-width: 860px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+    .nav-toggle { display: block; }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--nav-mobile-bg);
+        border-bottom: 3px solid var(--border);
+        padding: 10px 20px 16px;
+        gap: 2px;
+    }
+
+    .nav-links.open { display: flex; }
+
+    .nav-links a { padding: 10px 4px; }
+
+    .nav-links a.nav-github {
+        margin-left: 0;
+        margin-top: 8px;
+        justify-content: center;
+    }
+
+    .nav-links .theme-btn {
+        margin-left: 0;
+        margin-top: 8px;
+        align-self: center;
+    }
+
+    .hero { padding-top: 32px; }
+    .hero-panel { padding: 28px 14px; }
+    .hero-actions .btn { flex: 1 1 100%; }
+    .section { padding-top: 44px; }
+    .footer-inner { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .card, .btn { transition: none; }
+    .card:hover { transform: none; }
+    .feat-bars .bar-fill { transition: none; width: var(--w, 0%); }
+    .feat-donut-fill { transition: none; stroke-dashoffset: var(--o, 326.73); }
+}
+
+/* ---------- Who makes Apace (live GitHub contributors) ---------- */
+/* Cards are rendered by contributors.js into #apace-contributors. */
+
+.contrib-lead {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: -16px 0 24px;   /* tucks the project-lead line under the .section-sub gap */
+}
+
+.contrib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+}
+
+.contrib-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 10px 14px;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.contrib-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-3px);
+    text-decoration: none;
+    color: var(--text);
+}
+
+.contrib-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;          /* circular avatars */
+    border: 3px solid var(--border-accent);
+    background: var(--surface-2);
+    image-rendering: auto;       /* photos, not pixel art */
+}
+
+.contrib-login {
+    color: var(--accent-soft);
+    font-size: 0.85rem;
+    word-break: break-word;
+}
+
+.contrib-count {
+    color: var(--lead);
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+
+.contrib-count-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* Permanent per-user annotation (see NOTES in contributors.js) */
+.contrib-note {
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    margin-top: 2px;
+    padding: 0 4px;
+}
+
+/* Loading / API-failure message (same look as the .feat-msg panel) */
+.contrib-msg {
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.contrib-msg p { margin: 0; }
+
+/* Subtle marker shown when a stale cache had to be used */
+.contrib-cached {
+    color: var(--disclaimer);
+    font-size: 0.75rem;
+    margin: 12px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contrib-card { transition: none; }
+    .contrib-card:hover { transform: none; }
+}
+
+/* ================================================================
+   Dev branch additions — preview strip + the featured Creator Mod
+   page (mod.html). Everything above is the stable main-branch
+   stylesheet; new rules stay namespaced under .dev-banner /
+   .mod-* / .section-kicker so the two copies never drift apart.
+   ================================================================ */
+
+/* --- Dev preview strip (dev branch only) --- */
+.dev-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 9px 16px;
+    background: var(--icon-box-bg);
+    border-bottom: 2px solid var(--border-accent);
+    color: var(--text-body);
+    font-size: 0.8rem;
+    text-align: center;
+}
+.dev-banner strong { color: var(--accent); }
+.dev-banner a { color: var(--accent); font-weight: 700; }
+.dev-banner a:hover { color: var(--accent-hover); text-decoration: none; }
+.dev-banner code { font-size: 0.75rem; }
+.dev-banner-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 195, 74, 0.25);
+}
+
+/* --- Small kicker label above a section heading ("Featured mod") --- */
+.section-kicker {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* --- Featured mod split: framed screenshot + copy --- */
+.mod-hero {
+    display: grid;
+    grid-template-columns: minmax(240px, 380px) 1fr;
+    gap: 30px;
+    align-items: center;
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 26px;
+    margin: 0 0 30px;
+}
+.mod-shot { align-self: center; max-width: 380px; }
+.mod-shot img { display: block; width: 100%; height: auto; }
+
+@media (max-width: 800px) {
+    .mod-hero { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    .mod-shot { max-width: 360px; margin: 0 auto; width: 100%; }
+}
+
+/* --- Creator Mod page tabs (mod.html) --- */
+.mod-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 30px 0 0;
+    border-bottom: 3px solid var(--border);
+}
+.mod-tab {
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.mod-tab:hover { color: var(--text); border-color: var(--border-accent); text-decoration: none; }
+.mod-tab[aria-selected="true"] {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+    margin-bottom: -3px;
+    padding-bottom: 13px;
+    box-shadow: var(--glow);
+}
+a.mod-tab[aria-selected="true"] { color: #fff; }
+.mod-tab .tab-ext { font-size: 0.7em; color: var(--accent); }
+
+.tab-panel { padding-top: 26px; }
+.tab-panel[hidden] { display: none; }
+
+/* --- "What's new" list (Progress tab; filled live from the README) --- */
+.mod-whatsnew { list-style: none; margin: 0; padding: 0; }
+.mod-whatsnew li {
+    position: relative;
+    padding: 0 0 14px 26px;
+    color: var(--text-body);
+    font-size: 0.92rem;
+}
+.mod-whatsnew li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px rgba(139, 195, 74, 0.25);
+    border-radius: 2px;
+}
+.mod-whatsnew li strong { color: var(--text); }
+.mod-live-note {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin: 18px 0 0;
+}
+.mod-live-note a { color: var(--accent); }
+
+/* Visually hidden but screen-reader available */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Inline tab link inside a card ("the Adventures tab walks the loop") */
+.mod-tab-inline { color: var(--accent); font-weight: 700; }
+.mod-tab-inline:hover { color: var(--accent-hover); }
+
+

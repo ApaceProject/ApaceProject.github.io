@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apace — Self-Hosted Minecraft Earth Server (dev preview)</title>
+  <meta name="description" content="Apace is the easiest and fastest way to play Minecraft Earth™ again — the whole server runs on your phone with the mobile launcher (a PC or Raspberry Pi works too).">
+  <meta name="keywords" content="minecraft earth, minecraft earth revival, minecraft earth revival project, minecraft earth server, minecraft earth private server, play minecraft earth, minecraft earth android, minecraft earth ios, minecraft earth apk, apace">
+  <meta name="author" content="ApaceProject">
+  <meta name="generator" content="hand-coded static site (no build system)">
+  <link rel="canonical" href="https://apaceproject.github.io/">
+  <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
+  <meta property="og:title" content="Apace — Self-Hosted Minecraft Earth Server (Android &amp; iOS)">
+  <meta property="og:description" content="The easiest and fastest way to play Minecraft Earth™ again — the whole server runs on your phone with the mobile launcher (a PC or Raspberry Pi works too).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://apaceproject.github.io/">
+  <meta property="og:image" content="https://apaceproject.github.io/assets/Apace_Banner.png">
+  <meta property="og:site_name" content="Apace">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apace — Self-Hosted Minecraft Earth Server (Android &amp; iOS)">
+  <meta name="twitter:description" content="The easiest and fastest way to play Minecraft Earth™ again — the whole server runs on your phone with the mobile launcher (a PC or Raspberry Pi works too).">
+  <meta name="twitter:image" content="https://apaceproject.github.io/assets/Apace_Banner.png">
+  <!-- Theme colors follow the system: the default palette is the dark charcoal
+       one, and the system-dark palette (html.dark / dusk jungle green) is what
+       auto mode applies when prefers-color-scheme is dark. -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#141414">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://apaceproject.github.io/#website",
+        "url": "https://apaceproject.github.io/",
+        "name": "Apace",
+        "description": "A community-made, self-hosted Minecraft Earth server.",
+        "publisher": { "@id": "https://apaceproject.github.io/#app" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://apaceproject.github.io/#app",
+        "name": "Apace",
+        "url": "https://apaceproject.github.io/",
+        "applicationCategory": "ServerApplication",
+        "operatingSystem": "Android, Linux, macOS, Windows",
+        "softwareVersion": "0.1",
+        "description": "A free, community-made, self-hosted Minecraft Earth™ server. Run your own private server on Android, a PC or a Raspberry Pi, patch the Minecraft Earth app on Android or iOS, and play again with friends.",
+        "license": "https://spdx.org/licenses/MIT.html",
+        "author": { "@type": "Organization", "name": "ApaceProject", "url": "https://github.com/ApaceProject" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  }
+  </script>
+  <!-- Perf: the Minecraft faces live in CSS, so they are late-discovered;
+       preload both (they are the primary text font, ~250 KB combined).
+       crossorigin is required on font preloads even when same-origin. -->
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
+  <!-- The "What's implemented" section fetches the README from here at runtime -->
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
+  <link rel="preconnect" href="https://api.github.com" crossorigin>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script>
+    // Theme button — same mechanism as the Apace panel: html.dark class +
+    // localStorage("darkMode"). Runs before first paint to avoid a flash.
+    // The button CYCLES: light -> dark -> auto (follow the system) -> light.
+    // Default (no stored choice) is AUTO: the site follows the system's
+    // light/dark scheme, live. Clicking cycles to a locked theme and back.
+    (function () {
+      var root = document.documentElement;
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function readMode() {
+        try {
+          var v = localStorage.getItem('darkMode');
+          return v === 'true' ? 'dark' : (v === 'false' ? 'light' : 'auto');
+        } catch (e) { return 'auto'; }
+      }
+
+      function applyAuto() {
+        root.classList.toggle('dark', !!(mq && mq.matches));
+      }
+
+      function setMode(mode) {
+        try {
+          localStorage.setItem('darkMode', mode === 'dark' ? 'true' : mode === 'light' ? 'false' : 'auto');
+        } catch (e) {}
+        root.classList.toggle('theme-auto', mode === 'auto');
+        if (mode === 'auto') { applyAuto(); }
+        else { root.classList.toggle('dark', mode === 'dark'); }
+        refreshTitle();
+      }
+
+      function refreshTitle() {
+        var btn = document.querySelector('.theme-btn');
+        if (btn) {
+          btn.title = 'Theme: ' + readMode()
+            + (readMode() === 'auto' ? ' (follows your system)' : '')
+            + ' — click to cycle light / dark / auto';
+        }
+      }
+
+      var mode = readMode();
+      root.classList.toggle('theme-auto', mode === 'auto');
+      if (mode === 'dark') { root.classList.add('dark'); }
+      else if (mode === 'light') { root.classList.remove('dark'); }
+      else { applyAuto(); }
+
+      // While in auto, keep following live system theme changes.
+      if (mq) {
+        var onChange = function () { if (readMode() === 'auto') applyAuto(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+
+      window.toggleDarkMode = function () {
+        var next = mode === 'light' ? 'dark' : (mode === 'dark' ? 'auto' : 'light');
+        mode = next;
+        setMode(next);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', refreshTitle);
+      } else {
+        refreshTitle();
+      }
+    })();
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================== NAV ============================== -->
+  <header class="topnav">
+    <nav class="container topnav-inner" aria-label="Main">
+      <a class="brand" href="#top">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="32" height="32">
+        <span>Apace</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navlinks">
+        <a href="#about">About</a>
+        <a href="#why">Why Apace</a>
+        <a href="#features">Features</a>
+        <a href="#start">Get started</a>
+        <a href="#panel">Panel</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-github" href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" onclick="toggleDarkMode()" title="Theme — click to cycle light / dark / auto">
+          <span class="dmb-moon">☀ LIGHT</span>
+          <span class="dmb-sun">🌙 DARK</span>
+          <span class="dmb-auto">🌗 AUTO</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Dev preview strip — only on the dev branch -->
+  <div class="dev-banner">
+    <span class="dev-banner-dot" aria-hidden="true"></span>
+    <span><strong>Dev preview</strong> — this copy of the site tracks the <code>dev</code> branches (feature status included).</span>
+    <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
+  </div>
+
+  <main id="main">
+    <!-- ============================== HERO ============================== -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-panel">
+          <img class="hero-banner" src="assets/Apace_Banner.png"
+               alt="Apace banner artwork" width="2048" height="638" fetchpriority="high">
+          <h1>Play Minecraft Earth&trade; <span class="glow">again.</span></h1>
+          <p class="lead">
+            Apace is a community-made Minecraft Earth revival project — the
+            easiest and fastest way to play again: the whole server runs on
+            your phone with the mobile launcher.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+              Join the Discord
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#start">Get the mobile app / Host it yourself</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= ABOUT ============================== -->
+    <section id="about" class="section">
+      <div class="container">
+        <h2>What is Apace?</h2>
+        <p class="section-sub">
+          A small server app that stands in for Mojang's old servers — so the
+          Minecraft Earth&trade; app on your phone works again.
+        </p>
+        <div class="grid cards-3">
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M5 1h6v2h4v11H1V3h4V1zm1 1v1h4V2H6zM2 4v9h12V4H2zm2 2h8v1H4V6zm0 2h8v1H4V8zm0 2h5v1H4v-1z"/></svg>
+            </div>
+            <h3>A server on your phone</h3>
+            <p>The Apace Mobile Launcher runs the whole server on your Android phone. A PC or a Raspberry Pi works too — no cloud, no fees.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 1h2v6h3l-4 5-4-5h3zM1 13h14v2H1z"/></svg>
+            </div>
+            <h3>A patcher for your game</h3>
+            <p>Point it at your copy of Minecraft Earth and the app connects to your server — Android and iOS.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M8 1l7 4.2v5.6L8 15 1 10.8V5.2L8 1zm0 3L4 6.4v3.2L8 12l4-2.4V6.4L8 4z"/></svg>
+            </div>
+            <h3>Yours to control</h3>
+            <p>Players, cosmetics, backups — everything from one web panel.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ WHY APACE =========================== -->
+    <section id="why" class="section">
+      <div class="container">
+        <h2>Why Apace?</h2>
+        <p class="section-sub">
+          Apace loads buildplates as on-demand dimensions on a persistent server — 3471% faster than booting a full server instance per buildplate.
+        </p>
+        <div class="chart" role="img" aria-label="Buildplate load time comparison: Apace 5 seconds, Other Projects 3 minutes">
+          <div class="bar-row top">
+            <span class="bar-label">Apace</span>
+            <div class="bar-track"><div class="bar-fill" style="width:2.8%"></div></div>
+            <span class="bar-count">5 s</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Other Projects</span>
+            <div class="bar-track"><div class="bar-fill alt" style="width:100%"></div></div>
+            <span class="bar-count">3 min</span>
+          </div>
+        </div>
+        <p class="small-note">
+          Wait time reduced by 97.2% (5&nbsp;s vs. 3&nbsp;min full server/JVM boot). Measured on Raspberry Pi.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== WHAT'S IMPLEMENTED ========================= -->
+    <!-- Live feature status, parsed from the repo README at runtime.
+         Static placeholder below is what you get without JS / before
+         the fetch resolves; features.js replaces it after page load. -->
+    <section id="features" class="section">
+      <div class="container">
+        <h2>What&rsquo;s implemented</h2>
+        <div class="feat-status" id="featStatus" aria-live="polite">
+          <div class="feat-msg">
+            <p>Feature status loads after the page renders. No JavaScript?
+            Read the <a href="https://github.com/ApaceProject/Apace#features" target="_blank" rel="noopener">feature table on GitHub</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= START ============================== -->
+    <section id="start" class="section">
+      <div class="container">
+        <h2>Get started</h2>
+        <p class="section-sub">
+          The easiest way in is the phone in your pocket. Prefer a PC or a board?
+          One command.
+        </p>
+
+        <!-- ─── 1 · The mobile app — the flagship path ─── -->
+        <div class="app-hero" id="mobile-app">
+          <div class="phone-frame">
+            <img src="assets/launcher-app.jpg" alt="Apace Mobile Launcher running on an Android phone: app header, welcome banner and getting-started card" width="1216" height="1210" loading="lazy">
+          </div>
+          <div class="app-hero-copy">
+            <h3><span class="badge">Easiest</span> Apace Mobile Launcher</h3>
+            <p>
+              One app — just download, patch and play. Apace runs the whole
+              server on your phone. No PC needed.
+            </p>
+            <ul class="chips" aria-label="Requirements">
+              <li>Android 8.0+</li>
+              <li>ARM64 phone</li>
+              <li>4&nbsp;GB RAM or more</li>
+              <li>~3&nbsp;GB first download</li>
+              <li>~3.5&nbsp;GB free space</li>
+            </ul>
+            <p class="app-note">
+              Real server processes run on the phone — 6&nbsp;GB RAM or more recommended.
+            </p>
+            <div class="hero-actions app-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/ApaceProject/Apace-Launcher" target="_blank" rel="noopener">Get it on GitHub</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── 2 · Self-hosting ─── -->
+        <div class="host-block">
+          <h3>Host it yourself</h3>
+          <p class="host-sub">
+            Same panel, same server — on a Linux machine, macOS or Windows.
+          </p>
+          <div class="grid cards-3 start-grid">
+            <div class="codeblock">
+              <div class="codeblock-head">
+                <span>Linux / macOS</span>
+                <button class="btn btn-sm btn-secondary" type="button" data-copy="curl -sSL https://raw.githubusercontent.com/ApaceProject/Apace/main/install.sh | bash">Copy</button>
+              </div>
+              <pre><code>curl -sSL https://raw.githubusercontent.com/ApaceProject/Apace/main/install.sh | bash</code></pre>
+            </div>
+            <div class="codeblock">
+              <div class="codeblock-head">
+                <span>Windows (PowerShell)</span>
+                <button class="btn btn-sm btn-secondary" type="button" data-copy="iwr https://raw.githubusercontent.com/ApaceProject/Apace/main/install.ps1 | iex">Copy</button>
+              </div>
+              <pre><code>iwr https://raw.githubusercontent.com/ApaceProject/Apace/main/install.ps1 | iex</code></pre>
+            </div>
+            <div class="start-steps">
+              <ol class="steps">
+                <li>Open the panel and create an account.</li>
+                <li>Press <strong>Start All</strong>.</li>
+                <li>Patch your game under <strong>Patcher</strong>.</li>
+              </ol>
+            </div>
+          </div>
+          <p class="small-note">
+            Patching needs your own legally obtained copy of Minecraft Earth&trade;
+            (Android APK or iOS IPA). Where to get one and how the patch works:
+            the repo's
+            <a href="https://github.com/ApaceProject/Apace/blob/main/Installation.md" target="_blank" rel="noopener">Installation.md</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= PANEL ============================== -->
+    <section id="panel" class="section">
+      <div class="container">
+        <h2>The panel</h2>
+        <p class="section-sub">
+          You control everything from one dashboard. Real screens:
+        </p>
+        <div class="shots">
+          <figure class="shot">
+            <img src="assets/panel-console.png" alt="Apace web panel console: system status, controls and live server logs" width="1426" height="1246" loading="lazy">
+            <figcaption>Console — start, restart and watch your server.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/panel-marketplace.png" alt="Apace web panel marketplace manager for cosmetics and character creator bundles" width="1455" height="1248" loading="lazy">
+            <figcaption>Marketplace — pick the cosmetics your players can find.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/panel-patcher.png" alt="Apace web panel patcher page for preparing Android and iOS game clients" width="1253" height="1090" loading="lazy">
+            <figcaption>Patcher — Android and iOS in a few clicks.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== FEATURED MOD ============================ -->
+    <section id="mod" class="section">
+      <div class="container">
+        <p class="section-kicker">Featured mod</p>
+        <h2>Apace Creator Mod</h2>
+        <p class="section-sub">
+          Build Minecraft Earth&trade; buildplates in singleplayer Minecraft
+          and export them to your Apace panel &mdash; right from the game menu.
+        </p>
+        <div class="mod-hero">
+          <figure class="shot mod-shot">
+            <img src="assets/mod-buildplate.png" alt="A buildplate world inside regular Minecraft Java Edition: the plate with its build, floating over the void" width="512" height="512" loading="lazy">
+            <figcaption>A buildplate in plain Minecraft — plate bounds, world border and the void below.</figcaption>
+          </figure>
+          <div class="app-hero-copy">
+            <h3>The creator loop, inside the game</h3>
+            <p>
+              A client-side Fabric mod for Minecraft Java 1.20.4. Create a
+              buildplate world like any other world, build with full vanilla
+              tools, author Earth-style adventures with a trigger DSL,
+              playtest them in place, then export a <code>.buildplate</code>
+              file the panel imports as a playable template.
+            </p>
+            <ul class="chips" aria-label="At a glance">
+              <li>Client-side only</li>
+              <li>Java 1.20.4</li>
+              <li>Fabric 0.15+</li>
+              <li>Adventures + playtests</li>
+            </ul>
+            <div class="hero-actions app-actions">
+              <a class="btn btn-primary btn-lg" href="mod.html">Explore the Creator Mod</a>
+              <a class="btn btn-ghost btn-lg" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </div>
+        <div class="grid cards-3">
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h3v3H2V2zm4.5 0h3v3h-3V2zM11 2h3v3h-3V2zM2 6.5h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3zM2 11h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3z"/></svg>
+            </div>
+            <h3>Build in vanilla</h3>
+            <p>The Buildplate world type lays out an 8&times;8, 16&times;16 or 32&times;32 plate with a world border &mdash; then it is an ordinary singleplayer world: your tools, your mobs, your WorldEdit.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1V3zm1 3h12v8H2V6zm5 1h2v3H7V7z"/></svg>
+            </div>
+            <h3>Adventures with a trigger DSL</h3>
+            <p>Mark a chest, write trigger rules in command blocks (<code>when mobs.cleared() then chest.appear()</code>), playtest in place and validate before export.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1l4 5H9v6H7V6H4l4-5zM1 13h14v2H1v-2z"/></svg>
+            </div>
+            <h3>Export straight to Apace</h3>
+            <p>The game menu writes a <code>.buildplate</code> file &mdash; clean plate, adventure and a preview render &mdash; that the panel imports and players play in AR.</p>
+          </article>
+        </div>
+        <p class="small-note">
+          New on dev: playtests that restore the authoring world block by block,
+          night plates, the demo adventure <code>The_Ruined_Shrine</code>, and passive
+          <code>.buildplate</code> import on the panel&rsquo;s <code>dev</code> branch &mdash;
+          see the <a href="mod.html#tab-progress">progress tab</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================= WHO MAKES APACE ========================= -->
+    <!-- Contributor cards are fetched LIVE from the GitHub API at runtime
+         by contributors.js (all ApaceProject repos, aggregated). The
+         fallback link below is static on purpose: the section stays
+         useful without JS or when the API rate-limits us. -->
+    <section id="team" class="section">
+      <div class="container">
+        <h2>Who makes Apace?</h2>
+        <p class="section-sub">
+          A community project, built in the open &mdash; everyone below has
+          pushed commits to ApaceProject.
+        </p>
+        <p class="contrib-lead">
+          Project lead: <a href="https://github.com/KotPasztet" target="_blank" rel="noopener">KotPasztet</a>
+        </p>
+        <div id="apace-contributors" aria-live="polite">
+          <div class="contrib-msg"><p>Loading contributors&hellip;</p></div>
+        </div>
+        <p class="small-note">
+          <a href="https://github.com/ApaceProject" target="_blank" rel="noopener">Full contributor stats on GitHub</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TECHNICAL DETAILS (hidden) =================== -->
+    <div class="tech-wrap" id="tech-details">
+      <div class="container">
+        <button class="btn btn-ghost tech-toggle" type="button" aria-expanded="false" aria-controls="techPanel">
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3l5 5-5 5-1.5-1.5L8 8 4.5 4.5 6 3z"/></svg>
+          Technical details
+        </button>
+        <div class="tech-panel" id="techPanel" hidden>
+          <p class="tech-lead">
+            For the curious and the skeptical — what is actually running when you
+            press Start.
+          </p>
+          <div class="grid cards-3">
+            <article class="card">
+              <h3>Server stack</h3>
+              <p>An ASP.NET&nbsp;Core (.NET&nbsp;10) web panel and API, with a Fabric mod
+              running inside a Minecraft Java server as the game backbone. Ships as
+              Docker images (<code>ghcr.io/apaceproject/apace</code>), deploys via
+              Docker Compose or the install script, and can update itself in place
+              from the panel. Ports: <code>5000</code> panel · <code>1808</code> API ·
+              <code>19132/udp</code> Bedrock join.</p>
+            </article>
+            <article class="card">
+              <h3>Client patcher</h3>
+              <p>Rebuilds your own copy of Minecraft Earth&trade; 0.33.0: apktool
+              decode/rebuild, <code>aapt2</code> + <code>zipalign</code> shipped in the
+              image, uber-apk-signer re-sign. Every server endpoint is rewritten —
+              locator, XAL/SISU sign-in, Xbox&nbsp;Live, PlayFab. On iOS the IPA is
+              re-packed and its binaries pseudo-signed with <code>ldid</code> so the
+              Xbox keychain entitlements survive a Sideloadly/SideStore re-sign.</p>
+            </article>
+            <article class="card">
+              <h3>Mobile launcher</h3>
+              <p>An Android app that boots Ubuntu ARM64 under PRoot, adds OpenJDK&nbsp;17
+              and the .NET&nbsp;10 runtime, then runs the real server and shows the panel
+              in an immersive WebView. The Dev channel applies the full
+              <code>ghcr.io</code> image filesystem (layer-cached, so updates download
+              only what changed). <code>targetSdk 28</code> is intentional — like
+              Termux, so PRoot may <code>exec()</code> from app storage.</p>
+            </article>
+            <article class="card">
+              <h3>Continuous builds</h3>
+              <p>GitHub&nbsp;Actions builds a multi-arch (amd64&nbsp;+&nbsp;arm64) Docker image on
+              every push to <code>dev</code>, and the launcher APK on every push to the
+              launcher repo. Every change lands in public history — nothing ships
+              from a black box.</p>
+            </article>
+            <article class="card">
+              <h3>Open source</h3>
+              <p>MIT-licensed, community-driven.
+              Third-party components (PRoot, Ubuntu, .NET, OpenJDK) stay under their
+              own licenses.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================== FOOTER ============================ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="28" height="28">
+        <div>
+          <strong>Apace</strong>
+          <p>A community-made Minecraft Earth&trade; revival project — free and open source.</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ApaceProject/Apace-Launcher" target="_blank" rel="noopener">Launcher</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+        <a href="https://github.com/ApaceProject/Apace/blob/main/README.md" target="_blank" rel="noopener">Docs</a>
+        <a href="#tech-details">Technical details</a>
+        <a href="#top">Back to top</a>
+      </nav>
+      <div class="footer-bottom">
+        <div class="footer-legal">
+          <p>MIT Licensed &middot; &copy; <span id="year">2026</span> ApaceProject</p>
+          <p class="disclaimer">
+            A community project. Not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft.
+            <em>Minecraft Earth&trade;</em> is a trademark of Microsoft Corporation. Players bring their own legally obtained copy of the game.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      // Mobile navigation
+      var toggle = document.querySelector('.nav-toggle');
+      var links = document.getElementById('navlinks');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        links.addEventListener('click', function (e) {
+          if (e.target && e.target.tagName === 'A') {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      // Copy buttons on code blocks
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-copy');
+          var done = function () {
+            var old = btn.textContent;
+            btn.textContent = '\u2713 Copied';
+            btn.disabled = true;
+            setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      });
+      // Technical details — click-to-reveal (collapsed by default, never
+      // reachable by scrolling alone)
+      var techBtn = document.querySelector('.tech-toggle');
+      var techPanel = document.getElementById('techPanel');
+      function openTech() {
+        if (!techBtn || !techPanel || !techPanel.hidden) return;
+        techPanel.hidden = false;
+        techBtn.setAttribute('aria-expanded', 'true');
+        techBtn.classList.add('open');
+      }
+      function closeTech() {
+        if (!techBtn || !techPanel || techPanel.hidden) return;
+        techPanel.hidden = true;
+        techBtn.setAttribute('aria-expanded', 'false');
+        techBtn.classList.remove('open');
+      }
+      if (techBtn && techPanel) {
+        techBtn.addEventListener('click', function () {
+          if (techPanel.hidden) { openTech(); } else { closeTech(); }
+        });
+        // Opening via the footer link / a shared #tech-details link still
+        // requires the reveal to happen — expand when the hash targets it.
+        var checkHash = function () {
+          if (location.hash === '#tech-details') { openTech(); }
+        };
+        window.addEventListener('hashchange', checkHash);
+        checkHash();
+      }
+      // Footer year
+      var year = document.getElementById('year');
+      if (year) year.textContent = String(new Date().getFullYear());
+    })();
+  </script>
+  <!-- Live "What's implemented" section — deferred, never blocks render -->
+  <script src="features.js?v=5" defer></script>
+  <!-- Live "Who makes Apace?" contributor cards — deferred, never blocks render -->
+  <script src="contributors.js?v=3" defer></script>
+</body>
+</html>
