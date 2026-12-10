@@ -166,27 +166,137 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
   <!-- ===== Apace site skin (added when the builder became a dev-site
        subpage). style.css loads AFTER the builder's own <style>, so the
        site's shared element rules win; the reskin block below loads last
-       and remaps the builder's CSS variables to the site palette. ===== -->
+       and dresses the tool in the panel's own design. ===== -->
   <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
   <link rel="stylesheet" href="style.css?v=7">
+  <script>
+    // Theme button — same mechanism as the Apace panel and the site.
+    (function () {
+      var root = document.documentElement;
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function readMode() {
+        try {
+          var v = localStorage.getItem('darkMode');
+          return v === 'true' ? 'dark' : (v === 'false' ? 'light' : 'auto');
+        } catch (e) { return 'auto'; }
+      }
+
+      function applyAuto() {
+        root.classList.toggle('dark', !!(mq && mq.matches));
+      }
+
+      function setMode(mode) {
+        try {
+          localStorage.setItem('darkMode', mode === 'dark' ? 'true' : mode === 'light' ? 'false' : 'auto');
+        } catch (e) {}
+        root.classList.toggle('theme-auto', mode === 'auto');
+        if (mode === 'auto') { applyAuto(); }
+        else { root.classList.toggle('dark', mode === 'dark'); }
+        refreshTitle();
+      }
+
+      function refreshTitle() {
+        var btn = document.querySelector('.theme-btn');
+        if (btn) {
+          btn.title = 'Theme: ' + readMode()
+            + (readMode() === 'auto' ? ' (follows your system)' : '')
+            + ' — click to cycle light / dark / auto';
+        }
+      }
+
+      var mode = readMode();
+      root.classList.toggle('theme-auto', mode === 'auto');
+      if (mode === 'dark') { root.classList.add('dark'); }
+      else if (mode === 'light') { root.classList.remove('dark'); }
+      else { applyAuto(); }
+
+      if (mq) {
+        var onChange = function () { if (readMode() === 'auto') applyAuto(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+
+      window.toggleDarkMode = function () {
+        var next = mode === 'light' ? 'dark' : (mode === 'dark' ? 'auto' : 'light');
+        mode = next;
+        setMode(next);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', refreshTitle);
+      } else {
+        refreshTitle();
+      }
+    })();
+  </script>
   <style>
-    /* Reskin: builder variables -> Apace site palette */
+    /* Reskin: the builder's variables follow the site's tokens, so the
+       tool re-themes with the site's light / dark / auto cycle. */
     :root{
-      --bg:#141414; --panel:#1a1a1a; --panel2:#161616; --in:#101010; --row:#1f1f1f;
-      --bd:#3a3a3a; --bd2:#4a4a4a;
-      --tx:#e0e0e0; --mut:#9a9ab0; --dim:#707070;
-      --grn:#8bc34a; --grn-b:#aed581; --grn-d:#236212;
+      --panel:  var(--surface,   #1a1a1a);
+      --panel2: var(--surface-2, #2a2a2a);
+      --in:     #101010;
+      --row:    rgba(0, 0, 0, 0.25);
+      --bd:     var(--border,  #3a3a3a);
+      --bd2:    #4a4a4a;
+      --tx:     var(--text,   #e0e0e0);
+      --dim:    var(--disclaimer, #707070);
+      --grn:    var(--accent, #8bc34a);
+      --grn-b:  var(--accent-hover, #aed581);
+      --grn-d:  var(--primary-active, #236212);
     }
-    /* Site cards' pixel bevel, on the tool's panels */
-    .panel{border:3px solid var(--bd); box-shadow:0 4px 0 #0a0a0a, 0 6px 16px rgba(0,0,0,.4)}
+    /* The Apace panel is square — no rounded corners anywhere in the tool
+       (!important: this layer overrides every original radius, including
+       the ones with higher specificity like `header .creeper`) */
+    .wrap, .wrap * { border-radius: 0 !important; }
+    /* Panels get the site cards' pixel-bevel shadow */
+    .panel { border: 3px solid var(--bd); box-shadow: 0 4px 0 #0a0a0a, 0 6px 16px rgba(0, 0, 0, 0.4); }
     /* The site dims the page with a fixed overlay (body::before); lift the
        tool content above it like the site does for header/main/footer. */
-    .wrap{position:relative; z-index:1}
+    .wrap { position: relative; z-index: 1; }
+    /* Buttons: the same 9-slice border-image textures the Apace panel's
+       buttons use, pressed state included */
+    .btn {
+      border-style: solid;
+      border-color: transparent;
+      border-width: 4px 4px 8px 4px;
+      border-image: url('assets/button-accent-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
+      background: var(--primary, #3B8526);
+      color: #fff;
+      text-shadow: none;
+      padding: 6px 16px;
+      min-height: 44px;
+      font-family: var(--font, inherit);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .btn:hover { background: var(--primary-hover, #4B9736); border-image-source: url('assets/button-accent-hover.png'); filter: none; }
+    .btn:active {
+      background: var(--primary-active, #236212);
+      border-width: 4px;
+      border-image: url('assets/checkbox-checked-pressed.png') 4 / 4px stretch;
+      transform: none;
+      margin-top: 4px;
+      box-shadow: none;
+    }
+    .btn:disabled { filter: grayscale(0.7) brightness(0.65); }
+    /* "Add condition / action" keeps the panel's secondary-button look */
+    .btn.add {
+      background: var(--btn-2, #39393B);
+      border: 2px solid var(--border, #3a3a3a);
+      border-bottom-width: 4px;
+      border-image: none;
+      color: var(--text, #e0e0e0);
+    }
+    .btn.add:hover { background: var(--btn-2-hover, #47484A); border-color: var(--accent, #8bc34a); color: var(--accent-hover, #aed581); filter: none; }
+    .btn-del { background: var(--btn-2, #39393B); border: 2px solid var(--border, #3a3a3a); }
+    .chk input { accent-color: var(--accent, #8bc34a); }
   </style>
 
 </head>
 <body>
-  <!-- ===== Site chrome ===== -->
+  <!-- ===== Site chrome (identical to the other dev pages) ===== -->
   <header class="topnav">
     <nav class="container topnav-inner" aria-label="Main">
       <a class="brand" href="index.html#top">
@@ -197,12 +307,22 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
         <span></span><span></span><span></span>
       </button>
       <div class="nav-links" id="navlinks">
-        <a href="mod.html">Creator Mod</a>
-        <a href="index.html">Dev site</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#why">Why Apace</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#start">Get started</a>
+        <a href="index.html#panel">Panel</a>
+        <a href="mod.html" aria-current="page">Creator Mod</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
         <a class="nav-github" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           GitHub
         </a>
+        <button class="theme-btn" type="button" onclick="toggleDarkMode()" title="Theme — click to cycle light / dark / auto">
+          <span class="dmb-moon">☀ LIGHT</span>
+          <span class="dmb-sun">🌙 DARK</span>
+          <span class="dmb-auto">🌗 AUTO</span>
+        </button>
       </div>
     </nav>
   </header>
