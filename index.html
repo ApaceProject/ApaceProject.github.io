@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apace — Self-Hosted Minecraft Earth Server (Android &amp; iOS)</title>
+  <title>Apace — Self-Hosted Minecraft Earth Server (dev preview)</title>
   <meta name="description" content="Apace is the easiest and fastest way to play Minecraft Earth™ again — the whole server runs on your phone with the mobile launcher (a PC or Raspberry Pi works too).">
   <meta name="keywords" content="minecraft earth, minecraft earth revival, minecraft earth revival project, minecraft earth server, minecraft earth private server, play minecraft earth, minecraft earth android, minecraft earth ios, minecraft earth apk, apace">
   <meta name="author" content="ApaceProject">
@@ -62,7 +62,7 @@
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
   <link rel="preconnect" href="https://api.github.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script>
     // Theme button — same mechanism as the Apace panel: html.dark class +
     // localStorage("darkMode"). Runs before first paint to avoid a flash.
@@ -149,6 +149,7 @@
         <a href="#features">Features</a>
         <a href="#start">Get started</a>
         <a href="#panel">Panel</a>
+        <a href="mod.html">Creator Mod</a>
         <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
         <a class="nav-github" href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -162,6 +163,13 @@
       </div>
     </nav>
   </header>
+
+  <!-- Dev preview strip — only on the dev branch -->
+  <div class="dev-banner">
+    <span class="dev-banner-dot" aria-hidden="true"></span>
+    <span><strong>Dev preview</strong> — this copy of the site tracks the <code>dev</code> branches (feature status included).</span>
+    <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
+  </div>
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
@@ -365,6 +373,73 @@
       </div>
     </section>
 
+    <!-- ======================== FEATURED MOD ============================ -->
+    <section id="mod" class="section">
+      <div class="container">
+        <p class="section-kicker">Featured mod</p>
+        <h2>Apace Creator Mod</h2>
+        <p class="section-sub">
+          Build Minecraft Earth&trade; buildplates in singleplayer Minecraft
+          and export them to your Apace panel &mdash; right from the game menu.
+        </p>
+        <div class="mod-hero">
+          <figure class="shot mod-shot">
+            <img src="assets/mod-buildplate.png" alt="A buildplate world inside regular Minecraft Java Edition: the plate with its build, floating over the void" width="512" height="512" loading="lazy">
+            <figcaption>A buildplate in plain Minecraft — plate bounds, world border and the void below.</figcaption>
+          </figure>
+          <div class="app-hero-copy">
+            <h3>The creator loop, inside the game</h3>
+            <p>
+              A client-side Fabric mod for Minecraft Java 1.20.4. Create a
+              buildplate world like any other world, build with full vanilla
+              tools, author Earth-style adventures with a trigger DSL,
+              playtest them in place, then export a <code>.buildplate</code>
+              file the panel imports as a playable template.
+            </p>
+            <ul class="chips" aria-label="At a glance">
+              <li>Client-side only</li>
+              <li>Java 1.20.4</li>
+              <li>Fabric 0.15+</li>
+              <li>Adventures + playtests</li>
+            </ul>
+            <div class="hero-actions app-actions">
+              <a class="btn btn-primary btn-lg" href="mod.html">Explore the Creator Mod</a>
+              <a class="btn btn-ghost btn-lg" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </div>
+        <div class="grid cards-3">
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h3v3H2V2zm4.5 0h3v3h-3V2zM11 2h3v3h-3V2zM2 6.5h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3zM2 11h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3z"/></svg>
+            </div>
+            <h3>Build in vanilla</h3>
+            <p>The Buildplate world type lays out an 8&times;8, 16&times;16 or 32&times;32 plate with a world border &mdash; then it is an ordinary singleplayer world: your tools, your mobs, your WorldEdit.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1V3zm1 3h12v8H2V6zm5 1h2v3H7V7z"/></svg>
+            </div>
+            <h3>Adventures with a trigger DSL</h3>
+            <p>Mark a chest, write trigger rules in command blocks (<code>when mobs.cleared() then chest.appear()</code>), playtest in place and validate before export.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1l4 5H9v6H7V6H4l4-5zM1 13h14v2H1v-2z"/></svg>
+            </div>
+            <h3>Export straight to Apace</h3>
+            <p>The game menu writes a <code>.buildplate</code> file &mdash; clean plate, adventure and a preview render &mdash; that the panel imports and players play in AR.</p>
+          </article>
+        </div>
+        <p class="small-note">
+          New on dev: playtests that restore the authoring world block by block,
+          night plates, the demo adventure <code>The_Ruined_Shrine</code>, and passive
+          <code>.buildplate</code> import on the panel&rsquo;s <code>dev</code> branch &mdash;
+          see the <a href="mod.html#tab-progress">progress tab</a>.
+        </p>
+      </div>
+    </section>
+
     <!-- ======================= WHO MAKES APACE ========================= -->
     <!-- Contributor cards are fetched LIVE from the GitHub API at runtime
          by contributors.js (all ApaceProject repos, aggregated). The
@@ -461,6 +536,7 @@
       <nav class="footer-links" aria-label="Footer">
         <a href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/ApaceProject/Apace-Launcher" target="_blank" rel="noopener">Launcher</a>
+        <a href="mod.html">Creator Mod</a>
         <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
         <a href="https://github.com/ApaceProject/Apace/blob/main/README.md" target="_blank" rel="noopener">Docs</a>
         <a href="#tech-details">Technical details</a>
@@ -553,7 +629,7 @@
     })();
   </script>
   <!-- Live "What's implemented" section — deferred, never blocks render -->
-  <script src="features.js?v=4" defer></script>
+  <script src="features.js?v=5" defer></script>
   <!-- Live "Who makes Apace?" contributor cards — deferred, never blocks render -->
   <script src="contributors.js?v=3" defer></script>
 </body>
