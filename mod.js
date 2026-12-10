@@ -41,9 +41,9 @@
     });
   });
 
-  // Deep links: mod.html#tab-overview / #tab-adventures / #tab-progress
+  // Deep links: mod.html#tab-overview / #tab-adventures / #tab-howto / #tab-progress
   function activateFromHash() {
-    var m = /^#tab-(overview|adventures|progress)$/.exec(location.hash);
+    var m = /^#tab-(overview|adventures|howto|progress)$/.exec(location.hash);
     if (m) { activate('panel-' + m[1], false); }
   }
   activateFromHash();

@@ -163,33 +163,57 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
   table{min-width:540px}
 }
 </style>
+  <!-- ===== Apace site skin (added when the builder became a dev-site
+       subpage). style.css loads AFTER the builder's own <style>, so the
+       site's shared element rules win; the reskin block below loads last
+       and remaps the builder's CSS variables to the site palette. ===== -->
+  <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
+  <link rel="stylesheet" href="style.css?v=7">
+  <style>
+    /* Reskin: builder variables -> Apace site palette */
+    :root{
+      --bg:#141414; --panel:#1a1a1a; --panel2:#161616; --in:#101010; --row:#1f1f1f;
+      --bd:#3a3a3a; --bd2:#4a4a4a;
+      --tx:#e0e0e0; --mut:#9a9ab0; --dim:#707070;
+      --grn:#8bc34a; --grn-b:#aed581; --grn-d:#236212;
+    }
+    /* Site cards' pixel bevel, on the tool's panels */
+    .panel{border:3px solid var(--bd); box-shadow:0 4px 0 #0a0a0a, 0 6px 16px rgba(0,0,0,.4)}
+    /* The site dims the page with a fixed overlay (body::before); lift the
+       tool content above it like the site does for header/main/footer. */
+    .wrap{position:relative; z-index:1}
+  </style>
+
 </head>
 <body>
-<!-- ============ Site chrome — prepended when the builder became a
-     subpage of the Apace dev site. Self-contained: .tb-* only. ============ -->
-<style>
-@font-face{font-family:'MinecraftFive';src:url('assets/fonts/minecraftfive-regular.ttf') format('truetype');font-display:swap}
-.tb-topnav{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 18px;background:rgba(20,20,20,.94);border-bottom:3px solid #3a3a3a;backdrop-filter:blur(4px)}
-.tb-topnav .tb-brand{display:inline-flex;align-items:center;gap:10px;color:#e0e0e0;font-family:'MinecraftFive',system-ui,sans-serif;font-size:1.05rem;letter-spacing:.03em;text-decoration:none}
-.tb-topnav .tb-brand img{width:28px;height:28px;image-rendering:pixelated}
-.tb-topnav .tb-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto}
-.tb-topnav a.tb-link{color:#9a9ab0;text-decoration:none;font-size:.9rem}
-.tb-topnav a.tb-link:hover,.tb-topnav a.tb-brand:hover{color:#8bc34a}
-.tb-dev{display:inline-flex;align-items:center;gap:7px;color:#9a9ab0;font-size:.78rem}
-.tb-dev b{color:#8bc34a}
-.tb-dev .dot{width:8px;height:8px;border-radius:50%;background:#8bc34a;box-shadow:0 0 0 3px rgba(139,195,74,.25)}
-@media(max-width:640px){.tb-topnav .tb-links{margin-left:0}}
-</style>
-<div class="tb-topnav">
-  <a class="tb-brand" href="index.html"><img src="assets/Apace_Favicon_Compact.png" alt="">Apace</a>
-  <span class="tb-dev"><span class="dot" aria-hidden="true"></span><b>Dev preview</b></span>
-  <span class="tb-links">
-    <a class="tb-link" href="mod.html">Creator Mod</a>
-    <a class="tb-link" href="index.html">Dev site</a>
-    <a class="tb-link" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
-  </span>
-</div>
-<!-- ============ end site chrome ============ -->
+  <!-- ===== Site chrome ===== -->
+  <header class="topnav">
+    <nav class="container topnav-inner" aria-label="Main">
+      <a class="brand" href="index.html#top">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="32" height="32">
+        <span>Apace</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navlinks">
+        <a href="mod.html">Creator Mod</a>
+        <a href="index.html">Dev site</a>
+        <a class="nav-github" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Dev preview strip — only on the dev branch -->
+  <div class="dev-banner">
+    <span class="dev-banner-dot" aria-hidden="true"></span>
+    <span><strong>Dev preview</strong> — this page is part of the <code>dev</code> site.</span>
+    <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
+  </div>
+  <!-- ===== End site chrome ===== -->
 
 <div class="wrap">
 
@@ -1055,5 +1079,25 @@ const CORE = (function () {
   renderAll();
 })();
 </script>
+  <script>
+    // Mobile navigation (same handler as the other site pages)
+    (function () {
+      'use strict';
+      var toggle = document.querySelector('.nav-toggle');
+      var links = document.getElementById('navlinks');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        links.addEventListener('click', function (e) {
+          if (e.target && e.target.tagName === 'A') {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
