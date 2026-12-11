@@ -148,7 +148,8 @@
           </div>
         </div>
 
-        <!-- Cards are rendered by community.js from community/index.json.
+        <!-- Cards are rendered by community.js from the S3 community
+             catalog published by the Discord bot.
              The static panel below is the loading state (and the no-JS /
              before-fetch snapshot), same pattern as the contributors
              section on the main page. -->
@@ -219,7 +220,7 @@
       if (year) year.textContent = String(new Date().getFullYear());
     })();
   </script>
-  <!-- Community buildplate cards from community/index.json — deferred, never blocks render -->
+  <!-- Community buildplate cards from the S3 community catalog published by the bot — deferred, never blocks render -->
   <script src="community.js?v=1" defer></script>
 </body>
 </html>
