@@ -1519,5 +1519,70 @@ html.theme-auto .dmb-auto { display: inline; }
 }
 .plate-id-chip.copied { border-color: var(--accent); color: var(--accent); }
 
+/* ================================================================
+   Adventure guide page (guide.html) — the numbered checklist.
+   Namespaced .guide-*; the number chip reuses the .steps counter
+   box recipe (primary square with a lighter border).
+   ================================================================ */
+
+.guide-progress {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin: 18px 0 22px;
+}
+.guide-progress strong { color: var(--accent); }
+
+.guide-step {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 20px 22px 22px;
+    margin-bottom: 18px;
+    scroll-margin-top: 92px;      /* #step-n anchors clear the sticky nav */
+}
+
+.guide-step-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.guide-check {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.guide-num {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid var(--primary-hover);
+    font-size: 0.85rem;
+}
+.guide-step-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+.guide-step-head h2 label { cursor: pointer; }
+
+.guide-step-body { font-size: 0.92rem; }
+.guide-step-body p { color: var(--text-body); }
+
+/* A ticked step: the card gets the accent border, the heading dims
+   and the body fades a little — still readable, clearly done */
+.guide-step.done { border-color: var(--border-accent); }
+.guide-step.done .guide-step-head h2 { color: var(--muted); }
+.guide-step.done .guide-step-body { opacity: 0.72; }
 
 

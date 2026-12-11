@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create an adventure from scratch — Apace Creator Mod</title>
+  <meta name="description" content="A step-by-step guide to the Apace Creator Mod: build the buildplate, mark the adventure chest, mobs and barriers, author the triggers in the Trigger Builder, wire the command blocks, playtest, export and submit your adventure to the community.">
+  <meta name="author" content="ApaceProject">
+  <link rel="canonical" href="https://apaceproject.github.io/dev/guide.html">
+  <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
+  <meta property="og:title" content="Create an adventure from scratch — Apace Creator Mod">
+  <meta property="og:description" content="Build the buildplate, mark the pieces, author the triggers, playtest, export and submit — every step with the exact commands.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://apaceproject.github.io/dev/guide.html">
+  <meta property="og:image" content="https://apaceproject.github.io/assets/Apace_Banner.png">
+  <meta property="og:site_name" content="Apace">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#141414">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script>
+    // Theme button — same mechanism as the Apace panel (copied from the
+    // main page so the subpage behaves identically).
+    (function () {
+      var root = document.documentElement;
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function readMode() {
+        try {
+          var v = localStorage.getItem('darkMode');
+          return v === 'true' ? 'dark' : (v === 'false' ? 'light' : 'auto');
+        } catch (e) { return 'auto'; }
+      }
+
+      function applyAuto() {
+        root.classList.toggle('dark', !!(mq && mq.matches));
+      }
+
+      function setMode(mode) {
+        try {
+          localStorage.setItem('darkMode', mode === 'dark' ? 'true' : mode === 'light' ? 'false' : 'auto');
+        } catch (e) {}
+        root.classList.toggle('theme-auto', mode === 'auto');
+        if (mode === 'auto') { applyAuto(); }
+        else { root.classList.toggle('dark', mode === 'dark'); }
+        refreshTitle();
+      }
+
+      function refreshTitle() {
+        var btn = document.querySelector('.theme-btn');
+        if (btn) {
+          btn.title = 'Theme: ' + readMode()
+            + (readMode() === 'auto' ? ' (follows your system)' : '')
+            + ' — click to cycle light / dark / auto';
+        }
+      }
+
+      var mode = readMode();
+      root.classList.toggle('theme-auto', mode === 'auto');
+      if (mode === 'dark') { root.classList.add('dark'); }
+      else if (mode === 'light') { root.classList.remove('dark'); }
+      else { applyAuto(); }
+
+      if (mq) {
+        var onChange = function () { if (readMode() === 'auto') applyAuto(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+
+      window.toggleDarkMode = function () {
+        var next = mode === 'light' ? 'dark' : (mode === 'dark' ? 'auto' : 'light');
+        mode = next;
+        setMode(next);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', refreshTitle);
+      } else {
+        refreshTitle();
+      }
+    })();
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================== NAV ============================== -->
+  <header class="topnav">
+    <nav class="container topnav-inner" aria-label="Main">
+      <a class="brand" href="index.html#top">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="32" height="32">
+        <span>Apace</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navlinks">
+        <a href="index.html#about">About</a>
+        <a href="index.html#why">Why Apace</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#start">Get started</a>
+        <a href="index.html#panel">Panel</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a href="community.html">Community</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-github" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" onclick="toggleDarkMode()" title="Theme — click to cycle light / dark / auto">
+          <span class="dmb-moon">☀ LIGHT</span>
+          <span class="dmb-sun">🌙 DARK</span>
+          <span class="dmb-auto">🌗 AUTO</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Dev preview strip — only on the dev branch -->
+  <div class="dev-banner">
+    <span class="dev-banner-dot" aria-hidden="true"></span>
+    <span><strong>Dev preview</strong> — this page is part of the <code>dev</code> site.</span>
+    <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
+  </div>
+
+  <main id="main">
+    <!-- ============================== GUIDE ============================== -->
+    <section class="section">
+      <div class="container">
+        <p class="section-kicker">Apace Creator Mod</p>
+        <h1>Create an adventure from scratch</h1>
+        <p class="section-sub">
+          From a fresh install to a published, playable adventure — the
+          whole loop, in the order you will need it, with the exact commands.
+        </p>
+        <p>
+          An adventure is a buildplate with hostile mobs guarding a hidden
+          chest: you build the plate in regular Minecraft, mark the pieces,
+          write the trigger rules, playtest the whole thing in place, and
+          export it as one <code>.buildplate</code> file. This walkthrough
+          covers each step below &mdash; tick the checkboxes as you go.
+        </p>
+        <p class="small-note">
+          You need the <a href="mod.html">Apace Creator Mod</a> installed
+          (Minecraft Java 1.20.4 with Fabric) &mdash; see
+          <a href="mod.html#tab-docs">How to use</a>. In-game, bare
+          <code>/adventure</code> lists every adventure command.
+        </p>
+
+        <p class="guide-progress" id="guideProgress" aria-live="polite">
+          <strong>0</strong> of <strong>8</strong> steps checked &mdash;
+          your ticks are saved in this browser.
+        </p>
+
+        <!-- ─── Step 1 ─── -->
+        <section class="guide-step" id="step-1">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc1">
+            <span class="guide-num" aria-hidden="true">1</span>
+            <h2><label for="gsc1">Create the buildplate world</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              On the title screen (or in the pause menu) open
+              <strong>Apace Buildplate &rarr; New singleplayer world&hellip;</strong>
+              &mdash; the <strong>Buildplate</strong> world type is already
+              preselected. On the <strong>Game</strong> tab, pick a
+              <strong>Plate Size</strong>: 16&times;16 or 32&times;32 work
+              well for adventures.
+            </p>
+            <p>
+              Then just build &mdash; the buildplate world is an ordinary
+              singleplayer world, so your tools, your mobs and WorldEdit all
+              work. The plate is centered on (0, 0), which means the x/z
+              coordinates your triggers will use later are plate-relative
+              (a 16&times;16 plate spans <code>-8..7</code>); Y is the real height.
+            </p>
+            <p class="small-note">
+              Full setup, including where the jar goes:
+              <a href="mod.html#tab-docs">the Creator Mod documentation</a>.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 2 ─── -->
+        <section class="guide-step" id="step-2">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc2">
+            <span class="guide-num" aria-hidden="true">2</span>
+            <h2><label for="gsc2">Mark the adventure pieces</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              <strong>The reward chest.</strong> Place an ordinary chest
+              where the loot should hide, look straight at it and run:
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Mark the chest you are looking at</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set chest">Copy</button>
+                </div>
+                <pre><code>/adventure set chest</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Rarity drives the default loot</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set rarity rare">Copy</button>
+                </div>
+                <pre><code>/adventure set rarity rare</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Display name</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set name The Lever Cellar">Copy</button>
+                </div>
+                <pre><code>/adventure set name The Lever Cellar</code></pre>
+              </div>
+            </div>
+            <p>
+              No coordinates, no arguments &mdash; the command marks the chest
+              your crosshair is on (about 6 blocks). The rarity tier is
+              <code>&lt;common|uncommon|rare|epic&gt;</code>; or author the
+              loot yourself, entry by entry:
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Always an apple, 1&ndash;5 of them</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot minecraft:apple 100 random 1 5">Copy</button>
+                </div>
+                <pre><code>/adventure set loot minecraft:apple 100 random 1 5</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>10% for exactly one diamond</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot minecraft:diamond 10 constant 1">Copy</button>
+                </div>
+                <pre><code>/adventure set loot minecraft:diamond 10 constant 1</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Back to the rarity defaults</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot clear">Copy</button>
+                </div>
+                <pre><code>/adventure set loot clear</code></pre>
+              </div>
+            </div>
+            <p>
+              The placed chest is a <strong>marker, not a container</strong>:
+              rewards roll from the rarity when the chest is found, and
+              items you leave in it never travel &mdash; <code>/adventure stop</code>
+              hands them back after a playtest. <code>/adventure check</code>
+              notes when the marked chest holds items, so the surprise stays out.
+            </p>
+            <p>
+              <strong>The mobs.</strong> Spawn the guardians with plain
+              <code>/summon</code> &mdash; in a buildplate world they stand
+              frozen while you author, and wake up when the playtest starts:
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>A frozen guardian at its post</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/summon minecraft:zombie -4 10 -2">Copy</button>
+                </div>
+                <pre><code>/summon minecraft:zombie -4 10 -2</code></pre>
+              </div>
+            </div>
+            <p>
+              <strong>The barriers.</strong> Place <code>minecraft:barrier</code>
+              blocks (from the creative inventory, or with vanilla
+              <code>/setblock</code>) wherever you need them &mdash; they are
+              authoring scaffolding: every barrier inside the plate footprint
+              vanishes for the playtest and returns on <code>/adventure stop</code>.
+              One trick: exactly one barrier on one of the plate&rsquo;s four
+              corner columns also chooses which corner the export&rsquo;s
+              <code>preview.png</code> is rendered from.
+            </p>
+            <p class="small-note">
+              More on the chest, the loot and the rarity tables:
+              <a href="mod.html#tab-adventures">the Creator Mod&rsquo;s Adventures tab</a>.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 3 ─── -->
+        <section class="guide-step" id="step-3">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc3">
+            <span class="guide-num" aria-hidden="true">3</span>
+            <h2><label for="gsc3">Build the triggers in the Trigger Builder</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              This is the part you might expect to type by hand &mdash; you
+              don&rsquo;t have to. Triggers are made in the
+              <a href="trigger-builder.html">Adventure Trigger Builder</a>:
+              pick your conditions (<em>a lever is flipped</em>,
+              <em>all mobs are defeated</em>) and actions (<em>reveal the
+              chest</em>, <em>spawn an ambush</em>), and the builder writes
+              the <code>adventure trigger when &hellip; then &hellip;</code>
+              statement for you, with a Copy button.
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Flip a lever too</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear()">Copy</button>
+                </div>
+                <pre><code>adventure trigger when block.is(-3 8 -3, minecraft:lever[powered=true]) and mobs.cleared() then chest.appear()</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Ambush</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when block.mined(-1 6 -1) then mob.spawn(minecraft:zombie, -1 8 -1, 2)">Copy</button>
+                </div>
+                <pre><code>adventure trigger when block.mined(-1 6 -1) then mob.spawn(minecraft:zombie, -1 8 -1, 2)</code></pre>
+              </div>
+            </div>
+            <p>
+              For the coordinates, <code>/adventure wand</code> hands you the
+              creator wand: right-click a block to copy its position,
+              shift+right-click two blocks for an area &mdash; no typing.
+            </p>
+            <p class="small-note">
+              The full syntax &mdash; every condition, action and the exact
+              grammar &mdash; is the builder&rsquo;s
+              <a href="trigger-builder.html#sec-cheat">DSL cheat sheet</a>,
+              kept 1:1 with the mod&rsquo;s <code>docs/triggers.md</code>.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 4 ─── -->
+        <section class="guide-step" id="step-4">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc4">
+            <span class="guide-num" aria-hidden="true">4</span>
+            <h2><label for="gsc4">Wire the Command Blocks</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              The wiring format is simple: <strong>one command block holds
+              one trigger statement</strong>. Give yourself a block and place
+              it inside the plate footprint &mdash; any height works, and a
+              small &ldquo;authoring nook&rdquo; under the plate floor is a
+              convenient spot:
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Get a command block</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/give @s minecraft:command_block">Copy</button>
+                </div>
+                <pre><code>/give @s minecraft:command_block</code></pre>
+              </div>
+            </div>
+            <p>
+              Paste one statement per block &mdash; need more rules? Use more
+              blocks. The compiler scans the command blocks at
+              <code>/adventure start</code> and at export; each rule&rsquo;s
+              id comes from its block position (<code>cb_&lt;x&gt;_&lt;y&gt;_&lt;z&gt;</code>),
+              which is what <code>/adventure status</code> and error messages
+              print. A welcome message is just an ordinary rule:
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Greet the players the moment anyone steps on</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="adventure trigger when player.joined() then message.show(The old inn hides a cellar. Something stirs below...)">Copy</button>
+                </div>
+                <pre><code>adventure trigger when player.joined() then message.show(The old inn hides a cellar. Something stirs below...)</code></pre>
+              </div>
+            </div>
+            <p>
+              Command blocks <strong>never travel into an exported plate</strong>
+              (they are rewritten to air) &mdash; they are authoring scaffolding.
+              Keep them on the plate: a block outside the footprint is
+              invisible to the compiler and survives the export unscathed.
+            </p>
+            <p class="small-note">
+              The full walkthrough, with every gotcha:
+              <a href="trigger-builder.html#sec-how">How to use</a> in the Trigger Builder.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 5 ─── -->
+        <section class="guide-step" id="step-5">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc5">
+            <span class="guide-num" aria-hidden="true">5</span>
+            <h2><label for="gsc5">Check and playtest</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              <code>/adventure check</code> validates the whole authored
+              adventure &mdash; the green summary, or every problem numbered.
+              Then play it exactly the way Minecraft Earth would have run it:
+            </p>
+            <div class="grid cards-3">
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Validate</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure check">Copy</button>
+                </div>
+                <pre><code>/adventure check</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Arm the playtest</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure start">Copy</button>
+                </div>
+                <pre><code>/adventure start</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Which rules fired</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure status">Copy</button>
+                </div>
+                <pre><code>/adventure status</code></pre>
+              </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Back to authoring</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure stop">Copy</button>
+                </div>
+                <pre><code>/adventure stop</code></pre>
+              </div>
+            </div>
+            <p>
+              <code>/adventure start</code> arms the playtest two seconds
+              later: survival mode, mobs awake, the chest hidden under its
+              cover block, your command blocks compiled in, barriers gone.
+              Play it through, then <code>/adventure stop</code> restores
+              the authoring world exactly &mdash; blocks and chest contents
+              back, killed mobs respawned at their authored spots, your
+              game mode back.
+            </p>
+            <p class="small-note">
+              An adventure that playtests cleanly exports cleanly &mdash;
+              both flows validate the same authored spec.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 6 ─── -->
+        <section class="guide-step" id="step-6">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc6">
+            <span class="guide-num" aria-hidden="true">6</span>
+            <h2><label for="gsc6">Fill in the description, tags and type</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              A pure build needs nothing else &mdash; but publishing to the
+              community requires three more things, and you fill them in on
+              the <strong>export screen</strong> before exporting: a
+              <strong>description</strong>, <strong>tags</strong> and a
+              <strong>type</strong>. The screen warns you about a plate
+              that is still missing them.
+            </p>
+            <ul class="mod-whatsnew">
+              <li><strong>buildplate</strong> &mdash; a pure build, nothing to play through.</li>
+              <li><strong>adventure</strong> &mdash; a playable adventure.</li>
+              <li><strong>both</strong> &mdash; a build that also contains a playable adventure.</li>
+            </ul>
+            <p>
+              Tags are short lowercase labels &mdash; <code>parkour</code>,
+              <code>pvp</code>, <code>exploration</code> &mdash; shown on
+              the Community card. The description is what curators and
+              players read first, so write a sentence or two about what
+              happens on the plate. The byline on the Community page comes
+              from your Discord account and is filled in at approval time,
+              so there is nothing to type for it.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 7 ─── -->
+        <section class="guide-step" id="step-7">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc7">
+            <span class="guide-num" aria-hidden="true">7</span>
+            <h2><label for="gsc7">Export the .buildplate</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              Open the game menu (Esc) &rarr; <strong>Apace Buildplate &rarr;
+              Export Buildplate (.buildplate)</strong>. Check the summary and
+              the adventure status line, and adjust the ground level (Y) or
+              the night flag if you need to &mdash; a night plate keeps its
+              authored time forever, so undead guardians never burn at sunrise.
+            </p>
+            <p>
+              The file lands in <code>.minecraft/Apace-Creator/Exports/</code>
+              as <code>&lt;name&gt;.buildplate</code>. It carries the clean
+              playable plate for the Apace panel, the authoring part for
+              re-import in the Creator Mod, your adventure as
+              <code>adventure.json</code>, and <code>preview.png</code>
+              &mdash; the 512&times;512 render that becomes the plate&rsquo;s
+              thumbnail on the Community page.
+            </p>
+            <p class="small-note">
+              Import it into your own server from the panel&rsquo;s
+              Buildplates page &mdash; see
+              <a href="mod.html#tab-docs">How to use</a>.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Step 8 ─── -->
+        <section class="guide-step" id="step-8">
+          <div class="guide-step-head">
+            <input type="checkbox" class="guide-check" id="gsc8">
+            <span class="guide-num" aria-hidden="true">8</span>
+            <h2><label for="gsc8">Submit it on the community Discord</label></h2>
+          </div>
+          <div class="guide-step-body">
+            <p>
+              Post the exported file in the community buildplates channel on
+              the <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Apace Discord</a>.
+              The file has to be <strong>1 MB or smaller</strong> &mdash;
+              bigger submissions are refused automatically.
+            </p>
+            <p>
+              A curator reviews the plate &mdash; the thumbnail, name, type,
+              description and tags from step 6 &mdash; and approves or
+              rejects it. Once approved, your buildplate is published on the
+              <a href="community.html">Community page</a> with its own
+              six-character code, like <code>1BF-1H9</code>: click the code
+              on the card to copy it, and anyone can import the plate into
+              their Apace panel straight from that code.
+            </p>
+            <p class="small-note">
+              The DM you get on approval links straight to your card &mdash;
+              <code>community.html#&lt;your code&gt;</code>.
+            </p>
+          </div>
+        </section>
+
+        <!-- ─── Where next ─── -->
+        <div class="tool-card">
+          <div>
+            <h3>Ready to build your triggers?</h3>
+            <p>The Adventure Trigger Builder writes the command-block statements for you &mdash; no DSL syntax to memorize.</p>
+          </div>
+          <div class="hero-actions app-actions mod-actions">
+            <a class="btn-panel btn-lg" href="trigger-builder.html">Open the Trigger Builder</a>
+          </div>
+        </div>
+        <p class="small-note">
+          Curious what a finished plate looks like?
+          <a href="community.html">See what the community has published</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="28" height="28">
+        <div>
+          <strong>Apace Creator Mod</strong>
+          <p>A community-made Minecraft Earth&trade; revival project — free and open source.</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">GitHub</a>
+        <a href="trigger-builder.html">Trigger Builder</a>
+        <a href="community.html">Community</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+        <a href="#top">Back to top</a>
+      </nav>
+      <div class="footer-bottom">
+        <div class="footer-legal">
+          <p>MIT Licensed &middot; &copy; <span id="year">2026</span> ApaceProject</p>
+          <p class="disclaimer">
+            A community project. Not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft.
+            <em>Minecraft Earth&trade;</em> is a trademark of Microsoft Corporation. Players bring their own legally obtained copy of the game.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      // Mobile navigation
+      var toggle = document.querySelector('.nav-toggle');
+      var links = document.getElementById('navlinks');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        links.addEventListener('click', function (e) {
+          if (e.target && e.target.tagName === 'A') {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      // Copy buttons on code blocks
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-copy');
+          var done = function () {
+            var old = btn.textContent;
+            btn.textContent = '\u2713 Copied';
+            btn.disabled = true;
+            setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      });
+      // Footer year
+      var year = document.getElementById('year');
+      if (year) year.textContent = String(new Date().getFullYear());
+    })();
+  </script>
+  <!-- Checklist persistence (ticks + progress line) — deferred, never blocks render -->
+  <script src="guide.js?v=1" defer></script>
+</body>
+</html>
