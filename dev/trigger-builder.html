@@ -26,7 +26,7 @@ code,.mono{font-family:var(--mono)}
 code{color:var(--grn-b);background:#10140f;border:1px solid #273229;border-radius:3px;padding:.06em .3em;overflow-wrap:anywhere}
 
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 clamp(16px,3vw,28px)}
-header .creeper{flex:0 0 auto;image-rendering:pixelated;border:3px solid #0b0b0d;box-shadow:0 4px 0 rgba(0,0,0,.45);border-radius:4px}
+header .creeper{flex:0 0 auto;image-rendering:pixelated;border:3px solid #0b0b0d;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 h1{margin:0;font-size:clamp(1.45rem,5vw,2.3rem);line-height:1.15;letter-spacing:.02em;text-shadow:3px 3px 0 rgba(0,0,0,.55)}
 h1 .g{color:var(--grn-b)}
 .sub{margin:.35em 0 0;color:var(--mut);font-size:clamp(.85rem,2.4vw,1rem);max-width:52ch}
@@ -338,18 +338,7 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
 <div class="wrap">
 
 <header>
-  <svg class="creeper" viewBox="0 0 8 8" width="56" height="56" role="img" aria-label="Pixel creeper face" style="shape-rendering:crispEdges">
-    <rect width="8" height="8" fill="#3f9b47"/>
-    <rect x="0" y="0" width="1" height="1" fill="#54b25c"/><rect x="3" y="1" width="1" height="1" fill="#357f3d"/>
-    <rect x="7" y="0" width="1" height="1" fill="#357f3d"/><rect x="6" y="4" width="1" height="1" fill="#54b25c"/>
-    <rect x="0" y="5" width="1" height="1" fill="#357f3d"/><rect x="4" y="7" width="1" height="1" fill="#54b25c"/>
-    <rect x="2" y="0" width="1" height="1" fill="#4aa851"/><rect x="1" y="6" width="1" height="1" fill="#4aa851"/>
-    <rect x="1" y="2" width="2" height="2" fill="#0d1f10"/>
-    <rect x="5" y="2" width="2" height="2" fill="#0d1f10"/>
-    <rect x="3" y="3" width="2" height="2" fill="#0d1f10"/>
-    <rect x="2" y="4" width="1" height="3" fill="#0d1f10"/>
-    <rect x="5" y="4" width="1" height="3" fill="#0d1f10"/>
-  </svg>
+  <img class="creeper" src="assets/creator-mod-icon.png" width="56" height="56" alt="Apace Creator Mod icon">
   <div>
     <h1>Adventure <span class="g">Trigger Builder</span></h1>
     <p class="sub">Adventure command generator (the command-block DSL) for the <strong>Apace Creator Mod</strong> (Fabric, Minecraft). Syntax matches <code>docs/triggers.md</code> 1:1. Works fully offline.</p>

@@ -1325,8 +1325,10 @@ html.theme-auto .dmb-auto { display: inline; }
 .tool-card h3 { margin: 0 0 6px; }
 .tool-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
-/* The Adventure Builder CTA row under the mod section's cards */
+/* The Adventure Builder CTA row (top of the Adventures tab, under the
+   mod section's cards on the main page) */
 .mod-actions { margin: 26px 0 10px; }
+.tab-panel .mod-actions:first-child { margin-top: 0; }
 .btn-panel.btn-lg { padding: 11px 26px; font-size: 1rem; }
 
 @media (max-width: 640px) {

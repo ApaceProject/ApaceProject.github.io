@@ -198,6 +198,9 @@
 
         <!-- ======================== TAB: ADVENTURES ========================= -->
         <section class="tab-panel" id="panel-adventures" role="tabpanel" aria-labelledby="tab-adventures" hidden>
+          <div class="hero-actions app-actions mod-actions">
+            <a class="btn-panel btn-lg" href="trigger-builder.html">Adventure Builder</a>
+          </div>
           <p class="section-sub">
             An adventure is a hidden chest, some rules and the mobs guarding
             it &mdash; a welcome message, an ambush, a reward for clearing the plate.
@@ -226,8 +229,43 @@
             </div>
           </div>
           <p class="small-note">
-            Rules live in command blocks, one per block &mdash; or click them together
-            in the <a href="trigger-builder.html">Trigger Builder</a>.
+            Rules live in command blocks, one per block &mdash; the Adventure Builder above writes them for you.
+          </p>
+          <h2>The reward chest</h2>
+          <div class="start-steps">
+            <ol class="steps">
+              <li>Place a chest on the plate, look at it and run <code>/adventure set chest</code>.</li>
+              <li>By default its loot rolls from the rarity tier &mdash; <code>/adventure set rarity &lt;common|uncommon|rare|epic&gt;</code>.</li>
+              <li>Or author the loot yourself, entry by entry:</li>
+            </ol>
+          </div>
+          <div class="grid cards-3">
+            <div class="codeblock">
+              <div class="codeblock-head">
+                <span>Always an apple, 1&ndash;5 of them</span>
+                <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot minecraft:apple 100 random 1 5">Copy</button>
+              </div>
+              <pre><code>/adventure set loot minecraft:apple 100 random 1 5</code></pre>
+            </div>
+            <div class="codeblock">
+              <div class="codeblock-head">
+                <span>10% for exactly one diamond</span>
+                <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot minecraft:diamond 10 constant 1">Copy</button>
+              </div>
+              <pre><code>/adventure set loot minecraft:diamond 10 constant 1</code></pre>
+            </div>
+            <div class="codeblock">
+              <div class="codeblock-head">
+                <span>Back to the rarity defaults</span>
+                <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot clear">Copy</button>
+              </div>
+              <pre><code>/adventure set loot clear</code></pre>
+            </div>
+          </div>
+          <p class="small-note">
+            Every entry drops independently at its chance. An empty table &mdash; or one whose
+            every roll missed &mdash; falls back to the rarity defaults.
+            <code>/adventure status</code> lists your table.
           </p>
         </section>
 
@@ -242,14 +280,6 @@
               <li>Press <strong>Esc</strong> &rarr; <strong>Apace Buildplate</strong> &rarr; <strong>Export</strong>.</li>
               <li>Import the file on your panel&rsquo;s Buildplates page &mdash; and play it in Minecraft Earth.</li>
             </ol>
-          </div>
-          <h2>Interactive tools</h2>
-          <div class="tool-card">
-            <div>
-              <h3>Adventure Trigger Builder</h3>
-              <p>Click your triggers together, see the command as you go, copy it into a command block &mdash; no syntax to memorize.</p>
-            </div>
-            <a class="btn-panel" href="trigger-builder.html">Open the builder</a>
           </div>
           <p class="small-note">
             Needs Minecraft Java 1.20.4 with Fabric. Full docs on
