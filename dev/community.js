@@ -1,18 +1,29 @@
 /* ============================================================
    Community Buildplates (community.html) — renders the cards
-   from community/index.json. Pure vanilla, no dependencies
-   (same pattern as features.js / contributors.js / mod.js).
-   - Fetches community/index.json (relative path; the file
-     sits in the community/ folder next to the page).
-   - One card per plate: thumbnail (absolute URL if it starts
-     with http, else site-relative — spec §4; a placeholder
-     when null/missing/broken), name, type badge
-     (buildplate / adventure / both), description, tags,
-     author line with the author's small Discord avatar,
-     price in rubies when > 0, the ID as a copyable chip
-     (click → copy, brief "Copied!" feedback, clipboard API
-     failure falls back to a hidden textarea) and a Download
-     button (entry.file resolved like the thumbnail).
+   from the S3 community catalog published by the Discord bot.
+   Pure vanilla, no dependencies (same pattern as features.js /
+   contributors.js / mod.js).
+   - Catalog location: the bot's S3 bucket (Filebase), public base
+     URL in S3_PUBLIC_BASE below. The catalog lives at
+     <branch>/index.json in that bucket, so the site branch is
+     detected from the page URL: the dev preview is served under
+     /dev/ ('/dev' or '/dev/...' → 'dev'), the production site at the
+     root (anything else → 'main').
+   - The catalog is fetched with cache: 'no-cache' so newly approved
+     plates show up without a hard reload.
+   - Fallback: if the fetch fails (network error, non-OK status such
+     as 403 while the bucket is not yet public, invalid JSON) the
+     page renders the same state as an empty catalog and logs one
+     console warning — it never crashes.
+   - One card per plate: thumbnail (the catalog's file/thumbnail
+     fields are absolute https URLs; site-relative values also work
+     — spec §4; a placeholder when null/missing/broken), name, type
+     badge (buildplate / adventure / both), description, tags,
+     author line with the author's small Discord avatar, price in
+     rubies when > 0, the ID as a copyable chip (click → copy,
+     brief "Copied!" feedback, clipboard API failure falls back to a
+     hidden textarea) and a Download button (entry.file resolved like
+     the thumbnail).
    - Each card element carries id="<ID>", so
      community.html#1BF-1H9 anchors scroll straight to the
      plate (scroll-margin-top clears the sticky nav).
@@ -24,7 +35,12 @@
 (function () {
   'use strict';
 
-  var INDEX_URL = 'community/index.json';
+  // Public base URL of the S3 bucket the Discord bot publishes the
+  // community catalog (and the plate files/thumbnails) to. Must match
+  // the bot's S3_BUCKET + S3 endpoint: the catalog lives at
+  // <branch>/index.json in that bucket, e.g.
+  // https://apace-buildplates.s3.filebase.io/dev/index.json
+  var S3_PUBLIC_BASE = 'https://apace-buildplates.s3.filebase.io';
   var DISCORD_URL = 'https://discord.gg/5K8HJukMSX';
 
   // Same cube the site's "Build in vanilla" card uses.
@@ -42,6 +58,17 @@
 
   /* ---------------- helpers ---------------- */
 
+  // Site branch from the page URL: the dev preview is served under
+  // /dev/ ('/dev' or '/dev/...'), the production site at the root.
+  function detectBranch() {
+    return /^\/dev(?:\/|$)/.test(location.pathname) ? 'dev' : 'main';
+  }
+
+  // <S3_PUBLIC_BASE>/<branch>/index.json — the catalog the bot publishes.
+  function catalogUrl() {
+    return S3_PUBLIC_BASE + '/' + detectBranch() + '/index.json';
+  }
+
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -57,8 +84,9 @@
   }
 
   // Spec §4: absolute URL if it starts with http, else site-relative —
-  // community.html sits at the site root, so resolving against the page
-  // lands "community/files/..." next to it on any base URL.
+  // the S3 catalog's file/thumbnail fields are absolute https URLs and
+  // pass through unchanged; a site-relative value (if one ever shows
+  // up) still resolves against the page URL.
   function resolveUrl(url) {
     if (typeof url !== 'string' || !url) return null;
     if (/^https?:\/\//i.test(url)) return url;
@@ -262,23 +290,15 @@
       '</div>';
   }
 
-  function renderError() {
-    root.innerHTML =
-      '<div class="feat-msg feat-error">' +
-        '<p>Couldn&rsquo;t load the community buildplates.</p>' +
-        '<p>Check your connection and try again &mdash; or come by the ' +
-        '<a href="' + DISCORD_URL + '" target="_blank" rel="noopener">Discord</a> meanwhile.</p>' +
-        '<p><button class="btn btn-secondary btn-sm" type="button" data-retry>Try again</button></p>' +
-      '</div>';
-    var retry = root.querySelector('[data-retry]');
-    if (retry) retry.addEventListener('click', load);
-  }
-
   /* ---------------- orchestration ---------------- */
 
   function load() {
-    if (typeof fetch !== 'function') { renderError(); return; }
-    fetch(INDEX_URL, { cache: 'no-store' })
+    if (typeof fetch !== 'function') {
+      console.warn('Apace community plates: fetch is not available');
+      renderEmpty();
+      return;
+    }
+    fetch(catalogUrl(), { cache: 'no-cache' })
       .then(function (res) {
         if (!res.ok) { throw new Error('HTTP ' + res.status); }
         return res.json();
@@ -293,8 +313,12 @@
         renderCards(data.plates);
       })
       .catch(function (err) {
+        // Fetch failure — network error, non-OK status such as 403
+        // while the bucket is not yet public, invalid JSON, malformed
+        // catalog: render the same state as an empty catalog, never
+        // crash the page.
         console.warn('Apace community plates: ' + err);
-        renderError();
+        renderEmpty();
       });
   }
 
