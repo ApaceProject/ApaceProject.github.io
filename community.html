@@ -148,8 +148,10 @@
           </div>
         </div>
 
-        <!-- Cards are rendered by community.js from the S3 community
-             catalog published by the Discord bot.
+        <!-- Cards are rendered by community.js from the community
+             catalog the Discord bot publishes to the GitHub catalog
+             repo (ApaceProject/buildplates, fetched via
+             raw.githubusercontent.com).
              The static panel below is the loading state (and the no-JS /
              before-fetch snapshot), same pattern as the contributors
              section on the main page. -->
@@ -220,7 +222,7 @@
       if (year) year.textContent = String(new Date().getFullYear());
     })();
   </script>
-  <!-- Community buildplate cards from the S3 community catalog published by the bot — deferred, never blocks render -->
-  <script src="community.js?v=1" defer></script>
+  <!-- Community buildplate cards from the community catalog the bot publishes to the GitHub catalog repo (raw.githubusercontent.com) — deferred, never blocks render -->
+  <script src="community.js?v=2" defer></script>
 </body>
 </html>

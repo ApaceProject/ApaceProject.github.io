@@ -1,24 +1,26 @@
 /* ============================================================
    Community Buildplates (community.html) — renders the cards
-   from the S3 community catalog published by the Discord bot.
+   from the community catalog the Discord bot publishes to the
+   public GitHub catalog repo, read anonymously via raw URLs.
    Pure vanilla, no dependencies (same pattern as features.js /
    contributors.js / mod.js).
-   - Catalog location: the bot's S3 bucket (Filebase), public base
-     URL in S3_PUBLIC_BASE below. The catalog lives at
-     <branch>/index.json in that bucket, so the site branch is
-     detected from the page URL: the dev preview is served under
-     /dev/ ('/dev' or '/dev/...' → 'dev'), the production site at the
-     root (anything else → 'main').
+   - Catalog location: the GitHub repo named in CATALOG_REPO below
+     (must match the bot's GITHUB_REPO — the bot writes the repo via
+     the GitHub API). The catalog lives at <branch>/index.json in
+     that repo, fetched from raw.githubusercontent.com, so the site
+     branch is detected from the page URL: the dev preview is served
+     under /dev/ ('/dev' or '/dev/...' → 'dev'), the production site
+     at the root (anything else → 'main').
    - The catalog is fetched with cache: 'no-cache' so newly approved
      plates show up without a hard reload.
    - Fallback: if the fetch fails (network error, non-OK status such
-     as 403 while the bucket is not yet public, invalid JSON) the
-     page renders the same state as an empty catalog and logs one
-     console warning — it never crashes.
+     as 404 while the catalog is not yet published, invalid JSON)
+     the page renders the same state as an empty catalog and logs
+     one console warning — it never crashes.
    - One card per plate: thumbnail (the catalog's file/thumbnail
-     fields are absolute https URLs; site-relative values also work
-     — spec §4; a placeholder when null/missing/broken), name, type
-     badge (buildplate / adventure / both), description, tags,
+     fields are absolute https raw URLs; site-relative values also
+     work — spec §4; a placeholder when null/missing/broken), name,
+     type badge (buildplate / adventure / both), description, tags,
      author line with the author's small Discord avatar, price in
      rubies when > 0, the ID as a copyable chip (click → copy,
      brief "Copied!" feedback, clipboard API failure falls back to a
@@ -35,12 +37,12 @@
 (function () {
   'use strict';
 
-  // Public base URL of the S3 bucket the Discord bot publishes the
-  // community catalog (and the plate files/thumbnails) to. Must match
-  // the bot's S3_BUCKET + S3 endpoint: the catalog lives at
-  // <branch>/index.json in that bucket, e.g.
-  // https://apace-buildplates.s3.filebase.io/dev/index.json
-  var S3_PUBLIC_BASE = 'https://apace-buildplates.s3.filebase.io';
+  // The GitHub catalog repo the Discord bot publishes the community
+  // catalog (and the plate files/thumbnails) to. Must match the bot's
+  // GITHUB_REPO. The catalog lives at <branch>/index.json in that repo,
+  // read anonymously via raw URLs.
+  var CATALOG_REPO = 'ApaceProject/buildplates';
+  var RAW_BASE = 'https://raw.githubusercontent.com/' + CATALOG_REPO;
   var DISCORD_URL = 'https://discord.gg/5K8HJukMSX';
 
   // Same cube the site's "Build in vanilla" card uses.
@@ -64,9 +66,11 @@
     return /^\/dev(?:\/|$)/.test(location.pathname) ? 'dev' : 'main';
   }
 
-  // <S3_PUBLIC_BASE>/<branch>/index.json — the catalog the bot publishes.
+  // <RAW_BASE>/<branch>/index.json — the raw URL of the catalog the
+  // bot publishes to the GitHub repo, e.g.
+  // https://raw.githubusercontent.com/ApaceProject/buildplates/dev/index.json
   function catalogUrl() {
-    return S3_PUBLIC_BASE + '/' + detectBranch() + '/index.json';
+    return RAW_BASE + '/' + detectBranch() + '/index.json';
   }
 
   function escapeHtml(s) {
@@ -84,9 +88,9 @@
   }
 
   // Spec §4: absolute URL if it starts with http, else site-relative —
-  // the S3 catalog's file/thumbnail fields are absolute https URLs and
-  // pass through unchanged; a site-relative value (if one ever shows
-  // up) still resolves against the page URL.
+  // the catalog's file/thumbnail fields are absolute https raw URLs
+  // and pass through unchanged; a site-relative value (if one ever
+  // shows up) still resolves against the page URL.
   function resolveUrl(url) {
     if (typeof url !== 'string' || !url) return null;
     if (/^https?:\/\//i.test(url)) return url;
@@ -313,10 +317,10 @@
         renderCards(data.plates);
       })
       .catch(function (err) {
-        // Fetch failure — network error, non-OK status such as 403
-        // while the bucket is not yet public, invalid JSON, malformed
-        // catalog: render the same state as an empty catalog, never
-        // crash the page.
+        // Fetch failure — network error, non-OK status such as 404
+        // when the repo or its <branch>/index.json is not reachable,
+        // invalid JSON, malformed catalog: render the same state as
+        // an empty catalog, never crash the page.
         console.warn('Apace community plates: ' + err);
         renderEmpty();
       });

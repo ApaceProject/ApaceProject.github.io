@@ -1380,7 +1380,8 @@ html.theme-auto .dmb-auto { display: inline; }
 
 /* ================================================================
    Community Buildplates page (community.html) — cards rendered by
-   community.js from the S3 community catalog published by the bot.
+   community.js from the community catalog the bot publishes to the
+   GitHub catalog repo (raw.githubusercontent.com).
    Namespaced .plate-*; same tokens, bevels and square corners as
    everything above.
    ================================================================ */
