@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Buildplates — Apace</title>
+  <meta name="description" content="Buildplates submitted by the Apace community on the Discord, reviewed by curators — browse the cards, copy a plate's community code and import it straight into your Apace panel.">
+  <meta name="author" content="ApaceProject">
+  <link rel="canonical" href="https://apaceproject.github.io/dev/community.html">
+  <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
+  <meta property="og:title" content="Community Buildplates — Apace">
+  <meta property="og:description" content="Buildplates submitted by the community, reviewed by curators — copy a code, import the plate into your Apace panel.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://apaceproject.github.io/dev/community.html">
+  <meta property="og:image" content="https://apaceproject.github.io/assets/Apace_Banner.png">
+  <meta property="og:site_name" content="Apace">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#141414">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script>
+    // Theme button — same mechanism as the Apace panel (copied from the
+    // main page so the subpage behaves identically).
+    (function () {
+      var root = document.documentElement;
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function readMode() {
+        try {
+          var v = localStorage.getItem('darkMode');
+          return v === 'true' ? 'dark' : (v === 'false' ? 'light' : 'auto');
+        } catch (e) { return 'auto'; }
+      }
+
+      function applyAuto() {
+        root.classList.toggle('dark', !!(mq && mq.matches));
+      }
+
+      function setMode(mode) {
+        try {
+          localStorage.setItem('darkMode', mode === 'dark' ? 'true' : mode === 'light' ? 'false' : 'auto');
+        } catch (e) {}
+        root.classList.toggle('theme-auto', mode === 'auto');
+        if (mode === 'auto') { applyAuto(); }
+        else { root.classList.toggle('dark', mode === 'dark'); }
+        refreshTitle();
+      }
+
+      function refreshTitle() {
+        var btn = document.querySelector('.theme-btn');
+        if (btn) {
+          btn.title = 'Theme: ' + readMode()
+            + (readMode() === 'auto' ? ' (follows your system)' : '')
+            + ' — click to cycle light / dark / auto';
+        }
+      }
+
+      var mode = readMode();
+      root.classList.toggle('theme-auto', mode === 'auto');
+      if (mode === 'dark') { root.classList.add('dark'); }
+      else if (mode === 'light') { root.classList.remove('dark'); }
+      else { applyAuto(); }
+
+      if (mq) {
+        var onChange = function () { if (readMode() === 'auto') applyAuto(); };
+        if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+        else if (mq.addListener) { mq.addListener(onChange); }
+      }
+
+      window.toggleDarkMode = function () {
+        var next = mode === 'light' ? 'dark' : (mode === 'dark' ? 'auto' : 'light');
+        mode = next;
+        setMode(next);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', refreshTitle);
+      } else {
+        refreshTitle();
+      }
+    })();
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================== NAV ============================== -->
+  <header class="topnav">
+    <nav class="container topnav-inner" aria-label="Main">
+      <a class="brand" href="index.html#top">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="32" height="32">
+        <span>Apace</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navlinks">
+        <a href="index.html#about">About</a>
+        <a href="index.html#why">Why Apace</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#start">Get started</a>
+        <a href="index.html#panel">Panel</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="guide.html">Guide</a>
+        <a href="community.html" aria-current="page">Community</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-github" href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          GitHub
+        </a>
+        <button class="theme-btn" type="button" onclick="toggleDarkMode()" title="Theme — click to cycle light / dark / auto">
+          <span class="dmb-moon">☀ LIGHT</span>
+          <span class="dmb-sun">🌙 DARK</span>
+          <span class="dmb-auto">🌗 AUTO</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Dev preview strip — only on the dev branch -->
+  <div class="dev-banner">
+    <span class="dev-banner-dot" aria-hidden="true"></span>
+    <span><strong>Dev preview</strong> — this page is part of the <code>dev</code> site.</span>
+    <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
+  </div>
+
+  <main id="main">
+    <!-- ========================== COMMUNITY ========================== -->
+    <section class="section">
+      <div class="container">
+        <p class="section-kicker">Community</p>
+        <h1>Community Buildplates</h1>
+        <p class="section-sub">
+          Buildplates submitted by players on the Apace Discord, reviewed
+          by curators. Click a card&rsquo;s code to copy it &mdash; the
+          Apace panel imports plates straight from that code.
+        </p>
+
+        <div class="tool-card">
+          <div>
+            <h3>Built something? Publish it.</h3>
+            <p>Export a <code>.buildplate</code> in the Creator Mod and post it on the community Discord &mdash; approved plates land here with their own code.</p>
+          </div>
+          <div class="hero-actions app-actions mod-actions">
+            <a class="btn-panel btn-lg" href="guide.html">Create an adventure from scratch</a>
+          </div>
+        </div>
+
+        <!-- Cards are rendered by community.js from community/index.json.
+             The static panel below is the loading state (and the no-JS /
+             before-fetch snapshot), same pattern as the contributors
+             section on the main page. -->
+        <div id="community-plates" aria-live="polite">
+          <div class="feat-msg">
+            <p>Loading community buildplates&hellip;</p>
+            <p>No JavaScript? Come by the <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a> meanwhile.</p>
+          </div>
+        </div>
+
+        <p class="small-note">
+          A plate&rsquo;s ruby price is the author&rsquo;s suggestion &mdash;
+          the Apace panel sets the final price when the plate is imported.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/Apace_Favicon_Compact.png" alt="" width="28" height="28">
+        <div>
+          <strong>Apace</strong>
+          <p>A community-made Minecraft Earth&trade; revival project — free and open source.</p>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">GitHub</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="guide.html">Guide</a>
+        <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+        <a href="#top">Back to top</a>
+      </nav>
+      <div class="footer-bottom">
+        <div class="footer-legal">
+          <p>MIT Licensed &middot; &copy; <span id="year">2026</span> ApaceProject</p>
+          <p class="disclaimer">
+            A community project. Not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft.
+            <em>Minecraft Earth&trade;</em> is a trademark of Microsoft Corporation. Players bring their own legally obtained copy of the game.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      // Mobile navigation
+      var toggle = document.querySelector('.nav-toggle');
+      var links = document.getElementById('navlinks');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        links.addEventListener('click', function (e) {
+          if (e.target && e.target.tagName === 'A') {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      // Footer year
+      var year = document.getElementById('year');
+      if (year) year.textContent = String(new Date().getFullYear());
+    })();
+  </script>
+  <!-- Community buildplate cards from community/index.json — deferred, never blocks render -->
+  <script src="community.js?v=1" defer></script>
+</body>
+</html>

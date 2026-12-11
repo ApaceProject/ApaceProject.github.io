@@ -1378,4 +1378,146 @@ html.theme-auto .dmb-auto { display: inline; }
 .mod-tab-inline { color: var(--accent); font-weight: 700; }
 .mod-tab-inline:hover { color: var(--accent-hover); }
 
+/* ================================================================
+   Community Buildplates page (community.html) — cards rendered by
+   community.js from community/index.json. Namespaced .plate-*;
+   same tokens, bevels and square corners as everything above.
+   ================================================================ */
+
+.plate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+/* .card with padding 0, so the thumbnail bleeds to the card edges */
+.plate-card {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 92px;      /* community.html#<ID> anchors clear the sticky nav */
+}
+.plate-card:target { border-color: var(--accent); }
+
+.plate-thumb {
+    display: block;
+    border-bottom: 3px solid var(--border);
+    background: var(--surface-2);
+}
+.plate-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    image-rendering: auto;       /* renders/photos, not pixel art */
+    border: none;
+}
+/* Placeholder when a plate has no (or a broken) thumbnail */
+.plate-thumb-ph {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    background: repeating-linear-gradient(45deg,
+        var(--surface-2) 0 14px, var(--icon-box-bg) 14px 28px);
+    color: var(--disclaimer);
+}
+.plate-thumb-ph svg { width: 42px; height: 42px; }
+
+.plate-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 18px;
+}
+
+.plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 10px;
+}
+.plate-head h3 { margin: 0; }
+
+/* Type badge — same recipe as the .fstat status badges */
+.plate-type {
+    flex: 0 0 auto;
+    display: inline-block;
+    border: 2px solid var(--border);
+    color: var(--muted);
+    padding: 1px 8px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.plate-type-adventure  { border-color: var(--accent); color: var(--accent); }
+.plate-type-buildplate { border-color: var(--lead);    color: var(--lead); }
+.plate-type-both       { border-color: #d9a520;        color: #d9a520; }
+
+.plate-desc {
+    color: var(--text-body);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+.plate-tags { margin: 0; }
+
+.plate-meta {
+    margin-top: auto;             /* pins the author/price row to the card bottom */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+.plate-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+/* Small Discord avatar — circular, like the contributor avatars */
+.plate-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    image-rendering: auto;
+    object-fit: cover;
+}
+.plate-avatar-ph {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--disclaimer);
+    font-size: 0.68rem;
+}
+.plate-price { color: var(--accent); }
+.plate-price-free { color: var(--muted); }
+
+.plate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-top: 2px solid var(--border);
+    padding-top: 12px;
+}
+/* The community ID chip: monospace like the code blocks, so the
+   XXX-XXX code reads as one token */
+.plate-id-chip {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+}
+.plate-id-chip.copied { border-color: var(--accent); color: var(--accent); }
+
+
 
