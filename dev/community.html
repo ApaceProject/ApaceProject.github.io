@@ -19,7 +19,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script>
     // Theme button — same mechanism as the Apace panel (copied from the
     // main page so the subpage behaves identically).
@@ -124,44 +124,59 @@
 
   <main id="main">
     <!-- ========================== COMMUNITY ========================== -->
+    <!-- community.js routes on the URL hash: no hash (or a non-ID hash)
+         → the full grid of catalog cards inside #community-list; a hash
+         naming a community ID (community.html#DLY-0BN) → the detail view
+         for that ONE plate inside #plate-detail — the plate featured big
+         with its facts and actions, a small scrollable strip of the other
+         plates, and a View-all door at the bottom. The headings (kicker /
+         h1 / sub / document.title) swap with the view and are restored
+         on the way back. The static panels below are the loading /
+         no-JS fallbacks. -->
     <section class="section">
       <div class="container">
-        <p class="section-kicker">Community</p>
-        <h1>Community Buildplates</h1>
-        <p class="section-sub">
+        <p class="section-kicker" id="community-kicker">Community</p>
+        <h1 id="community-title">Community Buildplates</h1>
+        <p class="section-sub" id="community-sub">
           Buildplates submitted by players on the Apace Discord, reviewed
-          by curators. Click a card&rsquo;s code to copy it &mdash; the
-          Apace panel imports plates straight from that code.
+          by curators. Click a plate to open its page &mdash; copy its
+          code, download it, import it straight into your Apace panel.
         </p>
 
-        <div class="tool-card">
-          <div>
-            <h3>Built something? Publish it.</h3>
-            <p>Export a <code>.buildplate</code> in the Creator Mod and post it on the community Discord &mdash; approved plates land here with their own code.</p>
+        <div id="community-list">
+          <div class="tool-card">
+            <div>
+              <h3>Built something? Publish it.</h3>
+              <p>Export a <code>.buildplate</code> in the Creator Mod and post it on the community Discord &mdash; approved plates land here with their own code.</p>
+            </div>
+            <div class="hero-actions app-actions mod-actions">
+              <a class="btn-panel btn-lg" href="guide.html">Create an adventure from scratch</a>
+            </div>
           </div>
-          <div class="hero-actions app-actions mod-actions">
-            <a class="btn-panel btn-lg" href="guide.html">Create an adventure from scratch</a>
+
+          <!-- Cards are rendered by community.js from the community
+               catalog the Discord bot publishes to the GitHub catalog
+               repo (ApaceProject/buildplates, fetched via
+               raw.githubusercontent.com).
+               The static panel below is the loading state (and the no-JS /
+               before-fetch snapshot), same pattern as the contributors
+               section on the main page. -->
+          <div id="community-plates" aria-live="polite">
+            <div class="feat-msg">
+              <p>Loading community buildplates&hellip;</p>
+              <p>No JavaScript? Come by the <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a> meanwhile.</p>
+            </div>
           </div>
+
+          <p class="small-note">
+            A plate&rsquo;s ruby price is the author&rsquo;s suggestion &mdash;
+            the Apace panel sets the final price when the plate is imported.
+          </p>
         </div>
 
-        <!-- Cards are rendered by community.js from the community
-             catalog the Discord bot publishes to the GitHub catalog
-             repo (ApaceProject/buildplates, fetched via
-             raw.githubusercontent.com).
-             The static panel below is the loading state (and the no-JS /
-             before-fetch snapshot), same pattern as the contributors
-             section on the main page. -->
-        <div id="community-plates" aria-live="polite">
-          <div class="feat-msg">
-            <p>Loading community buildplates&hellip;</p>
-            <p>No JavaScript? Come by the <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a> meanwhile.</p>
-          </div>
-        </div>
-
-        <p class="small-note">
-          A plate&rsquo;s ruby price is the author&rsquo;s suggestion &mdash;
-          the Apace panel sets the final price when the plate is imported.
-        </p>
+        <!-- The detail view for community.html#<ID> — filled in by
+             community.js, hidden until then. -->
+        <div id="plate-detail" hidden aria-live="polite"></div>
       </div>
     </section>
   </main>
@@ -218,7 +233,10 @@
       if (year) year.textContent = String(new Date().getFullYear());
     })();
   </script>
-  <!-- Community buildplate cards from the community catalog the bot publishes to the GitHub catalog repo (raw.githubusercontent.com) — deferred, never blocks render -->
-  <script src="community.js?v=3" defer></script>
+  <!-- Community buildplate cards + the plate detail views (hash routing,
+       see the section comment above) from the community catalog the bot
+       publishes to the GitHub catalog repo (raw.githubusercontent.com) —
+       deferred, never blocks render -->
+  <script src="community.js?v=4" defer></script>
 </body>
 </html>
