@@ -4,6 +4,11 @@
    public GitHub catalog repo, read anonymously via raw URLs.
    Pure vanilla, no dependencies (same pattern as features.js /
    contributors.js / mod.js).
+   - Two pages use this script: community.html renders the whole
+     catalog into #community-plates; the home page (index.html) renders
+     a short preview into #community-preview — the first few cards
+     plus one door to the full page. Same renderer, same fetch, same
+     fallbacks in both modes.
    - Catalog location: the GitHub repo named in CATALOG_REPO below
      (must match the bot's GITHUB_REPO — the bot writes the repo via
      the GitHub API). The catalog lives at <branch>/index.json in
@@ -56,7 +61,15 @@
   };
 
   var root = document.getElementById('community-plates');
+  // Home-page preview mode: index.html's #community-preview container.
+  // Renders the first few cards + a "browse all" button, nothing else.
+  var PREVIEW = false;
+  if (!root) {
+    root = document.getElementById('community-preview');
+    PREVIEW = !!root;
+  }
   if (!root) return;
+  var PREVIEW_CARDS = 3;
 
   /* ---------------- helpers ---------------- */
 
@@ -277,14 +290,32 @@
   function renderCards(plates) {
     var entries = plates.filter(isPlainObject);
     if (!entries.length) { renderEmpty(); return; }
-    root.innerHTML = '<div class="plate-grid">' +
-      entries.map(cardHtml).join('') + '</div>';
+    var shown = PREVIEW ? entries.slice(0, PREVIEW_CARDS) : entries;
+    var html = '<div class="plate-grid">' + shown.map(cardHtml).join('') + '</div>';
+    if (PREVIEW) {
+      // The one door from the home page to the full catalog.
+      html += '<div class="hero-actions app-actions">' +
+        '<a class="btn btn-primary btn-lg" href="community.html">' +
+        'Browse all ' + entries.length + ' community buildplate' +
+        (entries.length === 1 ? '' : 's') + '</a></div>';
+    }
+    root.innerHTML = html;
     bindImageFallbacks();
     bindIdChips();
     scrollToAnchor();
   }
 
   function renderEmpty() {
+    if (PREVIEW) {
+      // Home-page preview: keep it one short line — the call to
+      // action lives in the section copy below the container.
+      root.innerHTML =
+        '<div class="feat-msg">' +
+          '<p>No community buildplates yet &mdash; the first approved plate ' +
+          'lands here as soon as the curators wave one through.</p>' +
+        '</div>';
+      return;
+    }
     root.innerHTML =
       '<div class="feat-msg">' +
         '<p>No community buildplates yet.</p>' +
