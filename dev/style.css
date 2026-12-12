@@ -354,13 +354,9 @@ html.theme-auto .dmb-auto { display: inline; }
 
 .btn:hover { text-decoration: none; }
 
-.btn-primary {
-    background: var(--primary);
-    border-color: var(--primary-hover) var(--primary-active) var(--primary-active) var(--primary-hover);
-    color: #fff;
-}
-.btn-primary:hover { background: var(--primary-hover); color: #fff; }
-.btn-primary:active { background: var(--primary-active); border-color: var(--primary-active); transform: translateY(2px); }
+/* Green action buttons are .btn-panel (the panel-textured button defined
+   further down, near the Trigger Builder CTA): one art style for all of
+   them — the old flat .btn-primary look was retired. */
 
 .btn-secondary {
     background: var(--btn-2);
@@ -951,7 +947,8 @@ html.theme-auto .dmb-auto { display: inline; }
 @media (max-width: 900px) {
     .app-hero { grid-template-columns: 1fr; padding: 20px; }
     .phone-frame { max-width: 420px; margin: 0 auto; }
-    .app-actions .btn { flex: 1 1 auto; }
+    .app-actions .btn,
+    .app-actions .btn-panel { flex: 1 1 auto; }
 }
 
 /* ---------- Footer ---------- */
@@ -1067,7 +1064,8 @@ html.theme-auto .dmb-auto { display: inline; }
 
     .hero { padding-top: 32px; }
     .hero-panel { padding: 28px 14px; }
-    .hero-actions .btn { flex: 1 1 100%; }
+    .hero-actions .btn,
+    .hero-actions .btn-panel { flex: 1 1 100%; }
     .section { padding-top: 44px; }
     .footer-inner { flex-direction: column; }
 }
@@ -1305,6 +1303,17 @@ html.theme-auto .dmb-auto { display: inline; }
     text-decoration: none;
     transition: all 0.1s;
     line-height: 1.4;
+}
+
+/* Small panel buttons (card action rows): the same 9-slice art, drawn
+   with proportionally thinner edges so the texture stays readable at
+   chip size. Must sit BEFORE the :hover/:active rules so their texture
+   swaps win in the cascade. */
+.btn-panel.btn-sm {
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    border-width: 3px 3px 6px 3px;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 3px 3px 6px 3px stretch;
 }
 .btn-panel:hover { background: var(--primary-hover); border-image-source: url('assets/button-accent-hover.png'); color: #fff; text-decoration: none; }
 .btn-panel:active { background: var(--primary-active); border-width: 4px; border-image: url('assets/checkbox-checked-pressed.png') 4 / 4px stretch; margin-top: 4px; }

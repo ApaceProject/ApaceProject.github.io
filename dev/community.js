@@ -262,7 +262,7 @@
         escapeHtml(id) + '</button>';
     }
     if (fileUrl) {
-      html += '<a class="btn btn-primary btn-sm" href="' + escapeHtml(fileUrl) + '" download>Download</a>';
+      html += '<a class="btn-panel btn-sm" href="' + escapeHtml(fileUrl) + '" download>Download</a>';
     }
     html += '</div></div></article>';
     return html;
@@ -357,7 +357,7 @@
         'aria-label="Copy the community code ' + escapeHtml(id) + '">' + escapeHtml(id) + '</button>';
     }
     if (fileUrl) {
-      html += '<a class="btn btn-primary btn-lg" href="' + escapeHtml(fileUrl) +
+      html += '<a class="btn-panel btn-lg" href="' + escapeHtml(fileUrl) +
         '" download>Download .buildplate</a>';
     }
     html += '</div>';
@@ -379,7 +379,7 @@
       '<p>' + (plates.length === 1
         ? 'This is the only community buildplate in the catalog so far — the next one lands as soon as the curators wave it through.'
         : 'One of ' + plates.length + ' community buildplates in the catalog — browse the whole gallery on one page.') + '</p>' +
-      '<a class="btn btn-primary btn-lg" href="community.html">View all' +
+      '<a class="btn-panel btn-lg" href="community.html">View all' +
       (plates.length > 1 ? ' ' + plates.length + ' buildplates' : '') + '</a>' +
       '</div>';
 
@@ -549,7 +549,7 @@
       // The one door from the home page to the full catalog — clearly
       // BELOW the cards, not glued to them.
       html += '<div class="hero-actions app-actions plate-browse">' +
-        '<a class="btn btn-primary btn-lg" href="community.html">' +
+        '<a class="btn-panel btn-lg" href="community.html">' +
         'Browse all ' + entries.length + ' community buildplate' +
         (entries.length === 1 ? '' : 's') + '</a></div>';
       listRoot.innerHTML = html;
