@@ -5,19 +5,28 @@
    URLs. Pure vanilla, no dependencies (same pattern as features.js
    / contributors.js / mod.js).
    - Two pages use this script:
-     · community.html renders the whole catalog into
-       #community-plates — AND, when the URL hash names a community
-       ID (community.html#DLY-0BN), swaps the whole section into a
-       detail view for that ONE plate: the plate featured big at
-       the top (preview render, every fact, copy-code and download
-       actions), a small scrollable strip of the other plates
-       below, and a "View all" door at the bottom. Hash changes
-       re-route (back/forward buttons included); leaving the hash
-       restores the full grid.
+     · community.html renders the catalog into #community-plates in
+       PAGES of 12 cards (hundreds of cards in one DOM would grind
+       the page down) and routes on the URL hash:
+         · no hash (or a non-route hash) — the plain grid, on the
+           page the hash names when it does (community.html#page=3);
+         · a hash naming a community ID (community.html#DLY-0BN) —
+           the detail view for that ONE plate: the plate featured
+           big at the top (preview render, every fact, copy-code and
+           download actions), a small scrollable strip of the other
+           plates below, and a "View all" door at the bottom;
+         · #author=Pot%20Kasztet — the author profile: that
+           author's every community buildplate in the same paged
+           grid (#author=…&page=2 flips its page).
+       Hash changes re-route (back/forward buttons included);
+       leaving the hash restores the full grid. The pager buttons
+       and the author doors are plain hash links, so Back,
+       bookmarks and sharing work with zero extra wiring.
      · the home page (index.html) renders a short preview into
        #community-preview — the first few cards plus one "browse
        all" door to the full page. Same renderer, same fetch, same
-       fallbacks in both modes.
+       fallbacks in both modes; the author line on a card is a door
+       to that author's profile on the community page.
    - Catalog location: the GitHub repo named in CATALOG_REPO below
      (must match the bot's GITHUB_REPO — the bot writes the repo via
      the GitHub API). The catalog lives at <branch>/index.json in
@@ -35,12 +44,13 @@
      fields are absolute https raw URLs; site-relative values also
      work — spec §4; a placeholder when null/missing/broken), name,
      type badge (buildplate / adventure / both), description, tags,
-     author line with the author's small Discord avatar, price in
-     rubies when > 0, the ID as a copyable chip (click → copy,
-     brief "Copied!" feedback, clipboard API failure falls back to a
-     hidden textarea) and a Download button (entry.file resolved like
-     the thumbnail). The thumbnail and the name are links to the
-     plate's detail view (community.html#<ID>).
+     author line with the author's small Discord avatar (a door to
+     the author's profile), price in rubies when > 0, the ID as a
+     copyable chip (click → copy, brief "Copied!" feedback, clipboard
+     API failure falls back to a hidden textarea) and a Download
+     button (entry.file resolved like the thumbnail). The thumbnail
+     and the name are links to the plate's detail view
+     (community.html#<ID>).
    - Unknown/missing fields — and unknown future fields, on
      any schemaVersion — never break rendering: every field is
      checked before use and unknown entry properties are
@@ -56,6 +66,11 @@
   var CATALOG_REPO = 'ApaceProject/buildplates';
   var RAW_BASE = 'https://raw.githubusercontent.com/' + CATALOG_REPO;
   var DISCORD_URL = 'https://discord.gg/5K8HJukMSX';
+
+  // The grid is rendered one page at a time — this many cards per
+  // page, pager links under the grid. Hundreds of cards in one DOM
+  // (and their thumbnails) would grind the page down.
+  var PAGE_SIZE = 12;
 
   // Same cube the site's "Build in vanilla" card uses.
   var PLACEHOLDER_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
@@ -91,12 +106,23 @@
 
   // The whole catalog once fetched (null while loading, [] on failure).
   var plates = [];
-  // The plate whose detail view is open (null = the full grid is shown).
-  var currentDetail = null;
-  // The grid has been rendered at least once (do not re-render it when
-  // only toggling between hidden list / detail).
-  var listRendered = false;
-  // Original section heading texts, saved while a detail view is open.
+  // The current route — { kind: 'grid' | 'author' | 'detail',
+  // key: <ID or author name or null>, page: <number> }. The grid's own
+  // page lives in gridPage below (so returning from an author profile
+  // or a plate's page brings back the grid exactly as it was), and a
+  // hash like #top (Back to top, the skip link) that does not name a
+  // route leaves everything where it was.
+  var currentView = { kind: 'grid', key: null, page: 1 };
+  // The grid's own current page — kept while a sub view is open.
+  var gridPage = 1;
+  // What is currently rendered into the grid ('grid:3', 'author:Pot:2',
+  // 'preview') — a hashchange that lands on the same page does not
+  // re-render anything.
+  var lastRender = null;
+  // True while the detail or author view owns #plate-detail and the
+  // section headings are swapped away from the grid's originals.
+  var inSub = false;
+  // Original section heading texts, saved while a sub view is open.
   var originals = null;
 
   /* ---------------- helpers ---------------- */
@@ -128,6 +154,11 @@
     return (typeof v === 'string' && v) ? v : null;
   }
 
+  // decodeURIComponent that never throws (a stray % in a hash).
+  function safeDecode(s) {
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+
   // Spec §4: absolute URL if it starts with http, else site-relative —
   // the catalog's file/thumbnail fields are absolute https raw URLs
   // and pass through unchanged; a site-relative value (if one ever
@@ -149,20 +180,30 @@
     return stripped.slice(0, 3) + '-' + stripped.slice(3);
   }
 
-  // The plate the URL hash names (community.html#DLY-0BN), or null.
-  function hashPlateId() {
-    var hash = location.hash;
-    if (!hash || hash.length < 2) return null;
-    var raw;
-    try { raw = decodeURIComponent(hash.slice(1)); } catch (e) { raw = hash.slice(1); }
-    return normalizePlateId(raw);
-  }
-
   function findEntry(id) {
     for (var i = 0; i < plates.length; i++) {
       if (isPlainObject(plates[i]) && normalizePlateId(plates[i].id) === id) return plates[i];
     }
     return null;
+  }
+
+  // Every plate the catalog credits to one exact author name (the
+  // bot writes Discord display names; matched as written, case
+  // included). Empty array when the catalog knows no such author.
+  function authorEntries(name) {
+    return plates.filter(function (p) {
+      return isPlainObject(p) && isPlainObject(p.author) && str(p.author.name) === name;
+    });
+  }
+
+  function plural(n, word) {
+    return n === 1 ? word : word + 's';
+  }
+
+  // A page number clamped into the 1..pages range for a total.
+  function clampPage(page, total) {
+    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    return Math.min(Math.max(1, page), pages);
   }
 
   function formatBytes(n) {
@@ -177,6 +218,49 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(iso) || '');
     if (!m) return null;
     return MONTHS[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10) + ', ' + m[1];
+  }
+
+  /* ---------------- the hash routes ---------------- */
+
+  // The hash grammar:
+  //   #<ID>                    the plate's detail view (DLY-0BN, dly0bn…)
+  //   #page=3                  the grid on page 3
+  //   #author=<name>           the author profile, page 1
+  //   #author=<name>&page=2    the author profile on page 2
+  // Anything else (#top, #main, an unknown ID) is not a route — the
+  // grid stays on the page it was on.
+  function parseHash() {
+    var hash = location.hash;
+    if (!hash || hash.length < 2) return { view: 'grid', page: null };
+    var raw = hash.slice(1);
+    var m = /^page=(\d+)$/.exec(raw);
+    if (m) return { view: 'grid', page: parseInt(m[1], 10) };
+    if (/^author=/.test(raw)) {
+      // Split BEFORE decoding: a literal & or # in a Discord name is
+      // percent-encoded in the hash, so it survives the split.
+      var parts = raw.split('&');
+      var name = safeDecode(parts[0].slice('author='.length));
+      var page = null;
+      for (var i = 1; i < parts.length; i++) {
+        var pm = /^page=(\d+)$/.exec(parts[i]);
+        if (pm) page = parseInt(pm[1], 10);
+      }
+      if (name) return { view: 'author', author: name, page: page };
+    }
+    var id = normalizePlateId(safeDecode(raw));
+    if (id) return { view: 'detail', id: id };
+    return { view: 'grid', page: null };
+  }
+
+  // The pager's href builders — plain hash links.
+  function pageHref(page) {
+    return '#page=' + page;
+  }
+
+  function authorHref(name, page) {
+    var href = '#author=' + encodeURIComponent(name);
+    if (typeof page === 'number' && page > 1) href += '&page=' + page;
+    return href;
   }
 
   /* ---------------- rendering: the list cards ---------------- */
@@ -199,7 +283,7 @@
 
   // linkBase: '#' on community.html (same-page routing through the
   // hash) and 'community.html#' in the home-page preview (the detail
-  // view lives on the community page).
+  // and author views live on the community page).
   function cardHtml(entry, linkBase) {
     var fileUrl = resolveUrl(entry.file);
     var id = str(entry.id);
@@ -213,6 +297,21 @@
     var authorName = str(author.name) || 'Unknown author';
     var avatarUrl = resolveUrl(author.avatarUrl);
     var plateHref = id ? linkBase + id : null;
+
+    // The author line is a door to that author's profile — same page
+    // on community.html, through to the community page from the
+    // home preview. Plates without a known author keep a plain line.
+    var authorOpen, authorClose;
+    if (str(author.name)) {
+      var authorTarget = (linkBase === '#' ? '#author=' : 'community.html#author=') +
+        encodeURIComponent(author.name);
+      authorOpen = '<a class="plate-author" href="' + escapeHtml(authorTarget) +
+        '" title="All buildplates by ' + escapeHtml(authorName) + '">';
+      authorClose = '</a>';
+    } else {
+      authorOpen = '<span class="plate-author">';
+      authorClose = '</span>';
+    }
 
     var html = '<article class="card plate-card"' +
       (id ? ' id="' + escapeHtml(id) + '"' : '') + '>';
@@ -242,14 +341,14 @@
         '</ul>';
     }
     html += '<div class="plate-meta">';
-    html += '<span class="plate-author">' +
+    html += authorOpen +
       (avatarUrl
         ? '<img class="plate-avatar" src="' + escapeHtml(avatarUrl) +
           '" alt="" loading="lazy" width="22" height="22" data-initial="' +
           escapeHtml(authorName.charAt(0).toUpperCase()) + '">'
         : '<span class="plate-avatar-ph" aria-hidden="true">' +
           escapeHtml(authorName.charAt(0).toUpperCase()) + '</span>') +
-      '<span>' + escapeHtml(authorName) + '</span></span>';
+      '<span>' + escapeHtml(authorName) + '</span>' + authorClose;
     html += (price !== null
       ? '<span class="plate-price">' + price + ' rubies</span>'
       : '<span class="plate-price-free">Free</span>');
@@ -265,6 +364,80 @@
       html += '<a class="btn-panel btn-sm" href="' + escapeHtml(fileUrl) + '" download>Download</a>';
     }
     html += '</div></div></article>';
+    return html;
+  }
+
+  /* ---------------- rendering: the pager ---------------- */
+
+  // The pager's number row: every number while they fit (<= 9 pages),
+  // otherwise 1 2 … current-1 current current+1 … last-1 last.
+  function pageItems(pages, current) {
+    if (pages <= 9) {
+      var all = [];
+      for (var i = 1; i <= pages; i++) all.push(i);
+      return all;
+    }
+    var seen = {};
+    [1, 2, current - 1, current, current + 1, pages - 1, pages].forEach(function (n) {
+      if (n >= 1 && n <= pages) seen[n] = true;
+    });
+    var nums = Object.keys(seen).map(Number).sort(function (a, b) { return a - b; });
+    var out = [];
+    nums.forEach(function (n, i) {
+      if (i > 0 && n - nums[i - 1] > 1) out.push(null);   // a gap → an ellipsis
+      out.push(n);
+    });
+    return out;
+  }
+
+  function pagerLink(hrefFor, page, label, aria) {
+    return '<a class="btn btn-secondary btn-sm" href="' + escapeHtml(hrefFor(page)) +
+      '" aria-label="' + aria + '">' + label + '</a>';
+  }
+
+  function pagerOff(label) {
+    return '<span class="btn btn-secondary btn-sm is-disabled" aria-hidden="true">' + label + '</span>';
+  }
+
+  // The pager under the grid: an info line plus Prev / numbers / Next,
+  // all plain hash links (hrefFor builds them — '#page=3' for the
+  // plain grid, '#author=…&page=3' inside a profile). The current
+  // page wears the green panel button; nothing renders when the
+  // whole list fits on one page.
+  function pagerHtml(total, page, hrefFor) {
+    var pages = Math.ceil(total / PAGE_SIZE);
+    if (pages <= 1) return '';
+    var from = (page - 1) * PAGE_SIZE + 1;
+    var to = Math.min(page * PAGE_SIZE, total);
+    var html = '<nav class="plate-pager" aria-label="Community buildplates pages">';
+    html += '<p class="plate-pager-info">Showing ' + from + '&ndash;' + to + ' of ' +
+      total + ' ' + plural(total, 'buildplate') + '</p>';
+    html += '<div class="plate-pager-btns">';
+    html += page > 1 ? pagerLink(hrefFor, page - 1, 'Prev', 'Previous page') : pagerOff('Prev');
+    pageItems(pages, page).forEach(function (item) {
+      if (item === null) {
+        html += '<span class="plate-pager-gap" aria-hidden="true">&hellip;</span>';
+      } else if (item === page) {
+        html += '<span class="btn-panel btn-sm plate-page-cur" aria-current="page">' + item + '</span>';
+      } else {
+        html += '<a class="btn btn-secondary btn-sm" href="' + escapeHtml(hrefFor(item)) +
+          '" aria-label="Page ' + item + ' of ' + pages + '">' + item + '</a>';
+      }
+    });
+    html += page < pages ? pagerLink(hrefFor, page + 1, 'Next', 'Next page') : pagerOff('Next');
+    html += '</div></nav>';
+    return html;
+  }
+
+  // One page of the grid (cards for a slice of the entries) plus the
+  // pager under it. hrefFor is the pager's link builder for whatever
+  // view the grid lives in.
+  function gridHtml(entries, page, hrefFor) {
+    var from = (page - 1) * PAGE_SIZE;
+    var html = '<div class="plate-grid">' +
+      entries.slice(from, from + PAGE_SIZE).map(function (e) { return cardHtml(e, '#'); }).join('') +
+      '</div>';
+    html += pagerHtml(entries.length, page, hrefFor);
     return html;
   }
 
@@ -312,15 +485,30 @@
     var authorName = str(author.name) || 'Unknown author';
     var avatarUrl = resolveUrl(author.avatarUrl);
 
-    var authorValue = (avatarUrl
+    // The Author fact is a door to that author's profile.
+    var authorOpen, authorClose;
+    if (str(author.name)) {
+      authorOpen = '<a class="plate-author" href="' +
+        escapeHtml('#author=' + encodeURIComponent(author.name)) +
+        '" title="All buildplates by ' + escapeHtml(authorName) + '">';
+      authorClose = '</a>';
+    } else {
+      authorOpen = '<span class="plate-author">';
+      authorClose = '</span>';
+    }
+    var authorValue = authorOpen +
+      (avatarUrl
         ? '<img class="plate-avatar" src="' + escapeHtml(avatarUrl) + '" alt="" ' +
           'loading="lazy" width="22" height="22" data-initial="' +
           escapeHtml(authorName.charAt(0).toUpperCase()) + '">'
         : '<span class="plate-avatar-ph" aria-hidden="true">' +
           escapeHtml(authorName.charAt(0).toUpperCase()) + '</span>') +
-      '<span>' + escapeHtml(authorName) + '</span>';
+      '<span>' + escapeHtml(authorName) + '</span>' + authorClose;
 
-    var html = '<a class="plate-back" href="community.html">' +
+    // In-page back doors clear the hash (no reload — the grid and its
+    // page come back exactly as they were left); cross-page doors keep
+    // the real href.
+    var html = '<a class="plate-back" href="#">' +
       '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
       '<path fill="currentColor" d="M10.5 2 5 8l5.5 6 1.4-1.4L7.9 8l4-4.6z"/></svg>' +
       'All community buildplates</a>';
@@ -379,10 +567,52 @@
       '<p>' + (plates.length === 1
         ? 'This is the only community buildplate in the catalog so far — the next one lands as soon as the curators wave it through.'
         : 'One of ' + plates.length + ' community buildplates in the catalog — browse the whole gallery on one page.') + '</p>' +
-      '<a class="btn-panel btn-lg" href="community.html">View all' +
+      '<a class="btn-panel btn-lg" href="#">View all' +
       (plates.length > 1 ? ' ' + plates.length + ' buildplates' : '') + '</a>' +
       '</div>';
 
+    return html;
+  }
+
+  /* ---------------- rendering: the author profile ---------------- */
+
+  // #author=<name>: the author's avatar, name and plate count in a
+  // hero, then their every plate in the same paged grid. The avatar
+  // comes from the catalog's author entry (first plate that carries
+  // one); a missing/broken one degrades to the initial placeholder,
+  // exactly like the small card avatars.
+  function authorHtml(name, page) {
+    var entries = authorEntries(name);
+    var html = '<a class="plate-back" href="#">' +
+      '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+      '<path fill="currentColor" d="M10.5 2 5 8l5.5 6 1.4-1.4L7.9 8l4-4.6z"/></svg>' +
+      'All community buildplates</a>';
+
+    if (!entries.length) {
+      html += '<div class="feat-msg">' +
+        '<p>No community buildplates by ' + escapeHtml(name) + ' yet.</p>' +
+        '<p>Plates land here as soon as the curators wave one of this author&rsquo;s ' +
+        'submissions through &mdash; <a href="' + DISCORD_URL + '" target="_blank" rel="noopener">come by ' +
+        'the Discord</a> and publish one.</p>' +
+      '</div>';
+      return html;
+    }
+
+    var avatarUrl = resolveUrl(entries[0].author && entries[0].author.avatarUrl);
+    html += '<div class="plate-author-hero">';
+    html += (avatarUrl
+      ? '<img class="plate-avatar plate-avatar-lg" src="' + escapeHtml(avatarUrl) +
+        '" alt="" loading="lazy" width="64" height="64" data-initial="' +
+        escapeHtml(name.charAt(0).toUpperCase()) + '">'
+      : '<span class="plate-avatar-ph plate-avatar-lg" aria-hidden="true">' +
+        escapeHtml(name.charAt(0).toUpperCase()) + '</span>');
+    html += '<div>';
+    html += '<h2 class="plate-author-name">' + escapeHtml(name) + '</h2>';
+    html += '<p class="plate-author-count">' + entries.length + ' ' +
+      plural(entries.length, 'community buildplate') + '</p>';
+    html += '</div></div>';
+
+    html += gridHtml(entries, page, function (p) { return authorHref(name, p); });
     return html;
   }
 
@@ -485,7 +715,7 @@
     });
   }
 
-  /* ---------------- heading swaps for the detail view ---------------- */
+  /* ---------------- heading swaps for the sub views ---------------- */
 
   function saveHeadings() {
     if (originals !== null) return;
@@ -516,6 +746,18 @@
     }
   }
 
+  function setAuthorHeadings(name, count) {
+    document.title = name + ' — Community Buildplates — Apace';
+    if (kickerEl) kickerEl.textContent = 'Community author';
+    if (titleEl) titleEl.textContent = name;
+    if (subEl) {
+      subEl.textContent = count
+        ? 'All ' + count + ' ' + plural(count, 'community buildplate') + ' by ' + name +
+          ' — click a plate to open its own page.'
+        : 'This author has no community buildplates yet.';
+    }
+  }
+
   /* ---------------- states ---------------- */
 
   function renderEmpty() {
@@ -540,7 +782,7 @@
 
   function renderList() {
     var entries = plates.filter(isPlainObject);
-    if (!entries.length) { renderEmpty(); listRendered = true; return; }
+    if (!entries.length) { renderEmpty(); return; }
 
     if (PREVIEW) {
       var html = '<div class="plate-grid">' +
@@ -550,21 +792,141 @@
       // BELOW the cards, not glued to them.
       html += '<div class="hero-actions app-actions plate-browse">' +
         '<a class="btn-panel btn-lg" href="community.html">' +
-        'Browse all ' + entries.length + ' community buildplate' +
-        (entries.length === 1 ? '' : 's') + '</a></div>';
+        'Browse all ' + entries.length + ' ' + plural(entries.length, 'community buildplate') +
+        '</a></div>';
       listRoot.innerHTML = html;
       bindImageFallbacks(listRoot);
       bindIdChips(listRoot);
-      listRendered = true;
       return;
     }
 
-    listRoot.innerHTML = '<div class="plate-grid">' +
-      entries.map(function (e) { return cardHtml(e, '#'); }).join('') + '</div>';
+    currentView.page = gridPage = clampPage(gridPage, entries.length);
+    listRoot.innerHTML = gridHtml(entries, gridPage, pageHref);
     bindImageFallbacks(listRoot);
     bindIdChips(listRoot);
-    // Clicking a card anywhere outside its buttons opens the plate's
-    // own page (the thumbnail and the name are real links already).
+    lastRender = 'grid:' + gridPage;
+  }
+
+  /* ---------------- routing (hash ↔ view) ---------------- */
+
+  // Scroll the pager's container into view on a page turn (the new
+  // page of cards lands in view, not the very top of the site),
+  // clearing the sticky nav.
+  function scrollTopOf(el) {
+    if (!el) { window.scrollTo(0, 0); return; }
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 100;
+    window.scrollTo(0, y > 0 ? y : 0);
+  }
+
+  function showDetail(entry) {
+    if (!inSub) {
+      // Entering a sub view from the grid.
+      saveHeadings();
+      listWrap.hidden = true;
+      detailRoot.hidden = false;
+      inSub = true;
+    }
+    detailRoot.innerHTML = detailHtml(entry);
+    bindImageFallbacks(detailRoot);
+    bindIdChips(detailRoot);
+    setDetailHeadings(entry);
+  }
+
+  function showAuthor(name, page) {
+    if (!inSub) {
+      // Entering a sub view from the grid.
+      saveHeadings();
+      listWrap.hidden = true;
+      detailRoot.hidden = false;
+      inSub = true;
+    }
+    var count = authorEntries(name).length;
+    setAuthorHeadings(name, count);
+    detailRoot.innerHTML = authorHtml(name, page);
+    bindImageFallbacks(detailRoot);
+    bindIdChips(detailRoot);
+  }
+
+  function showList(page) {
+    if (inSub) {
+      // Returning from a sub view — restore the grid's headings.
+      restoreHeadings();
+      detailRoot.hidden = true;
+      detailRoot.innerHTML = '';
+      listWrap.hidden = false;
+      inSub = false;
+    }
+    if (typeof page === 'number') {
+      gridPage = clampPage(page, plates.filter(isPlainObject).length);
+    }
+    currentView.page = gridPage;
+    var sig = 'grid:' + gridPage;
+    if (sig !== lastRender) {
+      renderList();
+    }
+  }
+
+  function route() {
+    if (PREVIEW || !detailRoot || !listWrap) { renderList(); return; }
+    var r = parseHash();
+    if (r.view === 'detail') {
+      var entry = r.id ? findEntry(r.id) : null;
+      if (entry) {
+        showDetail(entry);
+        currentView = { kind: 'detail', key: r.id, page: null };
+        window.scrollTo(0, 0);
+        return;
+      }
+      // An ID the catalog does not know: the plain grid.
+      r = { view: 'grid', page: null };
+    }
+    if (r.view === 'author') {
+      var page = clampPage(r.page || 1, authorEntries(r.author).length);
+      var authorTurn = currentView.kind === 'author' && currentView.key === r.author &&
+        currentView.page !== page;
+      showAuthor(r.author, page);
+      currentView = { kind: 'author', key: r.author, page: page };
+      if (authorTurn) scrollTopOf(detailRoot); else window.scrollTo(0, 0);
+      return;
+    }
+    // The plain grid. A hash that does not name a page (e.g. #top,
+    // the skip link, Back to top) keeps the page you were on.
+    var wasPage = currentView.kind === 'grid' ? gridPage : null;
+    var target = (typeof r.page === 'number') ? r.page : gridPage;
+    showList(target);
+    var gridTurn = wasPage !== null && wasPage !== gridPage;
+    currentView = { kind: 'grid', key: null, page: gridPage };
+    if (gridTurn) scrollTopOf(listRoot);
+  }
+
+  // Re-route on every hash change: page-to-page, author profiles,
+  // plate-to-plate navigation through the strip, back to the grid
+  // with the browser's Back button.
+  if (!PREVIEW && detailRoot && listWrap) {
+    window.addEventListener('hashchange', function () {
+      route();
+    });
+
+    // A direct visit to a sub view should not flash the grid's
+    // loading panel while the catalog downloads — show the right
+    // loading state immediately when the hash already names one.
+    var initial = parseHash();
+    if (initial.view === 'detail' || initial.view === 'author') {
+      listWrap.hidden = true;
+      detailRoot.hidden = false;
+      detailRoot.innerHTML = '<div class="feat-msg"><p>' +
+        (initial.view === 'detail'
+          ? 'Loading buildplate ' + escapeHtml(initial.id) + '&hellip;'
+          : 'Loading ' + escapeHtml(initial.author) + '&rsquo;s buildplates&hellip;') +
+        '</p></div>';
+    }
+  }
+
+  // Clicking a card anywhere outside its buttons opens the plate's
+  // own page (the thumbnail and the name are real links already; the
+  // author line is a door to the profile). Bound once — the content
+  // re-renders per page, the delegate does not.
+  if (!PREVIEW && listRoot) {
     listRoot.addEventListener('click', function (e) {
       if (e.target && e.target.closest('a, button')) return;
       var card = e.target && e.target.closest ? e.target.closest('.plate-card') : null;
@@ -572,66 +934,6 @@
         location.hash = card.id;
       }
     });
-    listRendered = true;
-  }
-
-  /* ---------------- routing (hash ↔ view) ---------------- */
-
-  function showDetail(entry) {
-    if (currentDetail === null) {
-      // Entering the detail view from the grid.
-      saveHeadings();
-      listWrap.hidden = true;
-      detailRoot.hidden = false;
-    }
-    currentDetail = normalizePlateId(String(entry.id)) || null;
-    detailRoot.innerHTML = detailHtml(entry);
-    bindImageFallbacks(detailRoot);
-    bindIdChips(detailRoot);
-    setDetailHeadings(entry);
-    window.scrollTo(0, 0);
-  }
-
-  function showList() {
-    if (currentDetail !== null) {
-      // Returning from the detail view — restore the grid's headings.
-      restoreHeadings();
-      detailRoot.hidden = true;
-      detailRoot.innerHTML = '';
-      listWrap.hidden = false;
-      currentDetail = null;
-    }
-    if (!listRendered) renderList();
-  }
-
-  function route() {
-    if (PREVIEW || !detailRoot || !listWrap) { renderList(); return; }
-    var id = hashPlateId();
-    var entry = id ? findEntry(id) : null;
-    if (id && entry) {
-      showDetail(entry);
-    } else {
-      showList();
-    }
-  }
-
-  // Re-route on every hash change: plate-to-plate navigation through
-  // the strip, back to the grid through the browser's Back button.
-  if (!PREVIEW && detailRoot && listWrap) {
-    window.addEventListener('hashchange', function () {
-      route();
-    });
-
-    // A direct visit to community.html#<ID> should not flash the grid's
-    // loading panel while the catalog downloads — show a plate loading
-    // state immediately when the hash already names an ID.
-    var initialId = hashPlateId();
-    if (initialId) {
-      listWrap.hidden = true;
-      detailRoot.hidden = false;
-      detailRoot.innerHTML = '<div class="feat-msg"><p>Loading buildplate ' +
-        escapeHtml(initialId) + '&hellip;</p></div>';
-    }
   }
 
   /* ---------------- orchestration ---------------- */

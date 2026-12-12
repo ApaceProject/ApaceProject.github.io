@@ -19,7 +19,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <script>
     // Theme button — same mechanism as the Apace panel (copied from the
     // main page so the subpage behaves identically).
@@ -119,15 +119,19 @@
 
   <main id="main">
     <!-- ========================== COMMUNITY ========================== -->
-    <!-- community.js routes on the URL hash: no hash (or a non-ID hash)
-         → the full grid of catalog cards inside #community-list; a hash
-         naming a community ID (community.html#DLY-0BN) → the detail view
-         for that ONE plate inside #plate-detail — the plate featured big
-         with its facts and actions, a small scrollable strip of the other
-         plates, and a View-all door at the bottom. The headings (kicker /
-         h1 / sub / document.title) swap with the view and are restored
-         on the way back. The static panels below are the loading /
-         no-JS fallbacks. -->
+    <!-- community.js routes on the URL hash: no hash (or a non-route
+         hash) → the catalog cards inside #community-list, twelve per
+         page with a pager under the grid; a hash naming a community
+         ID (community.html#DLY-0BN) → the detail view for that ONE
+         plate inside #plate-detail — the plate featured big with its
+         facts and actions, a small scrollable strip of the other
+         plates, and a View-all door at the bottom; #author=<name> →
+         the author profile — that author's every plate, paged the
+         same way (#author=…&page=2). The author line on every card
+         is a door to the author's profile. The headings (kicker /
+         h1 / sub / document.title) swap with the view and are
+         restored on the way back. The static panels below are the
+         loading / no-JS fallbacks. -->
     <section class="section">
       <div class="container">
         <p class="section-kicker" id="community-kicker">Community</p>
@@ -237,6 +241,6 @@
        see the section comment above) from the community catalog the bot
        publishes to the GitHub catalog repo (raw.githubusercontent.com) —
        deferred, never blocks render -->
-  <script src="community.js?v=4" defer></script>
+  <script src="community.js?v=5" defer></script>
 </body>
 </html>
