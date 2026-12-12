@@ -1773,6 +1773,15 @@ a.plate-thumb:hover { color: inherit; }
 }
 .plate-author-count { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
 
+/* The unforgeable identity under the display name: the Discord ID
+   the profile is keyed by, in small muted mono digits. */
+.plate-author-id { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; }
+.plate-author-id span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+}
+
 /* The author line on a card (and the Author fact on a plate's page)
    is a door to that author's profile. */
 a.plate-author { color: inherit; text-decoration: none; }
