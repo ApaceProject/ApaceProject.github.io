@@ -1522,6 +1522,186 @@ html.theme-auto .dmb-auto { display: inline; }
 .plate-id-chip.copied { border-color: var(--accent); color: var(--accent); }
 
 /* ================================================================
+   Community Buildplates — the plate detail view (community.html#<ID>)
+   and the home-page preview door. Same tokens, bevels and square
+   corners as everything above. Namespaced .plate-detail-* / .plate-
+   strip-* / .plate-viewall / .plate-browse.
+   ================================================================ */
+
+/* Home-page preview: the Browse-all door sits clearly BELOW the cards —
+   a breath of space, centered, not glued to the grid. */
+.plate-browse { margin-top: 38px; justify-content: center; }
+
+/* The whole list card is a door to the plate's page (thumbnail and
+   name are real links already; the rest of the card follows). */
+.plate-card { cursor: pointer; }
+a.plate-thumb { color: inherit; text-decoration: none; }
+a.plate-thumb:hover { color: inherit; }
+.plate-link { color: inherit; text-decoration: none; }
+.plate-link:hover { color: var(--accent); text-decoration: none; }
+
+/* The back link above the hero */
+.plate-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 18px;
+}
+.plate-back:hover { color: var(--accent); text-decoration: none; }
+.plate-back svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* The hero: one plate, front and center */
+.plate-detail-hero {
+    display: grid;
+    grid-template-columns: minmax(230px, 340px) 1fr;
+    gap: 30px;
+    align-items: start;
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 26px;
+}
+.plate-detail-figure {
+    margin: 0;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 10px;
+}
+.plate-detail-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--border);
+    image-rendering: auto;
+}
+.plate-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+.plate-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+.plate-detail-head h2 {
+    margin: 0;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1.45rem;
+    overflow-wrap: break-word;
+}
+.plate-detail-desc {
+    color: var(--text-body);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* The fact row: author, price, file size, approval date */
+.plate-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px 22px;
+    margin: 6px 0 0;
+    padding: 14px 0 2px;
+    border-top: 2px solid var(--border);
+}
+.plate-facts > div { min-width: 0; }
+.plate-fact-label {
+    color: var(--muted);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0 0 5px;
+}
+.plate-fact-value {
+    color: var(--text);
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+/* Copy the code / download the file */
+.plate-detail-actions { margin-top: 10px; justify-content: flex-start; }
+
+/* The strip of the other plates — small, scrollable, snap-aligned */
+.plate-strip-title {
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.95rem;
+    margin: 36px 0 14px;
+}
+.plate-strip-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 2px 2px 16px;
+    scroll-snap-type: x mandatory;
+}
+.plate-mini {
+    flex: 0 0 auto;
+    width: 190px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    scroll-snap-align: start;
+    transition: border-color 0.15s, transform 0.15s;
+    text-decoration: none;
+    color: var(--text);
+}
+.plate-mini:hover { border-color: var(--border-accent); transform: translateY(-3px); text-decoration: none; color: var(--text); }
+.plate-mini-name {
+    padding: 10px 12px 4px;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.plate-mini-id {
+    padding: 0 12px 12px;
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+/* The View-all door at the very bottom of the detail view */
+.plate-viewall {
+    margin-top: 36px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px 26px;
+    text-align: center;
+}
+.plate-viewall p { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+
+@media (max-width: 800px) {
+    .plate-detail-hero { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    .plate-detail-figure { max-width: 420px; margin: 0 auto; width: 100%; }
+    .plate-mini { width: 170px; }
+}
+
+/* ================================================================
    Adventure guide page (guide.html) — the numbered checklist.
    Namespaced .guide-*; the number chip reuses the .steps counter
    box recipe (primary square with a lighter border).

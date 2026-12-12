@@ -62,7 +62,7 @@
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
   <link rel="preconnect" href="https://api.github.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script>
     // Theme button — same mechanism as the Apace panel: html.dark class +
     // localStorage("darkMode"). Runs before first paint to avoid a flash.
@@ -343,6 +343,36 @@
       </div>
     </section>
 
+    <!-- ======================= COMMUNITY BUILDPLATES ==================== -->
+    <!-- The home-page window into the community catalog: community.js
+         renders the first few cards (same renderer, same fetch as
+         community.html) plus a door to the full page — placed ABOVE the
+         Creator Mod, the community's plates before the tool that builds
+         them. The static panel below is the loading / no-JS state. -->
+    <section id="community" class="section">
+      <div class="container">
+        <p class="section-kicker">Community</p>
+        <h2>Community Buildplates</h2>
+        <p class="section-sub">
+          Buildplates built by players, reviewed by curators &mdash; copy a
+          code on the card, import the plate on your Apace panel and play
+          it in Minecraft Earth.
+        </p>
+        <div id="community-preview" aria-live="polite">
+          <div class="feat-msg">
+            <p>Community buildplates load after the page renders. No JavaScript?
+            Browse the whole <a href="community.html">Community Buildplates page</a>.</p>
+          </div>
+        </div>
+        <p class="small-note">
+          Built something yourself? Export your <code>.buildplate</code> in the
+          Creator Mod and submit it on the
+          <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+          &mdash; curator-approved plates land in the catalog.
+        </p>
+      </div>
+    </section>
+
     <!-- ======================== FEATURED MOD ============================ -->
     <section id="mod" class="section">
       <div class="container">
@@ -399,35 +429,6 @@
         <p class="small-note">
           Fresh on dev: in-place playtests, night plates and a demo adventure &mdash;
           <a href="mod.html#tab-whatsnew">see What&rsquo;s new</a>.
-        </p>
-      </div>
-    </section>
-
-    <!-- ======================= COMMUNITY BUILDPLATES ==================== -->
-    <!-- The home-page window into the community catalog: community.js
-         renders the first few cards (same renderer, same fetch as
-         community.html) plus a door to the full page. The static
-         panel below is the loading / no-JS state. -->
-    <section id="community" class="section">
-      <div class="container">
-        <p class="section-kicker">Community</p>
-        <h2>Community Buildplates</h2>
-        <p class="section-sub">
-          Buildplates built by players, reviewed by curators &mdash; copy a
-          code on the card, import the plate on your Apace panel and play
-          it in Minecraft Earth.
-        </p>
-        <div id="community-preview" aria-live="polite">
-          <div class="feat-msg">
-            <p>Community buildplates load after the page renders. No JavaScript?
-            Browse the whole <a href="community.html">Community Buildplates page</a>.</p>
-          </div>
-        </div>
-        <p class="small-note">
-          Built something yourself? Export your <code>.buildplate</code> in the
-          Creator Mod and submit it on the
-          <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
-          &mdash; curator-approved plates land in the catalog.
         </p>
       </div>
     </section>
