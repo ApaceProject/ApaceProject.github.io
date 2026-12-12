@@ -241,7 +241,8 @@ code {
 .nav-links a.nav-github:hover { background: var(--btn-2-hover); color: var(--btn-2-text); }
 .nav-links a.nav-github svg { width: 16px; height: 16px; }
 
-/* ---------- Theme toggle button (copied from the panel's .theme-btn) ---------- */
+/* ---------- Theme toggle button (moved to the footer; a compact green
+   panel button — the same 9-slice art as every other button) ---------- */
 .theme-btn {
     background: #3B8526;
     color: #fff;
@@ -255,7 +256,6 @@ code {
     text-transform: uppercase;
     letter-spacing: 0.5px;
     transition: all 0.1s;
-    margin-left: 8px;
     line-height: 1;
     border-radius: 0;
     font-family: inherit;
@@ -263,7 +263,7 @@ code {
 }
 
 .theme-btn:hover { background: #4B9736; border-image-source: url('assets/button-accent-hover.png'); }
-.theme-btn:active { background: #236212; border-width: 4px; border-image: url('assets/checkbox-checked-pressed.png') 4 / 4px stretch; margin-top: 4px; }
+.theme-btn:active { background: #236212; margin-top: 4px; }
 
 /* Sun/moon/auto label swap — like the panel's dark-mode button, plus the AUTO
    state of the light -> dark -> auto cycle; .theme-auto wins over .dark so the
@@ -333,52 +333,96 @@ html.theme-auto .dmb-auto { display: inline; }
     gap: 14px;
 }
 
-/* ---------- Buttons (pixel bevel, like the panel's border-image buttons) ---------- */
-.btn {
+/* ---------- Buttons — ONE chassis, ONE 9-slice panel design.
+   Every action button on the site wears the same 3D art; a variant
+   changes only the palette (and its icon): green = primary, discord =
+   the community invite, neutral = utility (Copy, chips, tools),
+   ghost = transparent fill. Same sizes = same heights, always. ---------- */
+.btn, .btn-panel {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 8px;
     border-style: solid;
-    border-width: 3px 3px 6px 3px;
-    padding: 8px 18px;
+    border-color: transparent;
+    border-width: 4px 4px 8px 4px;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 20px;
+    cursor: pointer;
     font-family: var(--font);
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+    transition: background 0.15s, color 0.15s;
 }
 
-.btn:hover { text-decoration: none; }
+.btn:hover, .btn-panel:hover { text-decoration: none; }
 
-/* Green action buttons are .btn-panel (the panel-textured button defined
-   further down, near the Trigger Builder CTA): one art style for all of
-   them — the old flat .btn-primary look was retired. */
-
-.btn-secondary {
-    background: var(--btn-2);
-    border-color: var(--btn-2-hover) var(--btn-2-active) var(--btn-2-active) var(--btn-2-hover);
-    color: var(--btn-2-text);
-}
-.btn-secondary:hover { background: var(--btn-2-hover); color: var(--btn-2-text); }
-.btn-secondary:active { background: var(--btn-2-active); border-color: var(--btn-2-active); transform: translateY(2px); }
-
-.btn-ghost {
-    background: transparent;
-    border-color: var(--border);
-    color: var(--lead);
-}
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
+/* Sizes — one size class, one height, whatever the color. */
 .btn-lg { padding: 11px 26px; font-size: 1rem; }
-.btn-sm { padding: 2px 10px; font-size: 0.75rem; border-width: 2px 2px 4px 2px; }
+.btn-sm {
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    border-width: 3px 3px 6px 3px;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 3px 3px 6px 3px stretch;
+}
 
 .btn:disabled { opacity: 0.7; cursor: wait; }
-
 .btn-icon { width: 20px; height: 20px; }
+
+/* Green (primary) — the chassis colors above; hover brightens the
+   fill and swaps in the lighter-textured art, press darkens + drops. */
+.btn:hover, .btn-panel:hover {
+    background: var(--primary-hover);
+    border-image-source: url('assets/button-accent-hover.png');
+}
+.btn:active, .btn-panel:active {
+    background: var(--primary-active);
+    margin-top: 4px;
+}
+
+/* Discord (the community invite) — the same button, blurple. */
+.btn-discord {
+    background: #4651C2;
+    border-image-source: url('assets/button-discord-default.png');
+}
+.btn-discord:hover {
+    background: #5865F2;
+    border-image-source: url('assets/button-discord-hover.png');
+}
+.btn-discord:active { background: #3A44A8; margin-top: 4px; }
+
+/* Neutral (utility: Copy buttons, ID chips, tool controls) — stone.
+   Fixed palette, so the texture edges and the fill always match. */
+.btn-secondary, .btn-neutral {
+    background: #39393B;
+    border-image-source: url('assets/button-neutral-default.png');
+    color: #fff;
+}
+.btn-secondary:hover, .btn-neutral:hover {
+    background: #47484A;
+    border-image-source: url('assets/button-neutral-hover.png');
+    color: #fff;
+}
+.btn-secondary:active, .btn-neutral:active { background: #2A2B2C; margin-top: 4px; }
+
+/* Ghost — transparent fill, the same stone edges (inline expanders). */
+.btn-ghost {
+    background: transparent;
+    color: var(--lead);
+    border-image-source: url('assets/button-neutral-default.png');
+}
+.btn-ghost:hover {
+    background: var(--surface-2);
+    color: #fff;
+    border-image-source: url('assets/button-neutral-hover.png');
+}
+.btn-ghost:active { background: var(--surface); margin-top: 4px; }
 
 /* ---------- Sections ---------- */
 .section { padding: 64px 0 8px; }
@@ -1056,12 +1100,6 @@ html.theme-auto .dmb-auto { display: inline; }
         justify-content: center;
     }
 
-    .nav-links .theme-btn {
-        margin-left: 0;
-        margin-top: 8px;
-        align-self: center;
-    }
-
     .hero { padding-top: 32px; }
     .hero-panel { padding: 28px 14px; }
     .hero-actions .btn,
@@ -1072,7 +1110,7 @@ html.theme-auto .dmb-auto { display: inline; }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .card, .btn { transition: none; }
+    .card, .btn, .btn-panel { transition: none; }
     .card:hover { transform: none; }
     .feat-bars .bar-fill { transition: none; width: var(--w, 0%); }
     .feat-donut-fill { transition: none; stroke-dashoffset: var(--o, 326.73); }
@@ -1280,43 +1318,8 @@ html.theme-auto .dmb-auto { display: inline; }
 .tab-panel[hidden] { display: none; }
 .tab-panel h2:not(:first-child) { margin-top: 34px; }
 
-/* --- Panel-textured action button (the Trigger Builder CTA): the same
-   9-slice texture + press behavior the Apace panel's buttons have --- */
-.btn-panel {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: var(--primary);
-    color: #fff;
-    border-style: solid;
-    border-color: transparent;
-    border-width: 4px 4px 8px 4px;
-    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
-    padding: 8px 20px;
-    cursor: pointer;
-    font-family: var(--font);
-    font-weight: 700;
-    font-size: 0.88rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    text-decoration: none;
-    transition: all 0.1s;
-    line-height: 1.4;
-}
-
-/* Small panel buttons (card action rows): the same 9-slice art, drawn
-   with proportionally thinner edges so the texture stays readable at
-   chip size. Must sit BEFORE the :hover/:active rules so their texture
-   swaps win in the cascade. */
-.btn-panel.btn-sm {
-    padding: 2px 10px;
-    font-size: 0.75rem;
-    border-width: 3px 3px 6px 3px;
-    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 3px 3px 6px 3px stretch;
-}
-.btn-panel:hover { background: var(--primary-hover); border-image-source: url('assets/button-accent-hover.png'); color: #fff; text-decoration: none; }
-.btn-panel:active { background: var(--primary-active); border-width: 4px; border-image: url('assets/checkbox-checked-pressed.png') 4 / 4px stretch; margin-top: 4px; }
+/* --- Panel-textured action button: the chassis above (.btn-panel is
+   the green primary; see the Buttons section) --- */
 
 /* --- Tool card: the interactive-tool entry inside the Documentation tab --- */
 .tool-card {
@@ -1338,7 +1341,6 @@ html.theme-auto .dmb-auto { display: inline; }
    mod section's cards on the main page) */
 .mod-actions { margin: 26px 0 10px; }
 .tab-panel .mod-actions:first-child { margin-top: 0; }
-.btn-panel.btn-lg { padding: 11px 26px; font-size: 1rem; }
 
 @media (max-width: 640px) {
     .tool-card { flex-direction: column; align-items: flex-start; }
