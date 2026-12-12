@@ -15,9 +15,11 @@
            big at the top (preview render, every fact, copy-code and
            download actions), a small scrollable strip of the other
            plates below, and a "View all" door at the bottom;
-         · #author=Pot%20Kasztet — the author profile: that
-           author's every community buildplate in the same paged
-           grid (#author=…&page=2 flips its page).
+         · #author=<discordId> — the author profile: every
+           community buildplate that Discord ID published, in the
+           same paged grid (#author=…&page=2 flips its page). The
+           author's identity is the Discord ID — display names can
+           be faked, a Discord ID cannot.
        Hash changes re-route (back/forward buttons included);
        leaving the hash restores the full grid. The pager buttons
        and the author doors are plain hash links, so Back,
@@ -115,9 +117,9 @@
   var currentView = { kind: 'grid', key: null, page: 1 };
   // The grid's own current page — kept while a sub view is open.
   var gridPage = 1;
-  // What is currently rendered into the grid ('grid:3', 'author:Pot:2',
-  // 'preview') — a hashchange that lands on the same page does not
-  // re-render anything.
+  // What is currently rendered into the grid ('grid:3',
+  // 'author:<discordId>:2', 'preview') — a hashchange that lands on
+  // the same page does not re-render anything.
   var lastRender = null;
   // True while the detail or author view owns #plate-detail and the
   // section headings are swapped away from the grid's originals.
@@ -187,12 +189,21 @@
     return null;
   }
 
-  // Every plate the catalog credits to one exact author name (the
-  // bot writes Discord display names; matched as written, case
-  // included). Empty array when the catalog knows no such author.
-  function authorEntries(name) {
+  // The author's identity on one entry: the Discord ID the bot
+  // stamps into the catalog (a display name can be faked — anyone
+  // can type the same name — an ID cannot). Digits only; null when
+  // the entry carries no usable ID.
+  function authorId(entry) {
+    var id = isPlainObject(entry) && isPlainObject(entry.author) ? str(entry.author.discordId) : null;
+    return id && /^\d+$/.test(id) ? id : null;
+  }
+
+  // Every plate the catalog credits to one Discord ID — the
+  // author's unforgeable identity. Empty array when the catalog
+  // knows no such author.
+  function authorEntries(id) {
     return plates.filter(function (p) {
-      return isPlainObject(p) && isPlainObject(p.author) && str(p.author.name) === name;
+      return authorId(p) === id;
     });
   }
 
@@ -225,8 +236,8 @@
   // The hash grammar:
   //   #<ID>                    the plate's detail view (DLY-0BN, dly0bn…)
   //   #page=3                  the grid on page 3
-  //   #author=<name>           the author profile, page 1
-  //   #author=<name>&page=2    the author profile on page 2
+  //   #author=<discordId>      the author profile, page 1
+  //   #author=<discordId>&page=2    the author profile on page 2
   // Anything else (#top, #main, an unknown ID) is not a route — the
   // grid stays on the page it was on.
   function parseHash() {
@@ -236,19 +247,19 @@
     var m = /^page=(\d+)$/.exec(raw);
     if (m) return { view: 'grid', page: parseInt(m[1], 10) };
     if (/^author=/.test(raw)) {
-      // Split BEFORE decoding: a literal & or # in a Discord name is
-      // percent-encoded in the hash, so it survives the split.
+      // The route key is the author's Discord ID — digits only, so
+      // no & or # ever hides inside it.
       var parts = raw.split('&');
-      var name = safeDecode(parts[0].slice('author='.length));
+      var id = safeDecode(parts[0].slice('author='.length)).trim();
       var page = null;
       for (var i = 1; i < parts.length; i++) {
         var pm = /^page=(\d+)$/.exec(parts[i]);
         if (pm) page = parseInt(pm[1], 10);
       }
-      if (name) return { view: 'author', author: name, page: page };
+      if (id && /^\d+$/.test(id)) return { view: 'author', author: id, page: page };
     }
-    var id = normalizePlateId(safeDecode(raw));
-    if (id) return { view: 'detail', id: id };
+    var plateId = normalizePlateId(safeDecode(raw));
+    if (plateId) return { view: 'detail', id: plateId };
     return { view: 'grid', page: null };
   }
 
@@ -257,8 +268,8 @@
     return '#page=' + page;
   }
 
-  function authorHref(name, page) {
-    var href = '#author=' + encodeURIComponent(name);
+  function authorHref(id, page) {
+    var href = '#author=' + encodeURIComponent(id);
     if (typeof page === 'number' && page > 1) href += '&page=' + page;
     return href;
   }
@@ -298,13 +309,15 @@
     var avatarUrl = resolveUrl(author.avatarUrl);
     var plateHref = id ? linkBase + id : null;
 
-    // The author line is a door to that author's profile — same page
-    // on community.html, through to the community page from the
-    // home preview. Plates without a known author keep a plain line.
+    // The author line is a door to that author's profile — keyed
+    // by the Discord ID (the identity that cannot be faked),
+    // labelled with the display name. Same page on community.html,
+    // through to the community page from the home preview. Entries
+    // without a usable Discord ID keep a plain line.
+    var aId = authorId(entry);
     var authorOpen, authorClose;
-    if (str(author.name)) {
-      var authorTarget = (linkBase === '#' ? '#author=' : 'community.html#author=') +
-        encodeURIComponent(author.name);
+    if (aId) {
+      var authorTarget = (linkBase === '#' ? '#author=' : 'community.html#author=') + aId;
       authorOpen = '<a class="plate-author" href="' + escapeHtml(authorTarget) +
         '" title="All buildplates by ' + escapeHtml(authorName) + '">';
       authorClose = '</a>';
@@ -485,11 +498,13 @@
     var authorName = str(author.name) || 'Unknown author';
     var avatarUrl = resolveUrl(author.avatarUrl);
 
-    // The Author fact is a door to that author's profile.
+    // The Author fact is a door to that author's profile — by the
+    // Discord ID, the identity that cannot be faked.
+    var aId = authorId(entry);
     var authorOpen, authorClose;
-    if (str(author.name)) {
+    if (aId) {
       authorOpen = '<a class="plate-author" href="' +
-        escapeHtml('#author=' + encodeURIComponent(author.name)) +
+        escapeHtml('#author=' + aId) +
         '" title="All buildplates by ' + escapeHtml(authorName) + '">';
       authorClose = '</a>';
     } else {
@@ -576,13 +591,14 @@
 
   /* ---------------- rendering: the author profile ---------------- */
 
-  // #author=<name>: the author's avatar, name and plate count in a
-  // hero, then their every plate in the same paged grid. The avatar
-  // comes from the catalog's author entry (first plate that carries
-  // one); a missing/broken one degrades to the initial placeholder,
-  // exactly like the small card avatars.
-  function authorHtml(name, page) {
-    var entries = authorEntries(name);
+  // #author=<discordId>: the author's avatar, name, Discord ID and
+  // plate count in a hero, then their every plate in the same paged
+  // grid. The name and avatar come from the newest entry carrying
+  // that ID (the author may have renamed since — the ID is what
+  // stays the same); a missing/broken avatar degrades to the initial
+  // placeholder, exactly like the small card avatars.
+  function authorHtml(id, page) {
+    var entries = authorEntries(id);
     var html = '<a class="plate-back" href="#">' +
       '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
       '<path fill="currentColor" d="M10.5 2 5 8l5.5 6 1.4-1.4L7.9 8l4-4.6z"/></svg>' +
@@ -590,7 +606,7 @@
 
     if (!entries.length) {
       html += '<div class="feat-msg">' +
-        '<p>No community buildplates by ' + escapeHtml(name) + ' yet.</p>' +
+        '<p>No community buildplates by Discord ID ' + escapeHtml(id) + ' yet.</p>' +
         '<p>Plates land here as soon as the curators wave one of this author&rsquo;s ' +
         'submissions through &mdash; <a href="' + DISCORD_URL + '" target="_blank" rel="noopener">come by ' +
         'the Discord</a> and publish one.</p>' +
@@ -598,7 +614,9 @@
       return html;
     }
 
-    var avatarUrl = resolveUrl(entries[0].author && entries[0].author.avatarUrl);
+    var newest = entries[0].author || {};
+    var name = str(newest.name) || 'Unknown author';
+    var avatarUrl = resolveUrl(newest.avatarUrl);
     html += '<div class="plate-author-hero">';
     html += (avatarUrl
       ? '<img class="plate-avatar plate-avatar-lg" src="' + escapeHtml(avatarUrl) +
@@ -610,9 +628,10 @@
     html += '<h2 class="plate-author-name">' + escapeHtml(name) + '</h2>';
     html += '<p class="plate-author-count">' + entries.length + ' ' +
       plural(entries.length, 'community buildplate') + '</p>';
+    html += '<p class="plate-author-id">Discord ID <span>' + escapeHtml(id) + '</span></p>';
     html += '</div></div>';
 
-    html += gridHtml(entries, page, function (p) { return authorHref(name, p); });
+    html += gridHtml(entries, page, function (p) { return authorHref(id, p); });
     return html;
   }
 
@@ -747,12 +766,13 @@
   }
 
   function setAuthorHeadings(name, count) {
-    document.title = name + ' — Community Buildplates — Apace';
+    var display = name || 'Unknown author';
+    document.title = display + ' — Community Buildplates — Apace';
     if (kickerEl) kickerEl.textContent = 'Community author';
-    if (titleEl) titleEl.textContent = name;
+    if (titleEl) titleEl.textContent = display;
     if (subEl) {
       subEl.textContent = count
-        ? 'All ' + count + ' ' + plural(count, 'community buildplate') + ' by ' + name +
+        ? 'All ' + count + ' ' + plural(count, 'community buildplate') + ' by ' + display +
           ' — click a plate to open its own page.'
         : 'This author has no community buildplates yet.';
     }
@@ -832,7 +852,7 @@
     setDetailHeadings(entry);
   }
 
-  function showAuthor(name, page) {
+  function showAuthor(id, page) {
     if (!inSub) {
       // Entering a sub view from the grid.
       saveHeadings();
@@ -840,9 +860,10 @@
       detailRoot.hidden = false;
       inSub = true;
     }
-    var count = authorEntries(name).length;
-    setAuthorHeadings(name, count);
-    detailRoot.innerHTML = authorHtml(name, page);
+    var entries = authorEntries(id);
+    var name = entries.length ? str((entries[0].author || {}).name) : null;
+    setAuthorHeadings(name, entries.length);
+    detailRoot.innerHTML = authorHtml(id, page);
     bindImageFallbacks(detailRoot);
     bindIdChips(detailRoot);
   }
@@ -917,7 +938,7 @@
       detailRoot.innerHTML = '<div class="feat-msg"><p>' +
         (initial.view === 'detail'
           ? 'Loading buildplate ' + escapeHtml(initial.id) + '&hellip;'
-          : 'Loading ' + escapeHtml(initial.author) + '&rsquo;s buildplates&hellip;') +
+          : 'Loading that author&rsquo;s buildplates&hellip;') +
         '</p></div>';
     }
   }
