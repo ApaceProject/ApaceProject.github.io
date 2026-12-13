@@ -7,9 +7,6 @@
    API being unreachable degrades to friendly empty panels.
 
    Tabs:
-     · Forum   — the feed of showcase posts (title, author, optional
-                 linked plate, body, comments). Sign in to post or
-                 comment; the author or an admin deletes.
      · Profile — your identity, your editable profile record
                  (display name, bio, links) and your account status.
      · Admin   — visible only to admins (the owner is born one):
@@ -29,11 +26,9 @@
   var toolbar = document.getElementById('hub-toolbar');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.hub-tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.hub-panel'));
-  var feed = document.getElementById('hub-forum-feed');
-  var newPostBox = document.getElementById('hub-new-post');
   var profileBox = document.getElementById('hub-profile');
   var adminBox = document.getElementById('hub-admin');
-  if (!feed || !profileBox) return;
+  if (!profileBox) return;
 
   var identity = null; // {id, name, avatar}
   var user = null;     // {discordId, role, restricted, createdAt}
@@ -98,7 +93,6 @@
         user = null;
         renderToolbar();
         renderProfile();
-        renderFeed();
         syncAdminTab();
       });
       toolbar.appendChild(out);
@@ -135,201 +129,6 @@
   function syncAdminTab() {
     var adminTab = tabs.filter(function (t) { return t.getAttribute('data-hub-tab') === 'admin'; })[0];
     if (adminTab) adminTab.hidden = !(user !== null && user.role === 'admin');
-  }
-
-  /* ---------------- the forum ---------------- */
-
-  function renderNewPostBox() {
-    if (!newPostBox) return;
-    newPostBox.textContent = '';
-    newPostBox.hidden = identity === null;
-    if (identity === null) return;
-    newPostBox.appendChild(el('h3', 'hub-box-title', 'Share a build'));
-
-    var title = document.createElement('input');
-    title.type = 'text';
-    title.className = 'profile-input';
-    title.maxLength = 100;
-    title.placeholder = 'Title (e.g. My desert outpost)';
-
-    var body = document.createElement('textarea');
-    body.className = 'profile-input';
-    body.rows = 4;
-    body.maxLength = 5000;
-    body.placeholder = 'What did you build? How did you build it?';
-
-    var plate = document.createElement('input');
-    plate.type = 'text';
-    plate.className = 'profile-input';
-    plate.maxLength = 7;
-    plate.placeholder = 'Community code (optional, e.g. DLY-0BN)';
-
-    var send = el('button', 'btn-panel btn-sm', 'Post');
-    send.type = 'button';
-    var status = el('p', 'plate-comments-status');
-
-    send.addEventListener('click', function () {
-      var plateCode = plate.value.trim();
-      send.disabled = true;
-      status.textContent = 'Posting…';
-      api('/api/forum/posts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: title.value, body: body.value, plateId: plateCode === '' ? null : plateCode }),
-      })
-        .then(function (res) { return res.json().then(function (payload) { return { status: res.status, payload: payload }; }); })
-        .then(function (result) {
-          if (result.status === 201) {
-            title.value = '';
-            body.value = '';
-            plate.value = '';
-            status.textContent = 'Posted.';
-            renderFeed();
-          } else {
-            status.textContent = result.payload && result.payload.error ? result.payload.error : 'Posting failed — try again.';
-          }
-        })
-        .catch(function () { status.textContent = 'Posting failed — the API is unreachable.'; })
-        .then(function () { send.disabled = false; });
-    });
-
-    newPostBox.appendChild(title);
-    newPostBox.appendChild(body);
-    newPostBox.appendChild(plate);
-    newPostBox.appendChild(send);
-    newPostBox.appendChild(status);
-  }
-
-  function renderFeed() {
-    if (!feed) return;
-    feed.textContent = '';
-    api('/api/forum/posts?limit=25')
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (payload) {
-        var posts = (payload && payload.posts) || [];
-        renderNewPostBox();
-        if (!posts.length) {
-          var empty = el('div', 'feat-msg');
-          empty.appendChild(el('p', null, identity ? 'No posts yet — yours can be the first.' : 'No posts yet. Sign in and be the first.'));
-          feed.appendChild(empty);
-          return;
-        }
-        posts.forEach(function (post) { feed.appendChild(postCard(post)); });
-      })
-      .catch(function () {
-        feed.textContent = '';
-        var msg = el('div', 'feat-msg');
-        msg.appendChild(el('p', null, 'The forum is unavailable right now.'));
-        feed.appendChild(msg);
-      });
-  }
-
-  function postCard(post) {
-    var card = el('article', 'hub-post');
-    card.setAttribute('data-post-id', post.id);
-
-    var head = el('div', 'hub-post-head');
-    var author = el('span', 'plate-comment-author', post.authorName || 'someone');
-    if (post.discordId) {
-      author = el('a', 'plate-comment-author', post.authorName || 'someone');
-      author.href = 'community.html#author=' + encodeURIComponent(post.discordId);
-    }
-    head.appendChild(author);
-    head.appendChild(el('span', 'plate-comment-time', when(post.createdAt)));
-    if (identity && post.discordId === identity.id) {
-      var del = el('button', 'hub-post-delete', 'Delete');
-      del.type = 'button';
-      del.addEventListener('click', function () {
-        del.disabled = true;
-        api(`/api/forum/posts/${post.id}/delete`, { method: 'POST' })
-          .then(function (res) { if (res.ok) renderFeed(); else del.disabled = false; })
-          .catch(function () { del.disabled = false; });
-      });
-      head.appendChild(del);
-    }
-    card.appendChild(head);
-
-    card.appendChild(el('h3', 'hub-post-title', post.title));
-
-    if (post.plateId) {
-      var link = el('a', 'hub-post-plate', post.plateId + ' ↗');
-      link.href = 'community.html#' + encodeURIComponent(post.plateId);
-      card.appendChild(link);
-    }
-
-    var bodyEl = el('p', 'hub-post-body', post.body || '');
-    bodyEl.style.whiteSpace = 'pre-wrap';
-    card.appendChild(bodyEl);
-
-    // The comments fold out on demand — one button, one fetch.
-    var toggle = el('button', 'btn btn-secondary btn-sm', 'Comments');
-    toggle.type = 'button';
-    var listWrap = el('div', 'hub-post-comments');
-    listWrap.hidden = true;
-    var loaded = false;
-
-    toggle.addEventListener('click', function () {
-      var open = !listWrap.hidden;
-      listWrap.hidden = open;
-      toggle.textContent = open ? 'Comments' : 'Comments ▾';
-      if (!open && !loaded) {
-        loaded = true;
-        renderComments(listWrap, post.id);
-      }
-    });
-    card.appendChild(toggle);
-    card.appendChild(listWrap);
-    return card;
-  }
-
-  function renderComments(wrap, postId) {
-    wrap.textContent = '';
-    api(`/api/forum/posts/${postId}`)
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (payload) {
-        var comments = (payload && payload.comments) || [];
-        if (!comments.length) {
-          wrap.appendChild(el('p', 'plate-comments-empty', 'No comments yet.'));
-        }
-        comments.forEach(function (c) {
-          var item = el('div', 'plate-comment');
-          var head = el('div', 'plate-comment-head');
-          var author = el('span', 'plate-comment-author', c.authorName || 'someone');
-          head.appendChild(author);
-          head.appendChild(el('span', 'plate-comment-time', when(c.createdAt)));
-          item.appendChild(head);
-          item.appendChild(el('p', 'plate-comment-body', c.body || ''));
-          wrap.appendChild(item);
-        });
-        if (identity) {
-          var area = document.createElement('textarea');
-          area.className = 'plate-comments-input';
-          area.rows = 2;
-          area.maxLength = 1000;
-          area.placeholder = 'Add a comment…';
-          var send = el('button', 'btn-panel btn-sm', 'Post comment');
-          send.type = 'button';
-          send.addEventListener('click', function () {
-            if (area.value.trim() === '') return;
-            send.disabled = true;
-            api(`/api/forum/posts/${postId}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ body: area.value }),
-            })
-              .then(function (res) {
-                if (res.ok) { area.value = ''; renderComments(wrap, postId); }
-                else send.disabled = false;
-              })
-              .catch(function () { send.disabled = false; });
-          });
-          wrap.appendChild(area);
-          wrap.appendChild(send);
-        }
-      })
-      .catch(function () {
-        wrap.appendChild(el('p', 'plate-comments-empty', 'Comments are unavailable right now.'));
-      });
   }
 
   /* ---------------- my profile ---------------- */
@@ -647,12 +446,11 @@
   function boot() {
     renderToolbar();
     syncAdminTab();
-    renderFeed();
     renderProfile();
     renderAdmin();
     var savedTab = null;
     try { savedTab = localStorage.getItem('hubTab'); } catch (e) {}
     var valid = tabs.some(function (tab) { return tab.getAttribute('data-hub-tab') === savedTab; });
-    activateTab(valid && (savedTab !== 'admin' || (user && user.role === 'admin')) ? savedTab : 'forum');
+    activateTab(valid && (savedTab !== 'admin' || (user && user.role === 'admin')) ? savedTab : 'profile');
   }
 })();
