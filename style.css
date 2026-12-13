@@ -2012,3 +2012,175 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     text-transform: uppercase;
     letter-spacing: 1.5px;
 }
+
+/* ================================================================
+   The Community Hub (community-hub.html + hub.js) and the gallery's
+   moderation/edit touches (community-api.js).
+   ================================================================ */
+
+/* The hub tabs */
+.hub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 18px;
+}
+.hub-tab {
+    padding: 10px 18px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text-body);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+.hub-tab:hover { border-color: var(--accent); color: var(--text); }
+.hub-tab.is-active {
+    background: var(--primary);
+    border-color: var(--primary-hover);
+    color: #fff;
+}
+.hub-panel { display: none; }
+.hub-panel.is-active { display: block; }
+
+.hub-box {
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    padding: 18px;
+    margin-bottom: 18px;
+    display: grid;
+    gap: 10px;
+}
+.hub-box-title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+/* A forum post */
+.hub-post {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+}
+.hub-post-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.hub-post-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+.hub-post-delete:hover { color: #ed4245; }
+.hub-post-title { margin: 0 0 6px; font-size: 1.1rem; color: var(--text); }
+.hub-post-plate {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-decoration: none;
+    border: 2px solid var(--border-accent);
+    padding: 3px 8px;
+    font-size: 0.8rem;
+}
+.hub-post-plate:hover { text-decoration: underline; }
+.hub-post-body {
+    margin: 0 0 12px;
+    color: var(--text-body);
+    font-size: 0.95rem;
+    overflow-wrap: break-word;
+}
+.hub-post-comments { margin-top: 10px; display: grid; gap: 10px; }
+.hub-post-comments .plate-comments-input { margin-bottom: 0; }
+
+/* The profile head */
+.hub-profile-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.hub-profile-head .login-avatar { width: 48px; height: 48px; }
+.hub-profile-name { margin: 0; font-size: 1.2rem; color: var(--text); }
+.hub-profile-status { margin: 4px 0 0; color: var(--accent); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+
+/* The admin rows */
+.hub-admin-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    margin-bottom: 10px;
+}
+.hub-admin-row-main { flex: 1 1 260px; min-width: 0; }
+.hub-admin-row-main strong { color: var(--text); }
+.hub-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.hub-admin-actions .profile-input { width: auto; min-width: 160px; }
+
+/* The moderation row (report/edit) under a plate's detail actions */
+.plate-moderation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* "More by this author" under a plate's detail view */
+.more-by-author { margin: 20px 0 8px; }
+
+/* The edit panel on a plate's detail view */
+.plate-edit-files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-top: 2px solid var(--border);
+    padding-top: 10px;
+}
+.plate-edit-files input[type='file'] { color: var(--text-body); font-size: 0.8rem; max-width: 220px; }
+
+/* The cookie-consent note */
+.cookie-consent {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1200;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 3px solid var(--border-accent);
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+    color: var(--text-body);
+    font-size: 0.85rem;
+}
+.cookie-consent span { flex: 1 1 320px; }
+.cookie-consent button { flex: 0 0 auto; }

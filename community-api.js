@@ -44,6 +44,7 @@
   /* ---------------- state ---------------- */
 
   var identity = null;        // {id, name, avatar} once verified
+  var user = null;            // {discordId, role, restricted} once verified
   var stats = {};             // id -> {fire, trophy, downloads, ...}
   var firedByMe = {};         // id -> true (optimistic, from the API responses)
   var trophiedByMe = {};
@@ -170,12 +171,13 @@
   }
 
   function verifyLogin(then) {
-    if (!getToken()) { identity = null; then(); return; }
+    if (!getToken()) { identity = null; user = null; then(); return; }
     api('/auth/me').then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (payload) {
       identity = payload && payload.identity ? payload.identity : null;
+      user = payload && payload.user ? payload.user : null;
       if (!identity) clearToken();
     }).catch(function () {
       // Network hiccup: keep the token, stay effectively anonymous
@@ -216,6 +218,10 @@
         refreshReactions();
       });
       toolbar.appendChild(out);
+      var hub = el('a', 'btn btn-secondary btn-sm', 'Hub');
+      hub.href = 'community-hub.html';
+      hub.title = 'The forum, your profile, the admin panel';
+      toolbar.appendChild(hub);
     } else {
       // The site's Discord button: blurple 9-slice + the mark, so login
       // reads as Discord at first glance (same .btn-discord the "Join the
@@ -227,6 +233,10 @@
       toolbar.appendChild(signIn);
       var hint = el('span', 'login-hint', 'to trophy, comment and upload');
       toolbar.appendChild(hint);
+      var hub2 = el('a', 'btn btn-secondary btn-sm', 'Hub');
+      hub2.href = 'community-hub.html';
+      hub2.title = 'The forum, your profile, the admin panel';
+      toolbar.appendChild(hub2);
     }
   }
 
@@ -254,8 +264,8 @@
     }).then(function (res) {
       return res.json().then(function (payload) { return { status: res.status, payload: payload }; });
     }).then(function (result) {
-      if (result.status === 202) {
-        note.textContent = 'Sent for approval — you get a DM when it lands.';
+      if (result.status === 201) {
+        note.textContent = 'Published! ' + result.payload.id + ' is live in the gallery.';
       } else if (result.status === 409) {
         note.textContent = result.payload.error || 'That buildplate already exists.';
       } else {
@@ -654,9 +664,255 @@
         mountComments(id, detail.querySelector('.plate-detail-hero'));
       }
       if (id) lastCommentsId = id;
+      mountMoreByAuthor();
+      mountPlateActions();
     }
     enhanceAuthorView();
   }
+
+  /* ------- the author's other plates under a plate's detail view ------- */
+
+  function catalogUrlForSite() {
+    var branch = /^\/dev(?:\/|$)/.test(location.pathname) ? 'dev' : 'main';
+    return 'https://raw.githubusercontent.com/ApaceProject/buildplates/' + branch + '/index.json';
+  }
+
+  // "More by this author" — a compact strip of the author's other plates.
+  // The mount flag closes the async race: the observer fires while the
+  // catalog fetch is still in flight, and without it every render pass
+  // would fetch again and append another copy of the strip.
+  function mountMoreByAuthor() {
+    var detail = document.getElementById('plate-detail');
+    if (!detail || detail.hidden || detail.querySelector('.more-by-author')) return;
+    if (detail.dataset.moreByMounting === '1') return;
+    detail.dataset.moreByMounting = '1';
+    var hero = detail.querySelector('.plate-detail-hero');
+    var authorDoor = detail.querySelector('a.plate-author[href^="#author="]');
+    if (!hero || !authorDoor) return;
+    var authorId = (authorDoor.getAttribute('href') || '').slice('#author='.length);
+    if (!authorId) return;
+
+    fetch(catalogUrlForSite(), { cache: 'no-cache' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (catalog) {
+        var plates = (catalog && catalog.plates) || [];
+        var others = plates.filter(function (p) {
+          return p && p.author && String(p.author.discordId) === authorId &&
+            p.id && p.id.toUpperCase().replace(/[^A-Z0-9]/g, '') !==
+              (detail.querySelector('.plate-id-chip[data-copy-id]') || { getAttribute: function () { return ''; } }).getAttribute('data-copy-id').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+        if (!others.length) return;
+
+        var wrap = el('div', 'more-by-author');
+        wrap.appendChild(el('h3', 'plate-strip-title', 'More by this author'));
+        var track = el('div', 'plate-strip-track');
+        track.setAttribute('role', 'list');
+        others.slice(0, 12).forEach(function (plate) {
+          var mini = el('a', 'plate-mini');
+          mini.href = '#' + plate.id;
+          mini.setAttribute('role', 'listitem');
+          mini.appendChild(el('span', 'plate-mini-name', plate.name || plate.id));
+          mini.appendChild(el('span', 'plate-mini-id', plate.id));
+          track.appendChild(mini);
+        });
+        wrap.appendChild(track);
+        var all = el('a', 'btn-panel btn-sm', 'All their buildplates');
+        all.href = authorDoor.getAttribute('href');
+        wrap.appendChild(all);
+        hero.parentNode.insertBefore(wrap, hero.nextSibling);
+      })
+      .catch(function () { /* offline: the strip simply does not render */ });
+  }
+
+  /* ------- report + edit, under a plate's detail actions ------- */
+
+  function mountPlateActions() {
+    var detail = document.getElementById('plate-detail');
+    if (!detail || detail.hidden || detail.querySelector('.plate-moderation')) return;
+    var chip = detail.querySelector('.plate-id-chip[data-copy-id]');
+    var actions = detail.querySelector('.plate-detail-actions');
+    if (!chip || !actions) return;
+    var id = chip.getAttribute('data-copy-id');
+
+    var row = el('div', 'plate-moderation');
+
+    // Report — logged-in users, post-moderation's other half.
+    var report = el('button', 'btn btn-secondary btn-sm', 'Report');
+    report.type = 'button';
+    report.title = 'Something wrong? The curators will look at it.';
+    report.addEventListener('click', function () {
+      if (!identity) { window.location.href = API_BASE + '/auth/start'; return; }
+      var reason = window.prompt('Why are you reporting this buildplate?', '');
+      if (reason === null) return;
+      report.disabled = true;
+      api('/api/plates/' + encodeURIComponent(id) + '/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason }),
+      })
+        .then(function (res) { return res.json().then(function (p) { return { status: res.status, payload: p }; }); })
+        .then(function (result) {
+          report.textContent = result.payload.status === 'already-reported' ? 'Already reported' : 'Reported';
+        })
+        .catch(function () {
+          report.textContent = 'Report failed';
+          report.disabled = false;
+        });
+    });
+    row.appendChild(report);
+
+    // Edit — the author (or an admin).
+    var entry = window.__plateEntry;
+    var isAuthor = identity !== null && entry && entry.author && String(entry.author.discordId) === identity.id;
+    var isAdmin = user !== null && (user.role === 'admin' || (identity && identity.id === '779242486186246155'));
+    if ((isAuthor || isAdmin) && identity) {
+      var edit = el('button', 'btn btn-secondary btn-sm', 'Edit');
+      edit.type = 'button';
+      edit.addEventListener('click', function () { mountEditPanel(id); });
+      row.appendChild(edit);
+    }
+
+    actions.parentNode.insertBefore(row, actions.nextSibling);
+  }
+
+  function mountEditPanel(id) {
+    var detail = document.getElementById('plate-detail');
+    if (!detail || detail.querySelector('.plate-edit')) return;
+    var panel = el('div', 'plate-edit profile-editor');
+    panel.appendChild(el('h3', 'profile-editor-title', 'Edit this buildplate'));
+
+    var name = document.createElement('input');
+    name.type = 'text';
+    name.className = 'profile-input';
+    name.maxLength = 100;
+    name.placeholder = 'Name';
+
+    var description = document.createElement('textarea');
+    description.className = 'profile-input';
+    description.rows = 3;
+    description.maxLength = 2000;
+    description.placeholder = 'Description';
+
+    var tags = document.createElement('input');
+    tags.type = 'text';
+    tags.className = 'profile-input';
+    tags.placeholder = 'Tags, comma separated';
+
+    var price = document.createElement('input');
+    price.type = 'number';
+    price.className = 'profile-input';
+    price.min = '0';
+    price.placeholder = 'Price in rubies (0 = free)';
+
+    // Prefill from the catalog entry the page rendered from.
+    fetch(catalogUrlForSite(), { cache: 'no-cache' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (catalog) {
+        var plates = (catalog && catalog.plates) || [];
+        for (var i = 0; i < plates.length; i++) {
+          if (plates[i] && plates[i].id && plates[i].id.replace(/[^A-Za-z0-9]/g, '').toUpperCase() === id.replace(/[^A-Za-z0-9]/g, '').toUpperCase()) {
+            name.value = plates[i].name || '';
+            description.value = plates[i].description || '';
+            tags.value = Array.isArray(plates[i].tags) ? plates[i].tags.join(', ') : '';
+            price.value = typeof plates[i].price === 'number' ? plates[i].price : 0;
+            window.__plateEntry = plates[i];
+            break;
+          }
+        }
+      })
+      .catch(function () { /* prefilled empty is fine */ });
+
+    var save = el('button', 'btn-panel btn-sm', 'Save changes');
+    save.type = 'button';
+    var status = el('p', 'profile-status');
+    save.addEventListener('click', function () {
+      save.disabled = true;
+      status.textContent = 'Saving…';
+      api('/api/plates/' + encodeURIComponent(id), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.value,
+          description: description.value,
+          tags: tags.value.split(',').map(function (t) { return t.trim(); }).filter(function (t) { return t !== ''; }),
+          price: Number(price.value) || 0,
+        }),
+      })
+        .then(function (res) {
+          status.textContent = res.ok ? 'Saved — refresh to see the change.' : 'Saving failed — try again.';
+        })
+        .catch(function () { status.textContent = 'Saving failed — the API is unreachable.'; })
+        .then(function () { save.disabled = false; });
+    });
+
+    // The file and thumbnail replaces: plain file inputs, raw bytes up.
+    var fileRow = el('div', 'plate-edit-files');
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.buildplate';
+    var fileBtn = el('button', 'btn btn-secondary btn-sm', 'Replace plate file');
+    fileBtn.type = 'button';
+    fileBtn.addEventListener('click', function () {
+      if (fileInput.files && fileInput.files[0]) sendRaw('/api/plates/' + encodeURIComponent(id) + '/file', fileInput.files[0], fileBtn);
+      else status.textContent = 'Pick a .buildplate file first.';
+    });
+    var thumbInput = document.createElement('input');
+    thumbInput.type = 'file';
+    thumbInput.accept = 'image/png';
+    var thumbBtn = el('button', 'btn btn-secondary btn-sm', 'Replace thumbnail');
+    thumbBtn.type = 'button';
+    thumbBtn.addEventListener('click', function () {
+      if (thumbInput.files && thumbInput.files[0]) sendRaw('/api/plates/' + encodeURIComponent(id) + '/thumbnail', thumbInput.files[0], thumbBtn);
+      else status.textContent = 'Pick a PNG first.';
+    });
+    fileRow.appendChild(fileInput);
+    fileRow.appendChild(fileBtn);
+    fileRow.appendChild(thumbInput);
+    fileRow.appendChild(thumbBtn);
+
+    panel.appendChild(name);
+    panel.appendChild(description);
+    panel.appendChild(tags);
+    panel.appendChild(price);
+    panel.appendChild(save);
+    panel.appendChild(status);
+    panel.appendChild(fileRow);
+    detail.appendChild(panel);
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function sendRaw(path, file, button) {
+    button.disabled = true;
+    api(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file })
+      .then(function (res) { return res.json().then(function (p) { return { status: res.status, payload: p }; }); })
+      .then(function (result) {
+        if (result.status === 200) window.location.reload();
+        else button.disabled = false;
+      })
+      .catch(function () { button.disabled = false; });
+  }
+
+  /* ---------------- the cookie-consent note ---------------- */
+
+  // The login token and the anonymous device key live in localStorage —
+  // in the EU that needs a visible consent note. One "Got it" stores it.
+  (function mountConsent() {
+    var KEY = 'apaceCookieConsent';
+    var already = false;
+    try { already = localStorage.getItem(KEY) === 'ok'; } catch (e) { already = true; }
+    if (already) return;
+    var bar = el('div', 'cookie-consent');
+    var text = el('span', null, 'This site keeps your Discord sign-in and an anonymous device key in your browser\u2019s local storage — nothing else, no third parties.');
+    var ok = el('button', 'btn-panel btn-sm', 'Got it');
+    ok.type = 'button';
+    ok.addEventListener('click', function () {
+      try { localStorage.setItem(KEY, 'ok'); } catch (e) {}
+      bar.remove();
+    });
+    bar.appendChild(text);
+    bar.appendChild(ok);
+    document.body.appendChild(bar);
+  })();
 
   // The catalog renderer (community.js) rebuilds the DOM on every hash
   // change — watch both containers and enhance whatever lands in them.
