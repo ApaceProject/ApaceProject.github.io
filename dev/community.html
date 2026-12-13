@@ -21,13 +21,6 @@
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
   <link rel="stylesheet" href="style.css?v=12">
   <script>
-    // The community website API base (the Discord bot's public domain on
-    // Coolify, e.g. 'https://community.choroszcz.org'). Leave EMPTY to keep
-    // the whole dynamic layer off — the gallery then works exactly as a
-    // static catalog, like it did before the API existed.
-    window.APACE_COMMUNITY_API_BASE = '';
-  </script>
-  <script>
     // Theme button — same mechanism as the Apace panel (copied from the
     // main page so the subpage behaves identically).
     (function () {
@@ -152,8 +145,7 @@
         </p>
 
         <!-- The community API toolbar (community-api.js): the Discord
-             sign-in / upload door. Empty until JavaScript fills it, and
-             stays empty when the API base is not configured. -->
+             sign-in / upload door. Empty until JavaScript fills it. -->
         <div id="community-toolbar" class="community-toolbar"></div>
 
         <div id="community-list">
@@ -256,10 +248,10 @@
        publishes to the GitHub catalog repo (raw.githubusercontent.com) —
        deferred, never blocks render -->
   <script src="community.js?v=5" defer></script>
-  <!-- The dynamic community layer on top of the catalog renderer:
-       Discord login, fire/trophy reactions, download counters, comments,
-       profile editing and web uploads (all backed by the buildplate-bot
-       API). Dormant while APACE_COMMUNITY_API_BASE is empty. -->
-  <script src="community-api.js?v=1" defer></script>
+  <!-- The dynamic community layer on top of the catalog renderer: Discord
+       login, fire/trophy reactions, download counters, comments, profile
+       editing and web uploads — backed by the community website API at its
+       hardcoded Apace domain (see community-api.js). -->
+  <script src="community-api.js?v=2" defer></script>
 </body>
 </html>
