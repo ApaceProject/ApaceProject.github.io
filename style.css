@@ -2246,3 +2246,6 @@ html, body { overflow-x: hidden; }
     padding: 2px 0;
 }
 .hub-post-delete:hover { color: #ed4245; }
+
+/* The expired-session hint in the toolbar (token present, bot refused) */
+.session-expired { color: #ffb300; }
