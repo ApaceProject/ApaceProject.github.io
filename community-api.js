@@ -563,38 +563,114 @@
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  /* ---------------- the profile overlay (author pages) ---------------- */
+  /* ---------------- the profile pages (author pages) ---------------- */
 
-  // #author=<discordId> — overlay the edited profile (if any) on top of
-  // the catalog-derived name, and offer the edit form on your OWN page
-  // (first edit included: a null profile still gets the editor).
+  // #author=<discordId> — the profile page wears the edited record on top
+  // of the catalog-derived hero (display name, bio, links), grows an
+  // "Edit profile" button on your OWN page, and carries the guestbook —
+  // profile comments, a different thing from buildplate comments.
+  // The last profile record fetched per author — the Edit door opens the
+  // editor with it even when the session arrived after the fetch.
+  var profileCache = {};
+
   function enhanceAuthorView() {
     var m = /^#author=(\d+)/.exec(location.hash);
     if (!m) return;
     var authorId = m[1];
+    var detail = document.getElementById('plate-detail');
+    if (!detail) return;
+
+    // Session-dependent bits run on EVERY pass (idempotent): the guestbook
+    // form flips with the session, the Edit door appears on your own page.
+    // The guestbook itself mounts independent of the profile record — an
+    // author without plates still gets their profile page's comment wall.
+    syncProfileGuestbook();
+    mountEditDoor(authorId, profileCache[authorId]);
+    mountProfileGuestbook(authorId, detail.querySelector('.plate-author-hero'));
+
+    // The record overlay mounts once per render (the flag prevents fetch
+    // storms from the observer's repeated passes).
+    if (detail.querySelector('.plate-author-hero') === null) return;
+    if (detail.dataset.profileMounting === '1') return;
+    detail.dataset.profileMounting = '1';
+
     api('/api/profile/' + encodeURIComponent(authorId)).then(function (res) {
       if (!res.ok) return null;
       return res.json();
     }).then(function (payload) {
       var profile = payload && payload.profile;
-      if (profile && profile.displayName) {
-        // Overlay the edited display name over the catalog-derived hero.
-        var h = document.querySelector('#plate-detail h2, #plate-detail h3');
-        if (h) h.textContent = profile.displayName;
+      if (profile) profileCache[authorId] = profile;
+
+      var hero = detail.querySelector('.plate-author-hero');
+      var heroText = hero ? hero.lastElementChild : null; // the div after the avatar
+      if (heroText) {
+        // The display name overlay.
+        var nameEl = heroText.querySelector('.plate-author-name');
+        if (profile && profile.displayName && nameEl) nameEl.textContent = profile.displayName;
+
+        // Bio and links live UNDER the profile identity — visible to
+        // everyone, exactly like the user asked.
+        if (profile && profile.bio && !heroText.querySelector('.plate-author-bio')) {
+          var bio = el('p', 'plate-author-bio', profile.bio);
+          bio.style.whiteSpace = 'pre-wrap';
+          heroText.appendChild(bio);
+        }
+        if (profile && profile.links && !heroText.querySelector('.plate-author-links')) {
+          var links = el('p', 'plate-author-links');
+          profile.links.split(/\s+/).forEach(function (piece) {
+            if (!piece) return;
+            if (/^https?:\/\//i.test(piece)) {
+              var link = el('a', null, piece.replace(/^https?:\/\//i, ''));
+              link.href = piece;
+              link.target = '_blank';
+              link.rel = 'noopener';
+              links.appendChild(link);
+              links.appendChild(document.createTextNode(' '));
+            } else {
+              links.appendChild(document.createTextNode(piece + ' '));
+            }
+          });
+          if (links.childNodes.length) heroText.appendChild(links);
+        }
       }
-      if (identity && identity.id === authorId) {
-        mountProfileEditor(profile);
-      }
+
+      // The Edit door on your OWN page — the editor opens on click (the
+      // cached record arrives with this fetch; the door itself may have
+      // mounted already, idempotent either way).
+      mountEditDoor(authorId, profile);
     }).catch(function () { /* offline: the catalog-derived profile stays */ });
   }
 
+  /**
+   * The "Edit profile" button on your own author page. Safe to call on
+   * every sync — it never duplicates and adds nothing on other pages.
+   */
+  function mountEditDoor(authorId, profileRecord) {
+    var detail = document.getElementById('plate-detail');
+    if (!detail || !identity || identity.id !== authorId) return;
+    if (detail.querySelector('.profile-edit-door')) return;
+    // The door goes right under the hero on a full profile; on an empty
+    // one (no plates yet) it goes right after the back link.
+    var anchor = detail.querySelector('.plate-author-hero') || detail.querySelector('.plate-back') || detail.firstElementChild;
+    if (!anchor || !anchor.parentNode) return;
+    var doorRow = el('div', 'plate-moderation profile-edit-door');
+    var edit = el('button', 'btn-panel btn-sm', 'Edit profile');
+    edit.type = 'button';
+    edit.addEventListener('click', function () { mountProfileEditor(profileRecord); });
+    doorRow.appendChild(edit);
+    anchor.parentNode.insertBefore(doorRow, anchor.nextSibling);
+  }
+
+  /** The profile editor — opens from the Edit button on your own page. */
   function mountProfileEditor(profileRecord) {
-    var root = document.getElementById('plate-detail');
-    if (!root || root.querySelector('.profile-editor')) return;
-    var profile = profileRecord || {}; // first-time editors have no record yet
+    var detail = document.getElementById('plate-detail');
+    if (!detail) return;
+    var existing = detail.querySelector('.profile-editor');
+    if (existing) { existing.remove(); return; } // a second click closes it
+    var profile = profileRecord || {};
 
     var wrap = el('div', 'profile-editor');
-    wrap.appendChild(el('h3', 'profile-editor-title', 'Your community profile'));
+    wrap.appendChild(el('h3', 'profile-editor-title', 'Edit your profile'));
 
     var nameInput = document.createElement('input');
     nameInput.type = 'text';
@@ -614,12 +690,11 @@
     linksInput.type = 'text';
     linksInput.className = 'profile-input';
     linksInput.maxLength = 300;
-    linksInput.placeholder = 'Links (one line, e.g. https://github.com/you)';
+    linksInput.placeholder = 'Links (one line)';
     linksInput.value = profile.links || '';
 
-    var save = el('button', 'btn-panel btn-sm');
+    var save = el('button', 'btn-panel btn-sm', 'Save profile');
     save.type = 'button';
-    save.textContent = 'Save profile';
     var status = el('p', 'profile-status');
     save.addEventListener('click', function () {
       save.disabled = true;
@@ -627,17 +702,13 @@
       api('/api/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          displayName: nameInput.value,
-          bio: bioInput.value,
-          links: linksInput.value
+        body: JSON.stringify({ displayName: nameInput.value, bio: bioInput.value, links: linksInput.value }),
+      })
+        .then(function (res) {
+          status.textContent = res.ok ? 'Saved — refresh to see it everywhere.' : 'Saving failed — try again.';
         })
-      }).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        status.textContent = 'Saved — refresh to see it everywhere.';
-      }).catch(function () {
-        status.textContent = 'Saving failed — try again.';
-      }).then(function () { save.disabled = false; });
+        .catch(function () { status.textContent = 'Saving failed — the API is unreachable.'; })
+        .then(function () { save.disabled = false; });
     });
 
     wrap.appendChild(nameInput);
@@ -645,7 +716,126 @@
     wrap.appendChild(linksInput);
     wrap.appendChild(save);
     wrap.appendChild(status);
-    root.appendChild(wrap);
+    detail.appendChild(wrap);
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /**
+   * The guestbook under a profile — profile comments, not buildplate
+   * comments. Both the login note and the write form are rendered; the
+   * SYNC below shows whichever matches the session (a login completing
+   * after the mount flips them without a reload).
+   */
+  function mountProfileGuestbook(authorId, hero) {
+    var detail = document.getElementById('plate-detail');
+    if (!detail || detail.querySelector('.profile-guestbook')) return;
+    var mountAfter = hero || detail.firstElementChild;
+    if (!mountAfter || !mountAfter.parentNode) return;
+
+    var wrap = el('section', 'plate-comments profile-guestbook');
+    wrap.setAttribute('data-author', authorId);
+    wrap.appendChild(el('h3', 'plate-comments-title', 'Profile comments'));
+    var list = el('div', 'plate-comments-list');
+    wrap.appendChild(list);
+
+    var formWrap = el('div', 'plate-comments-form');
+
+    // The logged-in form.
+    var area = document.createElement('textarea');
+    area.className = 'plate-comments-input guestbook-form';
+    area.maxLength = 1000;
+    area.placeholder = 'Say something about this builder…';
+    area.rows = 3;
+    var send = el('button', 'btn-panel btn-sm guestbook-send', 'Post comment');
+    send.type = 'button';
+    var status = el('p', 'plate-comments-status');
+    send.addEventListener('click', function () {
+      var body = area.value.trim();
+      if (!body) { status.textContent = 'Write something first.'; return; }
+      send.disabled = true;
+      status.textContent = 'Posting…';
+      api('/api/profile/' + encodeURIComponent(authorId) + '/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: body }),
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (comment) {
+          area.value = '';
+          status.textContent = '';
+          appendProfileComment(list, comment);
+        })
+        .catch(function () { status.textContent = 'Posting failed — try again.'; })
+        .then(function () { send.disabled = false; });
+    });
+    formWrap.appendChild(area);
+    formWrap.appendChild(send);
+    formWrap.appendChild(status);
+
+    // The anonymous note.
+    var note = el('p', 'plate-comments-login guestbook-login');
+    note.appendChild(document.createTextNode('Sign in with Discord to comment — '));
+    var link = el('a', null, 'log in');
+    link.href = API_BASE + '/auth/start';
+    note.appendChild(link);
+    formWrap.appendChild(note);
+
+    wrap.appendChild(formWrap);
+    mountAfter.parentNode.insertBefore(wrap, mountAfter.nextSibling);
+    syncProfileGuestbook();
+
+    api('/api/profile/' + encodeURIComponent(authorId) + '/comments').then(function (res) {
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (payload) {
+      var comments = (payload && payload.comments) || [];
+      if (!comments.length) {
+        list.appendChild(el('p', 'plate-comments-empty', 'No profile comments yet — be the first.'));
+        return;
+      }
+      comments.forEach(function (c) { appendProfileComment(list, c); });
+    }).catch(function () {
+      list.appendChild(el('p', 'plate-comments-empty', 'Profile comments are unavailable right now.'));
+    });
+  }
+
+  /**
+   * Shows the guestbook write form or the login note, whichever matches
+   * the session — runs at mount and again once the login verify lands,
+   * so a page opened before logging in flips correctly.
+   */
+  function syncProfileGuestbook() {
+    var book = document.querySelector('.profile-guestbook');
+    if (!book) return;
+    var form = book.querySelector('.guestbook-form');
+    var sendBtn = book.querySelector('.guestbook-send');
+    var login = book.querySelector('.guestbook-login');
+    if (form) form.hidden = identity === null;
+    if (sendBtn) sendBtn.hidden = identity === null;
+    if (login) login.hidden = identity !== null;
+  }
+
+  function appendProfileComment(list, c) {
+    var empty = list.querySelector('.plate-comments-empty');
+    if (empty) empty.remove();
+    var item = el('div', 'plate-comment');
+    var head = el('div', 'plate-comment-head');
+    var author = el('span', 'plate-comment-author', c.authorName || 'someone');
+    if (c.discordId) {
+      var door = document.createElement('a');
+      door.href = '#author=' + encodeURIComponent(c.discordId);
+      door.className = 'plate-comment-author';
+      door.textContent = c.authorName || 'someone';
+      author = door;
+    }
+    head.appendChild(author);
+    head.appendChild(el('span', 'plate-comment-time', formatWhen(c.createdAt)));
+    item.appendChild(head);
+    item.appendChild(el('p', 'plate-comment-body', c.body || ''));
+    list.appendChild(item);
   }
 
   /* ---------------- wiring: render passes ---------------- */
@@ -654,17 +844,24 @@
 
   function afterRender() {
     refreshStats();
-    // Comments + the profile editor only on the detail/author views.
     var detail = document.getElementById('plate-detail');
     if (detail && !detail.hidden) {
-      var chip = detail.querySelector('.plate-id-chip[data-copy-id]');
-      var id = chip ? chip.getAttribute('data-copy-id') : null;
-      if (id && id !== lastCommentsId && !detail.querySelector('.plate-comments')) {
-        lastCommentsId = id;
-        mountComments(id, detail.querySelector('.plate-detail-hero'));
+      // PLATE comments, moderation and the edit panel live ONLY on a
+      // plate's own detail view (.plate-detail-hero) — an author page or
+      // the plain grid shows the cards (with their reaction counts) but
+      // never a plate's comment wall. Profile comments are a different
+      // feature mounted by enhanceAuthorView.
+      var hero = detail.querySelector('.plate-detail-hero');
+      if (hero !== null) {
+        var chip = detail.querySelector('.plate-id-chip[data-copy-id]');
+        var id = chip ? chip.getAttribute('data-copy-id') : null;
+        if (id && id !== lastCommentsId && !detail.querySelector('.plate-comments')) {
+          lastCommentsId = id;
+          mountComments(id, hero);
+        }
+        if (id) lastCommentsId = id;
+        mountPlateActions();
       }
-      if (id) lastCommentsId = id;
-      mountPlateActions();
     }
     enhanceAuthorView();
   }

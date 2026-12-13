@@ -2181,3 +2181,14 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
 }
 .cookie-consent span { flex: 1 1 320px; }
 .cookie-consent button { flex: 0 0 auto; }
+
+/* The profile page: bio + links under the identity, the guestbook below */
+.plate-author-bio {
+    margin: 10px 0 0;
+    color: var(--text-body);
+    font-size: 0.9rem;
+    max-width: 560px;
+}
+.plate-author-links { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
+.plate-author-links a { color: var(--accent); text-decoration: none; }
+.plate-author-links a:hover { text-decoration: underline; }
