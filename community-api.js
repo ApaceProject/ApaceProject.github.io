@@ -245,7 +245,7 @@
 
   function submitFile(file) {
     if (!identity) return;
-    var note = el('p', 'upload-note', 'Uploading "' + file.name + '" to the curator review…');
+    var note = el('p', 'upload-note', 'Uploading…');
     if (toolbar) toolbar.appendChild(note);
     api('/api/submit', {
       method: 'POST',
@@ -255,7 +255,7 @@
       return res.json().then(function (payload) { return { status: res.status, payload: payload }; });
     }).then(function (result) {
       if (result.status === 202) {
-        note.textContent = 'Sent — awaiting the curators\' approval. Watch the Discord; you get a DM the moment it lands.';
+        note.textContent = 'Sent for approval — you get a DM when it lands.';
       } else if (result.status === 409) {
         note.textContent = result.payload.error || 'That buildplate already exists.';
       } else {
