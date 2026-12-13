@@ -448,9 +448,13 @@
     syncAdminTab();
     renderProfile();
     renderAdmin();
+    // The deep link first (#admin from the gallery's Admin panel button),
+    // then the remembered tab, then My profile. The admin tab never opens
+    // for a non-admin, link or not.
+    var fromLink = /^#admin$/.test(location.hash) && user !== null && user.role === 'admin' ? 'admin' : null;
     var savedTab = null;
     try { savedTab = localStorage.getItem('hubTab'); } catch (e) {}
     var valid = tabs.some(function (tab) { return tab.getAttribute('data-hub-tab') === savedTab; });
-    activateTab(valid && (savedTab !== 'admin' || (user && user.role === 'admin')) ? savedTab : 'profile');
+    activateTab(fromLink || (valid && (savedTab !== 'admin' || (user && user.role === 'admin')) ? savedTab : null) || 'profile');
   }
 })();
