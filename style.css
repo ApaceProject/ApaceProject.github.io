@@ -1854,3 +1854,151 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
 .guide-step.done .guide-step-body { opacity: 0.72; }
 
 
+
+/* ================================================================
+   Community API layer (community-api.js) — the toolbar (sign in /
+   upload), the reaction rows (fire / trophy / downloads), the
+   comments and the profile editor. All of it degrades away when the
+   API is not configured: nothing renders, this CSS stays unused.
+   ================================================================ */
+
+/* The toolbar under the section heading: login chip + Upload door */
+.community-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 22px;
+}
+.community-toolbar:empty { display: none; }
+.login-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-size: 0.85rem;
+}
+.login-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    object-fit: cover;
+}
+.login-hint { color: var(--muted); font-size: 0.8rem; }
+.upload-note {
+    margin: 0;
+    padding: 6px 10px;
+    background: var(--surface);
+    border: 2px solid var(--border-accent);
+    color: var(--text-body);
+    font-size: 0.82rem;
+}
+
+/* Reactions: fire, trophy, downloads — one compact row */
+.plate-reactions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+.plate-react {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    color: var(--text-body);
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.1s;
+}
+.plate-react img { display: block; }
+.plate-react:hover { border-color: var(--accent); }
+.plate-react.is-on { border-color: var(--primary); color: var(--accent); }
+.plate-react-downloads { cursor: default; }
+.plate-react-downloads:hover { border-color: var(--border); }
+.plate-react-dl { font-weight: 700; line-height: 1; }
+.plate-react-count { min-width: 1.2em; text-align: left; }
+
+/* Comments under a plate's detail view */
+.plate-comments {
+    margin: 26px 0 10px;
+    padding: 18px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+}
+.plate-comments-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+.plate-comments-list { display: grid; gap: 10px; margin-bottom: 14px; }
+.plate-comment {
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+}
+.plate-comment-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+.plate-comment-author {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.plate-comment-author:hover { text-decoration: underline; }
+.plate-comment-time { color: var(--muted); font-size: 0.75rem; }
+.plate-comment-body {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.92rem;
+    overflow-wrap: break-word;
+}
+.plate-comments-empty { color: var(--muted); margin: 0; font-size: 0.88rem; }
+.plate-comments-form { display: grid; gap: 10px; }
+.plate-comments-input, .profile-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.92rem;
+    resize: vertical;
+}
+.plate-comments-input:focus, .profile-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.plate-comments-status, .profile-status { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.plate-comments-login { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.plate-comments-login a { color: var(--accent); }
+
+/* The profile editor on your own author page */
+.profile-editor {
+    margin: 26px 0 10px;
+    padding: 18px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    display: grid;
+    gap: 10px;
+}
+.profile-editor-title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
