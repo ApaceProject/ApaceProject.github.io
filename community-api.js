@@ -1010,9 +1010,9 @@
     });
     row.appendChild(report);
 
-    // Edit and Delete — the author (or an admin).
-    var entry = window.__plateEntry;
-    var isAuthor = identity !== null && entry && entry.author && String(entry.author.discordId) === identity.id;
+    // Edit and Delete — the author (or an admin), from the catalog cache.
+    var entry = catalogEntryFor(id);
+    var isAuthor = identity !== null && entry !== null && entry.author && String(entry.author.discordId) === identity.id;
     var isAdmin = user !== null && (user.role === 'admin' || (identity && identity.id === '779242486186246155'));
     if ((isAuthor || isAdmin) && identity) {
       var edit = el('button', 'btn btn-secondary btn-sm', 'Edit');
@@ -1078,7 +1078,6 @@
             description.value = plates[i].description || '';
             tags.value = Array.isArray(plates[i].tags) ? plates[i].tags.join(', ') : '';
             price.value = typeof plates[i].price === 'number' ? plates[i].price : 0;
-            window.__plateEntry = plates[i];
             break;
           }
         }

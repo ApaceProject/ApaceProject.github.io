@@ -1898,22 +1898,60 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     font-size: 0.82rem;
 }
 
-/* Long names wrap, they never stretch the page: a plate whose name is
-   one huge word (a pasted id, a URL) breaks at any character instead of
-   blowing the card — and the page — wide. */
-.plate-head h3,
-.plate-link,
-.plate-detail-head h2,
-.plate-author-name,
-.plate-comment-author,
-.plate-comment-body,
-.hub-post-title,
-.hub-profile-name {
-    overflow-wrap: anywhere;
+/* Mobile-safe long content: every text surface breaks at any character,
+   and every flex/grid child may shrink — a plate named with a pasted
+   18-digit id (or a long username in the login chip) must never stretch
+   the card, the strip or the whole page wide. Applied to the element AND
+   to its flexible ancestors via min-width: 0, which is what actually
+   lets flex/grid children shrink below their content. */
+.plate-card,
+.plate-card > *,
+.plate-body,
+.plate-body > *,
+.plate-head,
+.plate-head > *,
+.plate-head h3 .plate-link,
+.plate-detail-hero,
+.plate-detail-hero > *,
+.plate-detail-body,
+.plate-detail-body > *,
+.plate-detail-head,
+.plate-detail-head > *,
+.plate-mini,
+.plate-mini > *,
+.hub-post,
+.hub-post > *,
+.hub-admin-row,
+.hub-admin-row > *,
+.plate-comments,
+.plate-comments > *,
+.cookie-consent > * {
     min-width: 0;
 }
 .plate-head h3 .plate-link { display: inline; }
-.plate-detail-head { min-width: 0; }
+.plate-link,
+.plate-detail-head h2,
+.plate-author-name,
+.plate-author-bio,
+.plate-author-links,
+.plate-comment-author,
+.plate-comment-body,
+.plate-mini-name,
+.plate-mini-id,
+.hub-post-title,
+.hub-post-body,
+.hub-profile-name,
+.login-chip span,
+.hub-admin-row-main strong,
+.plate-react-count,
+.plate-id-chip {
+    overflow-wrap: anywhere;
+}
+/* The strips (mini plates) shrink on narrow screens instead of forcing
+   the page wide. */
+.plate-strip-track { max-width: 100%; }
+/* And the page itself never scrolls sideways, whatever lands in it. */
+html, body { overflow-x: hidden; }
 
 /* Reactions: downloads, fire, trophy — their own row under the card's
    actions (and under the picture in the detail view). Downloads leads,
@@ -2079,19 +2117,6 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     letter-spacing: 1.5px;
 }
 
-/* A forum post */
-.hub-post {
-    background: var(--surface);
-    border: 2px solid var(--border);
-    padding: 16px 18px;
-    margin-bottom: 14px;
-}
-.hub-post-head {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 6px;
-}
 .hub-post-delete {
     margin-left: auto;
     background: none;
@@ -2105,27 +2130,6 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     padding: 2px 0;
 }
 .hub-post-delete:hover { color: #ed4245; }
-.hub-post-title { margin: 0 0 6px; font-size: 1.1rem; color: var(--text); }
-.hub-post-plate {
-    display: inline-block;
-    margin-bottom: 8px;
-    font-family: 'Courier New', Courier, monospace;
-    letter-spacing: 1px;
-    color: var(--accent);
-    text-decoration: none;
-    border: 2px solid var(--border-accent);
-    padding: 3px 8px;
-    font-size: 0.8rem;
-}
-.hub-post-plate:hover { text-decoration: underline; }
-.hub-post-body {
-    margin: 0 0 12px;
-    color: var(--text-body);
-    font-size: 0.95rem;
-    overflow-wrap: break-word;
-}
-.hub-post-comments { margin-top: 10px; display: grid; gap: 10px; }
-.hub-post-comments .plate-comments-input { margin-bottom: 0; }
 
 /* The profile head */
 .hub-profile-head {
@@ -2226,3 +2230,19 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
 }
 .plate-card-delete:hover { color: #ed4245; border-color: var(--border); }
 .plate-card-delete:disabled { opacity: 0.5; cursor: wait; }
+
+/* The small in-place Delete used on comments and posts (kept from the
+   forum styles — the comment moderation buttons wear it). */
+.hub-post-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+.hub-post-delete:hover { color: #ed4245; }
