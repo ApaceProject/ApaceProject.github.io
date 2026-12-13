@@ -20,8 +20,10 @@
 (function () {
   'use strict';
 
-  var API_BASE = 'https://community.choroszcz.org';
-  var TOKEN_KEY = 'apaceLogin';
+  // The shared core (community-common.js): API client, session, DOM
+  // toolkit, consent — loaded before this script.
+  var C = window.ApaceCommunity;
+  var API_BASE = C.API_BASE;
 
   var toolbar = document.getElementById('hub-toolbar');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.hub-tab'));
@@ -30,41 +32,16 @@
   var adminBox = document.getElementById('hub-admin');
   if (!profileBox) return;
 
-  var identity = null; // {id, name, avatar}
-  var user = null;     // {discordId, role, restricted, createdAt}
+  // Live references into the core session — refreshed at boot.
+  var identity = C.session.identity; // {id, name, avatar}
+  var user = C.session.user;         // {discordId, role, restricted, createdAt}
 
   /* ---------------- helpers (shared shape with community-api.js) ---------------- */
 
-  function token() {
-    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
-  }
-
-  function api(path, options) {
-    options = options || {};
-    var headers = options.headers || {};
-    if (token()) headers['Authorization'] = 'Bearer ' + token();
-    return fetch(API_BASE + path, Object.assign({}, options, { headers: headers }));
-  }
-
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
-  }
-
-  function when(ms) {
-    var d = new Date(ms);
-    return isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-
-  // The OAuth pickup: #login=<token> → localStorage → scrub the fragment.
-  (function pickUpLogin() {
-    var m = /^#login=([^&]+)/.exec(location.hash);
-    if (!m) return;
-    try { localStorage.setItem(TOKEN_KEY, decodeURIComponent(m[1])); } catch (e) {}
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  })();
+  function token() { return C.getToken(); }
+  function api(path, options) { return C.api(path, options); }
+  function el(tag, className, text) { return C.el(tag, className, text); }
+  function when(ms) { return C.when(ms); }
 
   /* ---------------- the toolbar ---------------- */
 
@@ -88,7 +65,7 @@
       var out = el('button', 'btn btn-secondary btn-sm', 'Sign out');
       out.type = 'button';
       out.addEventListener('click', function () {
-        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        C.clearToken();
         identity = null;
         user = null;
         renderToolbar();
@@ -402,46 +379,17 @@
     return row;
   }
 
-  /* ---------------- the cookie-consent note ---------------- */
+  /* ---------------- the cookie-consent note (from the core) ---------------- */
 
-  // Same note the gallery wears (community-api.js): the login token lives
-  // in localStorage, which needs a visible consent in the EU.
-  (function mountConsent() {
-    var KEY = 'apaceCookieConsent';
-    var already = false;
-    try { already = localStorage.getItem(KEY) === 'ok'; } catch (e) { already = true; }
-    if (already) return;
-    var bar = el('div', 'cookie-consent');
-    var text = el('span', null, 'This site keeps your Discord sign-in in your browser\u2019s local storage — nothing else, no third parties.');
-    var ok = el('button', 'btn-panel btn-sm', 'Got it');
-    ok.type = 'button';
-    ok.addEventListener('click', function () {
-      try { localStorage.setItem(KEY, 'ok'); } catch (e) {}
-      bar.remove();
-    });
-    bar.appendChild(text);
-    bar.appendChild(ok);
-    document.body.appendChild(bar);
-  })();
+  C.mountConsent();
 
   /* ---------------- boot ---------------- */
 
-  if (token()) {
-    api('/auth/me')
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (payload) {
-        if (payload && payload.identity) {
-          identity = payload.identity;
-          user = payload.user || null;
-        } else {
-          try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-        }
-      })
-      .catch(function () { /* offline: stay anonymous until it works */ })
-      .then(boot);
-  } else {
+  C.verifySession(function () {
+    identity = C.session.identity;
+    user = C.session.user;
     boot();
-  }
+  });
 
   function boot() {
     renderToolbar();

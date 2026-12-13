@@ -19,7 +19,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <script>
     // Theme button — same mechanism as every other Apace page.
     (function () {
@@ -185,6 +185,8 @@
   <!-- The hub itself: profile and admin panel — backed by the community
        website API (the Discord bot's domain, hardcoded in hub.js). The page
        renders and stays usable without it; the panels fill in when signed in. -->
-  <script src="hub.js?v=3" defer></script>
+  <!-- The shared community core, then the hub's own glue. -->
+  <script src="community-common.js?v=1" defer></script>
+  <script src="hub.js?v=4" defer></script>
 </body>
 </html>

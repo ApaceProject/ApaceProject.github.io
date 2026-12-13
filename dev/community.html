@@ -19,7 +19,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b3a1f">
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-regular.ttf" crossorigin>
   <link rel="preload" as="font" type="font/ttf" href="assets/fonts/minecraftfive-bold.ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <script>
     // Theme button — same mechanism as the Apace panel (copied from the
     // main page so the subpage behaves identically).
@@ -246,10 +246,13 @@
        publishes to the GitHub catalog repo (raw.githubusercontent.com) —
        deferred, never blocks render -->
   <script src="community.js?v=6" defer></script>
+  <!-- The shared community core (API client, session, catalog, consent)
+       — community-api.js consumes window.ApaceCommunity. -->
+  <script src="community-common.js?v=1" defer></script>
   <!-- The dynamic community layer on top of the catalog renderer: Discord
        login, fire/trophy reactions, download counters, comments, profile
        editing and web uploads — backed by the community website API at its
        hardcoded Apace domain (see community-api.js). -->
-  <script src="community-api.js?v=16" defer></script>
+  <script src="community-api.js?v=18" defer></script>
 </body>
 </html>
