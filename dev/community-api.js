@@ -185,6 +185,14 @@
       });
       toolbar.appendChild(out);
     } else {
+      // The session note: a present-but-rejected token is NOT the same as
+      // never having signed in — the first means the bot invalidated it
+      // (a SESSION_SECRET regeneration on restart), the second is just a
+      // guest. The hint names it, so the "why am I logged out" question
+      // answers itself on the page.
+      if (C.getToken() !== '') {
+        toolbar.appendChild(el('span', 'login-hint session-expired', 'Session expired — the bot restarted with a new secret'));
+      }
       // The site's Discord button: blurple 9-slice + the mark, so login
       // reads as Discord at first glance (same .btn-discord the "Join the
       // Discord" door on the home page wears).
