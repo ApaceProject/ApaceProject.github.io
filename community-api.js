@@ -492,7 +492,7 @@
         }).then(function (comment) {
           area.value = '';
           status.textContent = '';
-          appendComment(list, comment);
+          appendComment(list, comment, '/api/plates/' + encodeURIComponent(comment.plateId) + '/comments/' + comment.id);
         }).catch(function () {
           status.textContent = 'Posting failed — try again.';
         }).then(function () { send.disabled = false; });
@@ -532,7 +532,7 @@
         list.appendChild(el('p', 'plate-comments-empty', 'No comments yet — be the first.'));
         return;
       }
-      comments.forEach(function (c) { appendComment(list, c); });
+      comments.forEach(function (c) { appendComment(list, c, '/api/plates/' + encodeURIComponent(c.plateId) + '/comments/' + c.id); });
     }).catch(function () {
       list.textContent = '';
       list.appendChild(el('p', 'plate-comments-empty', 'Comments are unavailable right now.'));
@@ -562,7 +562,13 @@
     return del;
   }
 
-  function appendComment(list, c) {
+  /**
+   * P2 — ONE comment renderer. Plate comments and profile comments are the
+   * same widget: a head (author door, date, optional in-place Delete for
+   * the author or an admin) and a body. The delete path decides which
+   * endpoint the button hits; everything else is shared.
+   */
+  function appendComment(list, c, deletePath) {
     var empty = list.querySelector('.plate-comments-empty');
     if (empty) empty.remove();
     var item = el('div', 'plate-comment');
@@ -576,15 +582,173 @@
       author = door;
     }
     head.appendChild(author);
-    head.appendChild(el('span', 'plate-comment-time', formatWhen(c.createdAt)));
-    var plateDel = commentDeleteButton(c, item, '/api/plates/' + encodeURIComponent(c.plateId) + '/comments/' + c.id);
-    if (plateDel) head.appendChild(plateDel);
+    head.appendChild(el('span', 'plate-comment-time', when(c.createdAt)));
+    var del = commentDeleteButton(c, item, deletePath);
+    if (del) head.appendChild(del);
     item.appendChild(head);
     item.appendChild(el('p', 'plate-comment-body', c.body || ''));
     list.appendChild(item);
   }
 
-  function formatWhen(ms) {
+// (Re)paint every reaction row in the current DOM. On the cards the
+  // row is its own line UNDER the actions (chip + Download); in the detail
+  // view it sits right under the picture, before everything else.
+  function paintReactions() {
+    // Grid cards: one row per card, under .plate-actions.
+    var cards = document.querySelectorAll('.plate-card[id]');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var body = card.querySelector('.plate-body');
+      if (!body) continue;
+      var id = card.id;
+      var row = body.querySelector('.plate-reactions');
+      if (!row) {
+        body.appendChild(reactionRow(id));
+      } else {
+        updateRow(row, id);
+      }
+      mountCardDelete(card, id);
+      pointDownloadAtApi(card, id);
+    }
+    // The detail view: the row lands directly under the hero (the
+    // picture + facts block), the comments follow under it.
+    var detail = document.getElementById('plate-detail');
+    if (detail && !detail.hidden) {
+      var chip = detail.querySelector('.plate-id-chip[data-copy-id]');
+      var id2 = chip ? chip.getAttribute('data-copy-id') : null;
+      var hero = detail.querySelector('.plate-detail-hero');
+      if (id2 && hero) {
+        var row2 = detail.querySelector('.plate-reactions');
+        if (!row2) {
+          hero.parentNode.insertBefore(reactionRow(id2), hero.nextSibling);
+        } else {
+          updateRow(row2, id2);
+        }
+        pointDownloadAtApi(detail, id2);
+      }
+    }
+  }
+
+  function updateRow(row, id) {
+    var fire = row.querySelector('.plate-react-fire');
+    var trophy = row.querySelector('.plate-react-trophy');
+    var downloads = row.querySelector('.plate-react-downloads .plate-react-count');
+    if (fire) {
+      fire.classList.toggle('is-on', !!firedByMe[id]);
+      var c = fire.querySelector('.plate-react-count');
+      if (c) c.textContent = fmt(stats[id] && stats[id].fire);
+    }
+    if (trophy) {
+      trophy.classList.toggle('is-on', !!trophiedByMe[id]);
+      var c2 = trophy.querySelector('.plate-react-count');
+      if (c2) c2.textContent = fmt(stats[id] && stats[id].trophy);
+    }
+    if (downloads) downloads.textContent = fmt(stats[id] && stats[id].downloads);
+  }
+
+  // The Download buttons point at the API's counting redirect instead
+  // of the raw file — same file at the end, one more download counted.
+  function pointDownloadAtApi(scope, id) {
+    if (!id) return;
+    var links = scope.querySelectorAll('a[download]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      if (href.indexOf(API_BASE) !== 0) {
+        links[i].setAttribute('href', API_BASE + '/api/plates/' + encodeURIComponent(id) + '/download');
+      }
+    }
+  }
+
+  function refreshReactions() {
+    refreshStats();
+    paintReactions();
+  }
+
+  /* ---------------- comments (the detail view) ---------------- */
+
+  function mountComments(id, mountAfter) {
+    var wrap = el('section', 'plate-comments');
+    wrap.setAttribute('data-plate', id);
+    var title = el('h3', 'plate-comments-title', 'Comments');
+    wrap.appendChild(title);
+
+    var list = el('div', 'plate-comments-list');
+    wrap.appendChild(list);
+
+    var formWrap = el('div', 'plate-comments-form');
+    if (identity) {
+      var area = document.createElement('textarea');
+      area.className = 'plate-comments-input';
+      area.maxLength = 1000;
+      area.placeholder = 'Say something about this buildplate…';
+      area.rows = 3;
+      var send = el('button', 'btn-panel btn-sm');
+      send.type = 'button';
+      send.textContent = 'Post comment';
+      var status = el('p', 'plate-comments-status');
+      send.addEventListener('click', function () {
+        var body = area.value.trim();
+        if (!body) { status.textContent = 'Write something first.'; return; }
+        send.disabled = true;
+        status.textContent = 'Posting…';
+        api('/api/plates/' + encodeURIComponent(id) + '/comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ body: body })
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }).then(function (comment) {
+          area.value = '';
+          status.textContent = '';
+          appendComment(list, comment, '/api/plates/' + encodeURIComponent(comment.plateId) + '/comments/' + comment.id);
+        }).catch(function () {
+          status.textContent = 'Posting failed — try again.';
+        }).then(function () { send.disabled = false; });
+      });
+      formWrap.appendChild(area);
+      formWrap.appendChild(send);
+      formWrap.appendChild(status);
+    } else {
+      var note = el('p', 'plate-comments-login');
+      note.appendChild(document.createTextNode('Sign in with Discord to comment — '));
+      var link = el('a', null, 'log in');
+      link.href = API_BASE + '/auth/start';
+      note.appendChild(link);
+      formWrap.appendChild(note);
+    }
+    wrap.appendChild(formWrap);
+
+    // Insert after the hero block (before the strip / view-all).
+    var hero = mountAfter || document.querySelector('.plate-detail-hero');
+    if (hero && hero.parentNode) {
+      hero.parentNode.insertBefore(wrap, hero.nextSibling);
+    } else {
+      detailRoot.appendChild(wrap);
+    }
+
+    loadComments(id, list);
+  }
+
+  function loadComments(id, list) {
+    api('/api/plates/' + encodeURIComponent(id) + '/comments').then(function (res) {
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (payload) {
+      list.textContent = '';
+      var comments = (payload && payload.comments) || [];
+      if (!comments.length) {
+        list.appendChild(el('p', 'plate-comments-empty', 'No comments yet — be the first.'));
+        return;
+      }
+      comments.forEach(function (c) { appendComment(list, c, '/api/plates/' + encodeURIComponent(c.plateId) + '/comments/' + c.id); });
+    }).catch(function () {
+      list.textContent = '';
+      list.appendChild(el('p', 'plate-comments-empty', 'Comments are unavailable right now.'));
+    });
+  }
+
+function whenLocal(ms) {
     if (typeof ms !== 'number') return '';
     var d = new Date(ms);
     if (isNaN(d.getTime())) return '';
@@ -804,7 +968,7 @@
         .then(function (comment) {
           area.value = '';
           status.textContent = '';
-          appendProfileComment(list, comment);
+          appendComment(list, comment, '/api/profile/' + encodeURIComponent(comment.targetId) + '/comments/' + comment.id);
         })
         .catch(function () { status.textContent = 'Posting failed — try again.'; })
         .then(function () { send.disabled = false; });
@@ -836,7 +1000,7 @@
         list.appendChild(el('p', 'plate-comments-empty', 'No profile comments yet — be the first.'));
         return;
       }
-      comments.forEach(function (c) { appendProfileComment(list, c); });
+      comments.forEach(function (c) { appendComment(list, c, '/api/profile/' + encodeURIComponent(c.targetId) + '/comments/' + c.id); });
     }).catch(function () {
       list.appendChild(el('p', 'plate-comments-empty', 'Profile comments are unavailable right now.'));
     });
@@ -872,7 +1036,7 @@
       author = door;
     }
     head.appendChild(author);
-    head.appendChild(el('span', 'plate-comment-time', formatWhen(c.createdAt)));
+    head.appendChild(el('span', 'plate-comment-time', whenLocal(c.createdAt)));
     var profileDel = commentDeleteButton(c, item, '/api/profile/' + encodeURIComponent(c.targetId) + '/comments/' + c.id);
     if (profileDel) head.appendChild(profileDel);
     item.appendChild(head);
