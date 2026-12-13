@@ -20,20 +20,18 @@
      · uploading a .buildplate straight from the site into the SAME
        curator review pipeline the Discord intake uses.
 
-   If the API base is not configured (window.APACE_COMMUNITY_API_BASE
-   empty) or unreachable, this script does nothing and the page behaves
-   exactly as it did without it — one console warning at most.
+   If the API is unreachable, this script does nothing more than the
+   static catalog renderer already did — one console warning at most.
    ============================================================ */
 (function () {
   'use strict';
 
-  // Where the community website API lives — set in community.html
-  // (window.APACE_COMMUNITY_API_BASE) so the deployment owns the value.
-  var API_BASE = (typeof window.APACE_COMMUNITY_API_BASE === 'string' &&
-    window.APACE_COMMUNITY_API_BASE.replace(/\/+$/, '')) || '';
-
-  // Feature off until the base is set — the gallery works as before.
-  if (!API_BASE) return;
+  // Where the community website API lives — HARDCODED to Apace's own
+  // community domain (the Discord bot on Coolify). The site is Apace's,
+  // not a repo anyone re-configures; a window.APACE_COMMUNITY_API_BASE
+  // override exists purely for local development against a test harness.
+  var API_BASE = ((typeof window.APACE_COMMUNITY_API_BASE === 'string' &&
+    window.APACE_COMMUNITY_API_BASE) || 'https://community.choroszcz.org').replace(/\/+$/, '');
 
   var TOKEN_KEY = 'apaceLogin';
   var DEVICE_KEY = 'apaceDeviceKey';
