@@ -536,6 +536,29 @@
     });
   }
 
+  /**
+   * The in-place comment Delete button — the comment's author or an admin
+   * gets it right on the comment; deleting is a DELETE to the matching
+   * endpoint (plate or profile guestbook).
+   */
+  function commentDeleteButton(c, item, path) {
+    var mayRemove = identity !== null && (c.discordId === identity.id ||
+      (user !== null && user.role === 'admin'));
+    if (!mayRemove) return null;
+    var del = el('button', 'hub-post-delete', 'Delete');
+    del.type = 'button';
+    del.addEventListener('click', function () {
+      del.disabled = true;
+      api(path, { method: 'DELETE' })
+        .then(function (res) {
+          if (res.ok) item.remove();
+          else del.disabled = false;
+        })
+        .catch(function () { del.disabled = false; });
+    });
+    return del;
+  }
+
   function appendComment(list, c) {
     var empty = list.querySelector('.plate-comments-empty');
     if (empty) empty.remove();
@@ -551,6 +574,8 @@
     }
     head.appendChild(author);
     head.appendChild(el('span', 'plate-comment-time', formatWhen(c.createdAt)));
+    var plateDel = commentDeleteButton(c, item, '/api/plates/' + encodeURIComponent(c.plateId) + '/comments/' + c.id);
+    if (plateDel) head.appendChild(plateDel);
     item.appendChild(head);
     item.appendChild(el('p', 'plate-comment-body', c.body || ''));
     list.appendChild(item);
@@ -845,6 +870,8 @@
     }
     head.appendChild(author);
     head.appendChild(el('span', 'plate-comment-time', formatWhen(c.createdAt)));
+    var profileDel = commentDeleteButton(c, item, '/api/profile/' + encodeURIComponent(c.targetId) + '/comments/' + c.id);
+    if (profileDel) head.appendChild(profileDel);
     item.appendChild(head);
     item.appendChild(el('p', 'plate-comment-body', c.body || ''));
     list.appendChild(item);
@@ -915,7 +942,7 @@
     });
     row.appendChild(report);
 
-    // Edit — the author (or an admin).
+    // Edit and Delete — the author (or an admin).
     var entry = window.__plateEntry;
     var isAuthor = identity !== null && entry && entry.author && String(entry.author.discordId) === identity.id;
     var isAdmin = user !== null && (user.role === 'admin' || (identity && identity.id === '779242486186246155'));
@@ -924,6 +951,20 @@
       edit.type = 'button';
       edit.addEventListener('click', function () { mountEditPanel(id); });
       row.appendChild(edit);
+
+      var del = el('button', 'btn btn-danger btn-sm', 'Delete');
+      del.type = 'button';
+      del.addEventListener('click', function () {
+        if (!window.confirm('Delete this buildplate from the catalog? This cannot be undone.')) return;
+        del.disabled = true;
+        api('/api/plates/' + encodeURIComponent(id) + '/delete', { method: 'POST' })
+          .then(function (res) {
+            if (res.ok) window.location.hash = '';
+            else del.disabled = false;
+          })
+          .catch(function () { del.disabled = false; });
+      });
+      row.appendChild(del);
     }
 
     actions.parentNode.insertBefore(row, actions.nextSibling);
@@ -1070,7 +1111,28 @@
 
   // The catalog renderer (community.js) rebuilds the DOM on every hash
   // change — watch both containers and enhance whatever lands in them.
-  var observer = new MutationObserver(function () { afterRender(); });
+  // The observer must never chase its own tail: every paint the enhancer
+  // does (reaction counts, mounted widgets) is a DOM mutation, which would
+  // re-run afterRender, which fetches stats, which paints... an infinite
+  // fetch storm. Mutations inside enhancer-owned widgets are filtered out;
+  // community.js's own renders (the catalog cards, detail views, author
+  // pages) are the only thing that re-triggers enhancement.
+  function enhancerOwnedNode(node) {
+    var element = node.nodeType === 1 ? node : node.parentElement;
+    return !!element && !!element.closest && element.closest(
+      '.plate-reactions, .plate-moderation, .plate-comments, .profile-guestbook, ' +
+        '.profile-editor, .plate-edit, .cookie-consent, .more-by-author, #community-toolbar, .upload-note'
+    );
+  }
+
+  var observer = new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var mutation = mutations[i];
+      if (mutation.target !== null && enhancerOwnedNode(mutation.target)) continue;
+      afterRender();
+      return;
+    }
+  });
   if (listRoot) observer.observe(listRoot, { childList: true, subtree: true });
   if (detailRoot) observer.observe(detailRoot, { childList: true, subtree: true });
 

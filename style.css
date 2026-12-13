@@ -1898,6 +1898,23 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     font-size: 0.82rem;
 }
 
+/* Long names wrap, they never stretch the page: a plate whose name is
+   one huge word (a pasted id, a URL) breaks at any character instead of
+   blowing the card — and the page — wide. */
+.plate-head h3,
+.plate-link,
+.plate-detail-head h2,
+.plate-author-name,
+.plate-comment-author,
+.plate-comment-body,
+.hub-post-title,
+.hub-profile-name {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.plate-head h3 .plate-link { display: inline; }
+.plate-detail-head { min-width: 0; }
+
 /* Reactions: downloads, fire, trophy — their own row under the card's
    actions (and under the picture in the detail view). Downloads leads,
    then fire, then trophy; every element the same height (16px icons,
