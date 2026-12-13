@@ -26,14 +26,11 @@
 (function () {
   'use strict';
 
-  // Where the community website API lives — HARDCODED to Apace's own
-  // community domain (the Discord bot on Coolify). The site is Apace's,
-  // not a repo anyone re-configures; a window.APACE_COMMUNITY_API_BASE
-  // override exists purely for local development against a test harness.
-  var API_BASE = ((typeof window.APACE_COMMUNITY_API_BASE === 'string' &&
-    window.APACE_COMMUNITY_API_BASE) || 'https://community.choroszcz.org').replace(/\/+$/, '');
+  // The shared core (community-common.js): API client, session, catalog
+  // cache, DOM toolkit, consent. Loaded before this script.
+  var C = window.ApaceCommunity;
+  var API_BASE = C.API_BASE;
 
-  var TOKEN_KEY = 'apaceLogin';
   var DEVICE_KEY = 'apaceDeviceKey';
 
   var listRoot = document.getElementById('community-plates');
@@ -43,32 +40,21 @@
 
   /* ---------------- state ---------------- */
 
-  var identity = null;        // {id, name, avatar} once verified
-  var user = null;            // {discordId, role, restricted} once verified
-  // The catalog (fetched once per page) — the grid's card-level
-  // moderation needs each plate's author, which only the catalog knows.
-  var catalogPlates = null;
-  var catalogLoaded = false;
+  // Live references into the core session — verifyLogin refreshes them.
+  var identity = C.session.identity; // {id, name, avatar}
+  var user = C.session.user;         // {discordId, role, restricted}
   var stats = {};             // id -> {fire, trophy, downloads, ...}
   var firedByMe = {};         // id -> true (optimistic, from the API responses)
   var trophiedByMe = {};
 
-  /* ---------------- tiny helpers ---------------- */
+  /* ---------------- tiny helpers (from the common core) ---------------- */
 
-  function api(path, options) {
-    options = options || {};
-    var headers = options.headers || {};
-    if (getToken()) headers['Authorization'] = 'Bearer ' + getToken();
-    return fetch(API_BASE + path, Object.assign({}, options, { headers: headers }));
-  }
-
-  function getToken() {
-    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
-  }
-
+  function api(path, options) { return C.api(path, options); }
+  function getToken() { return C.getToken(); }
   function clearToken() {
-    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    C.clearToken();
     identity = null;
+    user = null;
   }
 
   // A stable anonymous device key (the fire reaction's one-per-device
@@ -87,12 +73,7 @@
     return key;
   }
 
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
-  }
+  function el(tag, className, text) { return C.el(tag, className, text); }
 
   // The Discord logo, exactly the mark the site's "Join the Discord"
   // button wears (a static trusted string — no user input involved).
@@ -157,36 +138,17 @@
 
   /* ---------------- login ---------------- */
 
-  // The OAuth callback redirects to …community.html#login=<token> —
-  // pick it up, store it, scrub the fragment (replaceState: no
-  // history noise, no hashchange, the current view stays).
-  (function pickUpLogin() {
-    var m = /^#login=([^&]+)/.exec(location.hash);
-    if (!m) return;
-    var token = safeDecode(m[1]);
-    if (token) {
-      try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
-    }
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  })();
 
   function safeDecode(s) {
     try { return decodeURIComponent(s); } catch (e) { return s; }
   }
 
   function verifyLogin(then) {
-    if (!getToken()) { identity = null; user = null; then(); return; }
-    api('/auth/me').then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    }).then(function (payload) {
-      identity = payload && payload.identity ? payload.identity : null;
-      user = payload && payload.user ? payload.user : null;
-      if (!identity) clearToken();
-    }).catch(function () {
-      // Network hiccup: keep the token, stay effectively anonymous
-      // until the next successful verify.
-    }).then(then);
+    C.verifySession(function () {
+      identity = C.session.identity;
+      user = C.session.user;
+      then();
+    });
   }
 
   /* ---------------- the toolbar (community.html) ---------------- */
@@ -244,40 +206,13 @@
     }
   }
 
-  /* ---------------- the catalog cache ---------------- */
+  /* ---------------- the catalog cache (from the common core) ---------------- */
 
-  // The catalog the page renders from (community.js fetches the same
-  // file; this copy is the enhancer's own, for author checks and the
-  // edit prefill). Site branch from the page URL: /dev/ preview or the
-  // production root.
-  function catalogUrlForSite() {
-    var branch = /^\/dev(?:\/|$)/.test(location.pathname) ? 'dev' : 'main';
-    return 'https://raw.githubusercontent.com/ApaceProject/buildplates/' + branch + '/index.json';
-  }
-
-  // One fetch per page load; the detail-view edit prefill shares it.
   function loadCatalog() {
-    if (catalogLoaded) return;
-    catalogLoaded = true;
-    fetch(catalogUrlForSite(), { cache: 'no-cache' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (catalog) {
-        catalogPlates = (catalog && catalog.plates) || [];
-        paintReactions();
-      })
-      .catch(function () { /* offline: card-level delete simply never shows */ });
+    C.loadCatalog(function () { paintReactions(); });
   }
 
-  /** The catalog entry of a plate id (normalized), or null. */
-  function catalogEntryFor(id) {
-    if (catalogPlates === null) return null;
-    var want = String(id).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-    for (var i = 0; i < catalogPlates.length; i++) {
-      var entry = catalogPlates[i];
-      if (entry && entry.id && String(entry.id).replace(/[^A-Za-z0-9]/g, '').toUpperCase() === want) return entry;
-    }
-    return null;
-  }
+  function catalogEntryFor(id) { return C.catalogEntryFor(id); }
 
   /* ---------------- upload ---------------- */
 
@@ -1068,21 +1003,14 @@
     price.placeholder = 'Price in rubies (0 = free)';
 
     // Prefill from the catalog entry the page rendered from.
-    fetch(catalogUrlForSite(), { cache: 'no-cache' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (catalog) {
-        var plates = (catalog && catalog.plates) || [];
-        for (var i = 0; i < plates.length; i++) {
-          if (plates[i] && plates[i].id && plates[i].id.replace(/[^A-Za-z0-9]/g, '').toUpperCase() === id.replace(/[^A-Za-z0-9]/g, '').toUpperCase()) {
-            name.value = plates[i].name || '';
-            description.value = plates[i].description || '';
-            tags.value = Array.isArray(plates[i].tags) ? plates[i].tags.join(', ') : '';
-            price.value = typeof plates[i].price === 'number' ? plates[i].price : 0;
-            break;
-          }
-        }
-      })
-      .catch(function () { /* prefilled empty is fine */ });
+    C.loadCatalog(function () {
+      var entry = C.catalogEntryFor(id);
+      if (entry === null) return;
+      name.value = entry.name || '';
+      description.value = entry.description || '';
+      tags.value = Array.isArray(entry.tags) ? entry.tags.join(', ') : '';
+      price.value = typeof entry.price === 'number' ? entry.price : 0;
+    });
 
     var save = el('button', 'btn-panel btn-sm', 'Save changes');
     save.type = 'button';
@@ -1154,27 +1082,7 @@
       .catch(function () { button.disabled = false; });
   }
 
-  /* ---------------- the cookie-consent note ---------------- */
-
-  // The login token and the anonymous device key live in localStorage —
-  // in the EU that needs a visible consent note. One "Got it" stores it.
-  (function mountConsent() {
-    var KEY = 'apaceCookieConsent';
-    var already = false;
-    try { already = localStorage.getItem(KEY) === 'ok'; } catch (e) { already = true; }
-    if (already) return;
-    var bar = el('div', 'cookie-consent');
-    var text = el('span', null, 'This site keeps your Discord sign-in and an anonymous device key in your browser\u2019s local storage — nothing else, no third parties.');
-    var ok = el('button', 'btn-panel btn-sm', 'Got it');
-    ok.type = 'button';
-    ok.addEventListener('click', function () {
-      try { localStorage.setItem(KEY, 'ok'); } catch (e) {}
-      bar.remove();
-    });
-    bar.appendChild(text);
-    bar.appendChild(ok);
-    document.body.appendChild(bar);
-  })();
+  C.mountConsent();
 
   // The catalog renderer (community.js) rebuilds the DOM on every hash
   // change — watch both containers and enhance whatever lands in them.
