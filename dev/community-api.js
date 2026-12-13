@@ -45,6 +45,10 @@
 
   var identity = null;        // {id, name, avatar} once verified
   var user = null;            // {discordId, role, restricted} once verified
+  // The catalog (fetched once per page) — the grid's card-level
+  // moderation needs each plate's author, which only the catalog knows.
+  var catalogPlates = null;
+  var catalogLoaded = false;
   var stats = {};             // id -> {fire, trophy, downloads, ...}
   var firedByMe = {};         // id -> true (optimistic, from the API responses)
   var trophiedByMe = {};
@@ -240,6 +244,41 @@
     }
   }
 
+  /* ---------------- the catalog cache ---------------- */
+
+  // The catalog the page renders from (community.js fetches the same
+  // file; this copy is the enhancer's own, for author checks and the
+  // edit prefill). Site branch from the page URL: /dev/ preview or the
+  // production root.
+  function catalogUrlForSite() {
+    var branch = /^\/dev(?:\/|$)/.test(location.pathname) ? 'dev' : 'main';
+    return 'https://raw.githubusercontent.com/ApaceProject/buildplates/' + branch + '/index.json';
+  }
+
+  // One fetch per page load; the detail-view edit prefill shares it.
+  function loadCatalog() {
+    if (catalogLoaded) return;
+    catalogLoaded = true;
+    fetch(catalogUrlForSite(), { cache: 'no-cache' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (catalog) {
+        catalogPlates = (catalog && catalog.plates) || [];
+        paintReactions();
+      })
+      .catch(function () { /* offline: card-level delete simply never shows */ });
+  }
+
+  /** The catalog entry of a plate id (normalized), or null. */
+  function catalogEntryFor(id) {
+    if (catalogPlates === null) return null;
+    var want = String(id).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    for (var i = 0; i < catalogPlates.length; i++) {
+      var entry = catalogPlates[i];
+      if (entry && entry.id && String(entry.id).replace(/[^A-Za-z0-9]/g, '').toUpperCase() === want) return entry;
+    }
+    return null;
+  }
+
   /* ---------------- upload ---------------- */
 
   function openUpload() {
@@ -379,6 +418,34 @@
       });
   }
 
+  /**
+   * The card-level Delete: next to the plate on the grid, exactly like the
+   * comment deletes — visible only to the plate's author or an admin.
+   */
+  function mountCardDelete(card, id) {
+    if (identity === null) return;
+    var row = card.querySelector('.plate-reactions');
+    if (row === null || row.querySelector('.plate-card-delete') !== null) return;
+    var entry = catalogEntryFor(id);
+    var isAdmin = user !== null && user.role === 'admin';
+    var isAuthor = entry !== null && entry.author && String(entry.author.discordId) === identity.id;
+    if (!isAdmin && !isAuthor) return;
+    var del = el('button', 'plate-card-delete', 'Delete');
+    del.type = 'button';
+    del.title = 'Remove this buildplate from the catalog';
+    del.addEventListener('click', function () {
+      if (!window.confirm('Delete this buildplate from the catalog? This cannot be undone.')) return;
+      del.disabled = true;
+      api('/api/plates/' + encodeURIComponent(id) + '/delete', { method: 'POST' })
+        .then(function (res) {
+          if (res.ok) window.location.reload();
+          else del.disabled = false;
+        })
+        .catch(function () { del.disabled = false; });
+    });
+    row.appendChild(del);
+  }
+
   // (Re)paint every reaction row in the current DOM. On the cards the
   // row is its own line UNDER the actions (chip + Download); in the detail
   // view it sits right under the picture, before everything else.
@@ -396,6 +463,7 @@
       } else {
         updateRow(row, id);
       }
+      mountCardDelete(card, id);
       pointDownloadAtApi(card, id);
     }
     // The detail view: the row lands directly under the hero (the
@@ -1139,6 +1207,7 @@
   // Kick off: verify the token, paint the toolbar, enhance what is
   // already rendered (the loading state), and let the observer take
   // over from there.
+  loadCatalog();
   verifyLogin(function () {
     renderToolbar();
     afterRender();
