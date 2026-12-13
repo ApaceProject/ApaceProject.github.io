@@ -210,6 +210,13 @@
                 </div>
                 <pre><code>/adventure set name The Lever Cellar</code></pre>
               </div>
+              <div class="codeblock">
+                <div class="codeblock-head">
+                  <span>Your name, on the adventure</span>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set author KotPasztet">Copy</button>
+                </div>
+                <pre><code>/adventure set author KotPasztet</code></pre>
+              </div>
             </div>
             <p>
               No coordinates, no arguments &mdash; the command marks the chest
@@ -221,16 +228,16 @@
               <div class="codeblock">
                 <div class="codeblock-head">
                   <span>Always an apple, 1&ndash;5 of them</span>
-                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot minecraft:apple 100 random 1 5">Copy</button>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot apple 100 random 1 5">Copy</button>
                 </div>
-                <pre><code>/adventure set loot minecraft:apple 100 random 1 5</code></pre>
+                <pre><code>/adventure set loot apple 100 random 1 5</code></pre>
               </div>
               <div class="codeblock">
                 <div class="codeblock-head">
                   <span>10% for exactly one diamond</span>
-                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot minecraft:diamond 10 constant 1">Copy</button>
+                  <button class="btn btn-sm btn-secondary" type="button" data-copy="/adventure set loot diamond 10 constant 1">Copy</button>
                 </div>
-                <pre><code>/adventure set loot minecraft:diamond 10 constant 1</code></pre>
+                <pre><code>/adventure set loot diamond 10 constant 1</code></pre>
               </div>
               <div class="codeblock">
                 <div class="codeblock-head">
@@ -240,6 +247,16 @@
                 <pre><code>/adventure set loot clear</code></pre>
               </div>
             </div>
+            <p>
+              The full <code>/adventure set</code> family:
+              <code>name</code> and <code>author</code> take any text,
+              <code>rarity</code> one of the four tiers, <code>chest</code>
+              marks the reward chest, and <code>loot</code> authors its table
+              &mdash; item ids may be short (<code>apple</code>) or full
+              (<code>minecraft:apple</code>). The description, tags and type
+              of the plate itself are filled on the export screen, not in
+              commands.
+            </p>
             <p>
               The placed chest is a <strong>marker, not a container</strong>:
               rewards roll from the rarity when the chest is found, and
