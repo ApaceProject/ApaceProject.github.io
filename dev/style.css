@@ -2150,9 +2150,6 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     margin-top: 12px;
 }
 
-/* "More by this author" under a plate's detail view */
-.more-by-author { margin: 20px 0 8px; }
-
 /* The edit panel on a plate's detail view */
 .plate-edit-files {
     display: flex;

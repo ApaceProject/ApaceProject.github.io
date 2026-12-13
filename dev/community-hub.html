@@ -97,7 +97,7 @@
         <p class="section-kicker">Community</p>
         <h1>Community Hub</h1>
         <p class="section-sub">
-          The forum, your profile and everything about your account in one place.
+          Your profile, your account and the community's moderation — in one place.
           The <a href="community.html">buildplates gallery</a> lives on, unchanged.
         </p>
 
@@ -105,21 +105,12 @@
         <div id="hub-toolbar" class="community-toolbar"></div>
 
         <div id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Hub sections">
-          <button class="hub-tab is-active" type="button" role="tab" aria-selected="true" data-hub-tab="forum">Forum</button>
-          <button class="hub-tab" type="button" role="tab" aria-selected="false" data-hub-tab="profile">My profile</button>
+          <button class="hub-tab is-active" type="button" role="tab" aria-selected="true" data-hub-tab="profile">My profile</button>
           <button class="hub-tab" type="button" role="tab" aria-selected="false" data-hub-tab="admin" hidden>Admin</button>
         </div>
 
-        <!-- ------------------------- the forum ------------------------- -->
-        <div class="hub-panel is-active" data-hub-panel="forum" role="tabpanel">
-          <div id="hub-new-post" class="hub-box" hidden></div>
-          <div id="hub-forum-feed" aria-live="polite">
-            <div class="feat-msg"><p>Loading the forum…</p></div>
-          </div>
-        </div>
-
         <!-- ------------------------ my profile ------------------------ -->
-        <div class="hub-panel" data-hub-panel="profile" role="tabpanel">
+        <div class="hub-panel is-active" data-hub-panel="profile" role="tabpanel">
           <div id="hub-profile" class="hub-box">
             <div class="feat-msg">
               <p>Sign in with Discord to see and edit your profile.</p>
@@ -196,9 +187,9 @@
       if (year) year.textContent = String(new Date().getFullYear());
     })();
   </script>
-  <!-- The hub itself: forum, profile, admin panel — backed by the community
+  <!-- The hub itself: profile and admin panel — backed by the community
        website API (the Discord bot's domain, hardcoded in hub.js). The page
        renders and stays usable without it; the panels fill in when signed in. -->
-  <script src="hub.js?v=1" defer></script>
+  <script src="hub.js?v=2" defer></script>
 </body>
 </html>

@@ -664,64 +664,9 @@
         mountComments(id, detail.querySelector('.plate-detail-hero'));
       }
       if (id) lastCommentsId = id;
-      mountMoreByAuthor();
       mountPlateActions();
     }
     enhanceAuthorView();
-  }
-
-  /* ------- the author's other plates under a plate's detail view ------- */
-
-  function catalogUrlForSite() {
-    var branch = /^\/dev(?:\/|$)/.test(location.pathname) ? 'dev' : 'main';
-    return 'https://raw.githubusercontent.com/ApaceProject/buildplates/' + branch + '/index.json';
-  }
-
-  // "More by this author" — a compact strip of the author's other plates.
-  // The mount flag closes the async race: the observer fires while the
-  // catalog fetch is still in flight, and without it every render pass
-  // would fetch again and append another copy of the strip.
-  function mountMoreByAuthor() {
-    var detail = document.getElementById('plate-detail');
-    if (!detail || detail.hidden || detail.querySelector('.more-by-author')) return;
-    if (detail.dataset.moreByMounting === '1') return;
-    detail.dataset.moreByMounting = '1';
-    var hero = detail.querySelector('.plate-detail-hero');
-    var authorDoor = detail.querySelector('a.plate-author[href^="#author="]');
-    if (!hero || !authorDoor) return;
-    var authorId = (authorDoor.getAttribute('href') || '').slice('#author='.length);
-    if (!authorId) return;
-
-    fetch(catalogUrlForSite(), { cache: 'no-cache' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (catalog) {
-        var plates = (catalog && catalog.plates) || [];
-        var others = plates.filter(function (p) {
-          return p && p.author && String(p.author.discordId) === authorId &&
-            p.id && p.id.toUpperCase().replace(/[^A-Z0-9]/g, '') !==
-              (detail.querySelector('.plate-id-chip[data-copy-id]') || { getAttribute: function () { return ''; } }).getAttribute('data-copy-id').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        });
-        if (!others.length) return;
-
-        var wrap = el('div', 'more-by-author');
-        wrap.appendChild(el('h3', 'plate-strip-title', 'More by this author'));
-        var track = el('div', 'plate-strip-track');
-        track.setAttribute('role', 'list');
-        others.slice(0, 12).forEach(function (plate) {
-          var mini = el('a', 'plate-mini');
-          mini.href = '#' + plate.id;
-          mini.setAttribute('role', 'listitem');
-          mini.appendChild(el('span', 'plate-mini-name', plate.name || plate.id));
-          mini.appendChild(el('span', 'plate-mini-id', plate.id));
-          track.appendChild(mini);
-        });
-        wrap.appendChild(track);
-        var all = el('a', 'btn-panel btn-sm', 'All their buildplates');
-        all.href = authorDoor.getAttribute('href');
-        wrap.appendChild(all);
-        hero.parentNode.insertBefore(wrap, hero.nextSibling);
-      })
-      .catch(function () { /* offline: the strip simply does not render */ });
   }
 
   /* ------- report + edit, under a plate's detail actions ------- */
