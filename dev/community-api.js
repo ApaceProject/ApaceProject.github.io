@@ -729,8 +729,6 @@
   function mountProfileGuestbook(authorId, hero) {
     var detail = document.getElementById('plate-detail');
     if (!detail || detail.querySelector('.profile-guestbook')) return;
-    var mountAfter = hero || detail.firstElementChild;
-    if (!mountAfter || !mountAfter.parentNode) return;
 
     var wrap = el('section', 'plate-comments profile-guestbook');
     wrap.setAttribute('data-author', authorId);
@@ -784,7 +782,9 @@
     formWrap.appendChild(note);
 
     wrap.appendChild(formWrap);
-    mountAfter.parentNode.insertBefore(wrap, mountAfter.nextSibling);
+    // Under the user's buildplates: the guestbook goes at the very END of
+    // the profile page, below their plate grid — not above it.
+    detail.appendChild(wrap);
     syncProfileGuestbook();
 
     api('/api/profile/' + encodeURIComponent(authorId) + '/comments').then(function (res) {
