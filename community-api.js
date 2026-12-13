@@ -218,10 +218,6 @@
         refreshReactions();
       });
       toolbar.appendChild(out);
-      var hub = el('a', 'btn btn-secondary btn-sm', 'Hub');
-      hub.href = 'community-hub.html';
-      hub.title = 'The forum, your profile, the admin panel';
-      toolbar.appendChild(hub);
     } else {
       // The site's Discord button: blurple 9-slice + the mark, so login
       // reads as Discord at first glance (same .btn-discord the "Join the
@@ -233,10 +229,14 @@
       toolbar.appendChild(signIn);
       var hint = el('span', 'login-hint', 'to trophy, comment and upload');
       toolbar.appendChild(hint);
-      var hub2 = el('a', 'btn btn-secondary btn-sm', 'Hub');
-      hub2.href = 'community-hub.html';
-      hub2.title = 'The forum, your profile, the admin panel';
-      toolbar.appendChild(hub2);
+    }
+
+    // The admin door — only when the signed-in account is an admin.
+    if (user !== null && user.role === 'admin') {
+      var admin = el('a', 'btn btn-secondary btn-sm', 'Admin panel');
+      admin.href = 'community-hub.html#admin';
+      admin.title = 'Reports, accounts and moderation';
+      toolbar.appendChild(admin);
     }
   }
 
@@ -716,7 +716,19 @@
     wrap.appendChild(linksInput);
     wrap.appendChild(save);
     wrap.appendChild(status);
-    detail.appendChild(wrap);
+
+    // Above everything the profile page shows: right under the identity
+    // (the Edit door), before the plates and the guestbook.
+    var anchor =
+      detail.querySelector('.profile-edit-door') ||
+      detail.querySelector('.plate-author-hero') ||
+      detail.querySelector('.plate-back') ||
+      detail.firstElementChild;
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    } else {
+      detail.appendChild(wrap);
+    }
     wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
