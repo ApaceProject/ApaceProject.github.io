@@ -104,6 +104,34 @@
     return svg;
   }
 
+  // A chunky Minecraft-style down arrow — square pixel blocks with
+  // crispEdges (no anti-aliased diagonals), the same visual language as
+  // the site's other inline icons. 16px, like the emoji either side.
+  function downloadIcon() {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'react-icon');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    // The shaft, then the stepped head — every rect a whole block.
+    [
+      [6, 1, 4, 8],   // shaft
+      [4, 8, 8, 2],   // head, full width
+      [6, 10, 4, 2],  // head, narrowing
+      [7, 12, 2, 2]   // the tip
+    ].forEach(function (rect) {
+      var node = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      node.setAttribute('x', String(rect[0]));
+      node.setAttribute('y', String(rect[1]));
+      node.setAttribute('width', String(rect[2]));
+      node.setAttribute('height', String(rect[3]));
+      node.setAttribute('fill', 'currentColor');
+      svg.appendChild(node);
+    });
+    return svg;
+  }
+
   function icon(name) {
     var img = document.createElement('img');
     img.src = 'assets/emoji-' + name + '.png';
@@ -111,6 +139,7 @@
     img.width = 16;
     img.height = 16;
     img.loading = 'lazy';
+    img.className = 'react-icon';
     return img;
   }
 
@@ -271,6 +300,14 @@
   function reactionRow(id) {
     var row = el('div', 'plate-reactions');
 
+    // Downloads first — the pixel arrow, same size and height as the
+    // emoji buttons either side of it.
+    var downloads = el('span', 'plate-react plate-react-downloads');
+    downloads.title = 'Downloads — from the site and via the community code';
+    downloads.appendChild(downloadIcon());
+    downloads.appendChild(el('span', 'plate-react-count', fmt(stats[id] && stats[id].downloads)));
+    row.appendChild(downloads);
+
     var fire = el('button', 'plate-react plate-react-fire' + (firedByMe[id] ? ' is-on' : ''));
     fire.type = 'button';
     fire.title = 'Fire — this plate is hot (anonymous, one per device)';
@@ -286,14 +323,6 @@
     trophy.appendChild(el('span', 'plate-react-count', fmt(stats[id] && stats[id].trophy)));
     trophy.addEventListener('click', function () { toggleTrophy(id, trophy); });
     row.appendChild(trophy);
-
-    var downloads = el('span', 'plate-react plate-react-downloads');
-    downloads.title = 'Downloads — from the site and via the community code';
-    var dlIcon = el('span', null, '↓');
-    dlIcon.className = 'plate-react-dl';
-    downloads.appendChild(dlIcon);
-    downloads.appendChild(el('span', 'plate-react-count', fmt(stats[id] && stats[id].downloads)));
-    row.appendChild(downloads);
 
     return row;
   }
@@ -340,35 +369,36 @@
       });
   }
 
-  // (Re)paint every reaction row in the current DOM. Rows are injected
-  // once per render pass by the observer and refreshed here in place.
+  // (Re)paint every reaction row in the current DOM. On the cards the
+  // row is its own line UNDER the actions (chip + Download); in the detail
+  // view it sits right under the picture, before everything else.
   function paintReactions() {
-    // Grid cards: one row per card, inside .plate-actions.
+    // Grid cards: one row per card, under .plate-actions.
     var cards = document.querySelectorAll('.plate-card[id]');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
-      var actions = card.querySelector('.plate-actions');
-      if (!actions) continue;
+      var body = card.querySelector('.plate-body');
+      if (!body) continue;
       var id = card.id;
-      var row = actions.querySelector('.plate-reactions');
+      var row = body.querySelector('.plate-reactions');
       if (!row) {
-        row = reactionRow(id);
-        actions.appendChild(row);
+        body.appendChild(reactionRow(id));
       } else {
         updateRow(row, id);
       }
       pointDownloadAtApi(card, id);
     }
-    // The detail view: one row after the actions, plus comments.
+    // The detail view: the row lands directly under the hero (the
+    // picture + facts block), the comments follow under it.
     var detail = document.getElementById('plate-detail');
     if (detail && !detail.hidden) {
       var chip = detail.querySelector('.plate-id-chip[data-copy-id]');
       var id2 = chip ? chip.getAttribute('data-copy-id') : null;
-      var actions2 = detail.querySelector('.plate-detail-actions');
-      if (id2 && actions2) {
-        var row2 = actions2.querySelector('.plate-reactions');
+      var hero = detail.querySelector('.plate-detail-hero');
+      if (id2 && hero) {
+        var row2 = detail.querySelector('.plate-reactions');
         if (!row2) {
-          actions2.appendChild(reactionRow(id2));
+          hero.parentNode.insertBefore(reactionRow(id2), hero.nextSibling);
         } else {
           updateRow(row2, id2);
         }

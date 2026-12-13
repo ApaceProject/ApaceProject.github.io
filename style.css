@@ -1898,32 +1898,42 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
     font-size: 0.82rem;
 }
 
-/* Reactions: fire, trophy, downloads — one compact row */
+/* Reactions: downloads, fire, trophy — their own row under the card's
+   actions (and under the picture in the detail view). Downloads leads,
+   then fire, then trophy; every element the same height (16px icons,
+   shared padding). */
 .plate-reactions {
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-left: auto;
+    gap: 8px;
+    margin-top: 12px;
 }
 .plate-react {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    padding: 4px 8px;
+    min-height: 30px;
+    padding: 4px 9px;
     background: var(--surface-2);
     border: 2px solid var(--border);
     color: var(--text-body);
     font-size: 0.8rem;
     font-family: inherit;
+    line-height: 1;
     cursor: pointer;
     transition: border-color 0.1s;
 }
-.plate-react img { display: block; }
+.react-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
 .plate-react:hover { border-color: var(--accent); }
 .plate-react.is-on { border-color: var(--primary); color: var(--accent); }
 .plate-react-downloads { cursor: default; }
 .plate-react-downloads:hover { border-color: var(--border); }
-.plate-react-dl { font-weight: 700; line-height: 1; }
 .plate-react-count { min-width: 1.2em; text-align: left; }
 
 /* Comments under a plate's detail view */
