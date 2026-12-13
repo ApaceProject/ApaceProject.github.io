@@ -62,16 +62,25 @@
     }
     api('/auth/me')
       .then(function (res) {
+        // A definitive rejection: the token itself is bad (signed with a
+        // secret the server no longer has, or tampered) — drop it, the
+        // sign-in button is the honest state. Everything else (5xx, the
+        // bot mid-restart, a network blip) KEEPS the token: the next page
+        // load retries and the session comes back on its own.
+        if (res.status === 401) {
+          clearToken();
+          throw new Error('rejected');
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (payload) {
         session.identity = payload && payload.identity ? payload.identity : null;
         session.user = payload && payload.user ? payload.user : null;
-        if (!session.identity) clearToken();
       })
       .catch(function () {
-        /* offline: keep the token, stay anonymous until it works */
+        /* unreachable/bot restarting: keep the token, stay anonymous
+           until the next successful verify */
       })
       .then(then);
   }
