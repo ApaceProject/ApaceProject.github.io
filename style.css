@@ -2209,3 +2209,20 @@ a.plate-author:hover { color: var(--accent); text-decoration: none; }
 .plate-author-links { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
 .plate-author-links a { color: var(--accent); text-decoration: none; }
 .plate-author-links a:hover { text-decoration: underline; }
+
+/* The card-level Delete (admin or the plate's author), at the end of the
+   reaction row */
+.plate-card-delete {
+    margin-left: auto;
+    background: none;
+    border: 2px solid transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+.plate-card-delete:hover { color: #ed4245; border-color: var(--border); }
+.plate-card-delete:disabled { opacity: 0.5; cursor: wait; }
