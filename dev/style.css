@@ -1222,6 +1222,10 @@ html.theme-auto .dmb-auto { display: inline; }
    ================================================================ */
 
 /* --- Dev preview strip (dev branch only) --- */
+/* The strip ships hidden in the HTML and a page script un-hides it on
+   the /dev mirror only — this guard keeps the display rule below from
+   beating the hidden attribute (author styles override it otherwise). */
+.dev-banner[hidden] { display: none; }
 .dev-banner {
     display: flex;
     flex-wrap: wrap;
