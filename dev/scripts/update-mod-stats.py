@@ -35,10 +35,12 @@ def main():
     with urllib.request.urlopen(req) as res:
         releases = json.load(res)
 
-    # Releases are sorted newest-first, so the first tag is the latest version.
+    # Releases are sorted newest-first, so the first tag is the latest version;
+    # its body is the changelog the mod page's "What's new" tab renders.
     stats = {
         'downloads': sum(asset.get('download_count', 0) for r in releases for asset in r.get('assets', [])),
         'version': releases[0]['tag_name'] if releases else '',
+        'notes': (releases[0].get('body') or '') if releases else '',
     }
     with open(OUT, 'w', encoding='utf-8') as handle:
         json.dump(stats, handle, indent=2, ensure_ascii=False)

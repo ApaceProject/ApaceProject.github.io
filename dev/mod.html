@@ -317,18 +317,19 @@
         <!-- ========================= TAB: WHAT'S NEW ========================= -->
         <section class="tab-panel" id="panel-whatsnew" role="tabpanel" aria-labelledby="tab-whatsnew" hidden>
           <h2>What&rsquo;s new in the Creator Mod</h2>
-          <!-- Live progress: mod.js fetches the mod's README and replaces the
+          <!-- Live progress: mod.js fetches the latest release notes from the
+               generated mod-stats.json (hourly workflow) and replaces the
                static list below (kept as the no-JS / offline snapshot). -->
-          <ul class="mod-whatsnew" id="modWhatsNew">
-            <li><strong>Adventures end-to-end</strong> — author hidden-chest adventures with the trigger DSL, playtest them in place (<code>/adventure start</code> arms survival mode, awake mobs and the hidden chest; <code>/adventure stop</code> restores the authoring world block by block, chest contents included), validate with <code>/adventure check</code>, and export everything as <code>adventure.json</code> inside the <code>.buildplate</code>.</li>
-            <li><strong>The demo plate</strong> — <code>The_Ruined_Shrine.buildplate</code> (in the repo&rsquo;s docs and the dev site) is a complete reference adventure: a night plate with zombie and skeleton guardians, a plate-wide <code>mobs.cleared()</code> chest reveal and a dig-for-gold secret.</li>
-            <li><strong>Night plates</strong> — a plate keeps its authored time forever, so a night plate&rsquo;s undead guardians never burn at sunrise; the export screen&rsquo;s night flag travels with the file.</li>
-            <li><strong>Honest chest checks</strong> — <code>/adventure check</code> notes when the marked chest holds items: adventure rewards are rolled from the rarity, not the chest contents (the buildplate format carries no inventory).</li>
-            <li><strong>Panel import, passively</strong> — on the Apace panel&rsquo;s <code>dev</code> branch, <code>.buildplate</code> import starts nothing on its own: the file is accepted, stored as the clean plate, and applied when the server next starts.</li>
-          </ul>
+          <div class="mod-whatsnew-live" id="modWhatsNew">
+            <ul class="mod-whatsnew">
+              <li><strong>Adventure rules survive the export</strong> — an export made while a playtest was running shipped <code>adventure.json</code> with empty <code>rules</code> (and the authoring copy without its command blocks). One root-cause fix plus two guards make the whole class of loss impossible.</li>
+              <li><strong>The export refuses while a playtest is armed</strong> — a yellow status line on the export screen, a clear <code>/adventure stop first</code> error, and <code>/adventure start</code> replies with the armed rule count, so a rules-less start is visible immediately.</li>
+              <li><strong>Closing the world mid-playtest is safe</strong> — the server restores an armed playtest before the final save: the hidden command blocks never bake into the disk, and the authoring world is back exactly on the next load.</li>
+            </ul>
+          </div>
           <p class="mod-live-note" id="modLiveNote" aria-live="polite">
             This list is a snapshot &mdash; the live version loads from the
-            <a href="https://github.com/ApaceProject/Apace-Creator-Mod#whats-new" target="_blank" rel="noopener">Creator Mod README</a>.
+            <a href="https://github.com/ApaceProject/Apace-Creator-Mod/releases" target="_blank" rel="noopener">release notes</a>.
           </p>
           <p class="small-note">
             The panel&rsquo;s dev branch moves too &mdash; see
