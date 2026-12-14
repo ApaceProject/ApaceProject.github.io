@@ -829,7 +829,7 @@
       // BELOW the cards, not glued to them.
       html += '<div class="hero-actions app-actions plate-browse">' +
         '<a class="btn-panel btn-lg" href="community.html">' +
-        'Browse all ' + entries.length + ' ' + plural(entries.length, 'community buildplate') +
+        'Browse community buildplates' +
         '</a></div>';
       listRoot.innerHTML = html;
       bindImageFallbacks(listRoot);
