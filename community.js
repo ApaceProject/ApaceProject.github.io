@@ -108,6 +108,21 @@
 
   // The whole catalog once fetched (null while loading, [] on failure).
   var plates = [];
+
+  /**
+   * The catalog as it may be SHOWN: the raw array minus this browser's
+   * deletion tombstones (community-common.js — a plate deleted here
+   * disappears instantly even though the cached index.json still
+   * carries it; the tombstones expire after an hour, by which time the
+   * catalog has really caught up). Every read that renders or counts
+   * plates goes through this, so no deleted plate lingers on the grid,
+   * in the detail strip or on an author page.
+   */
+  function visiblePlates() {
+    var core = window.ApaceCommunity;
+    return core && typeof core.filterDeleted === 'function' ? core.filterDeleted(plates) : plates;
+  }
+
   // The current route — { kind: 'grid' | 'author' | 'detail',
   // key: <ID or author name or null>, page: <number> }. The grid's own
   // page lives in gridPage below (so returning from an author profile
@@ -183,8 +198,9 @@
   }
 
   function findEntry(id) {
-    for (var i = 0; i < plates.length; i++) {
-      if (isPlainObject(plates[i]) && normalizePlateId(plates[i].id) === id) return plates[i];
+    var visible = visiblePlates();
+    for (var i = 0; i < visible.length; i++) {
+      if (isPlainObject(visible[i]) && normalizePlateId(visible[i].id) === id) return visible[i];
     }
     return null;
   }
@@ -202,7 +218,7 @@
   // author's unforgeable identity. Empty array when the catalog
   // knows no such author.
   function authorEntries(id) {
-    return plates.filter(function (p) {
+    return visiblePlates().filter(function (p) {
       return authorId(p) === id;
     });
   }
@@ -570,7 +586,8 @@
 
     // The strip of the OTHER plates — small, scrollable, one per
     // screen-tap. The current plate is not repeated in it.
-    var others = plates.filter(function (p) { return p !== entry; }).filter(isPlainObject);
+    var shown = visiblePlates();
+    var others = shown.filter(function (p) { return p !== entry; }).filter(isPlainObject);
     if (others.length) {
       html += '<h3 class="plate-strip-title">More community buildplates</h3>';
       html += '<div class="plate-strip-track" role="list">' +
@@ -579,11 +596,11 @@
 
     // The View-all door at the very bottom.
     html += '<div class="plate-viewall">' +
-      '<p>' + (plates.length === 1
+      '<p>' + (shown.length === 1
         ? 'This is the only community buildplate in the catalog so far — the next one lands as soon as the curators wave it through.'
-        : 'One of ' + plates.length + ' community buildplates in the catalog — browse the whole gallery on one page.') + '</p>' +
+        : 'One of ' + shown.length + ' community buildplates in the catalog — browse the whole gallery on one page.') + '</p>' +
       '<a class="btn-panel btn-lg" href="#">View all' +
-      (plates.length > 1 ? ' ' + plates.length + ' buildplates' : '') + '</a>' +
+      (shown.length > 1 ? ' ' + shown.length + ' buildplates' : '') + '</a>' +
       '</div>';
 
     return html;
@@ -801,7 +818,7 @@
   }
 
   function renderList() {
-    var entries = plates.filter(isPlainObject);
+    var entries = visiblePlates().filter(isPlainObject);
     if (!entries.length) { renderEmpty(); return; }
 
     if (PREVIEW) {
@@ -868,6 +885,39 @@
     bindIdChips(detailRoot);
   }
 
+  // The 404 of the catalog: the hash names a plate code the catalog
+  // does not know — removed (the deleting user's browser hides it
+  // instantly through the tombstones; everyone else when the cached
+  // index.json catches up) or a link that is simply wrong. Says so in
+  // plain words, keeps the back door to the gallery.
+  function showNotFound(id) {
+    if (!inSub) {
+      // Entering a sub view from the grid.
+      saveHeadings();
+      listWrap.hidden = true;
+      detailRoot.hidden = false;
+      inSub = true;
+    }
+    document.title = (id ? id + ' — ' : '') + 'Buildplate not found — Community Buildplates — Apace';
+    if (kickerEl) kickerEl.textContent = 'Community buildplate';
+    if (titleEl) titleEl.textContent = 'Buildplate not found';
+    if (subEl) {
+      subEl.textContent = id
+        ? 'No community buildplate ' + id + ' in the catalog — it may have been removed, or the link is wrong.'
+        : 'The link does not lead to a community buildplate in the catalog.';
+    }
+    detailRoot.innerHTML =
+      '<a class="plate-back" href="#">' +
+        '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+          '<path fill="currentColor" d="M10.5 2 5 8l5.5 6 1.4-1.4L7.9 8l4-4.6z"/></svg>' +
+        'All community buildplates</a>' +
+      '<div class="feat-msg">' +
+        '<p><strong>Buildplate not found' + (id ? ' — <code>' + escapeHtml(id) + '</code>' : '') + '</strong></p>' +
+        '<p>It is not in the community catalog. It may have been removed — or the link is simply wrong.</p>' +
+        '<p><a class="btn-panel btn-lg" href="#">Browse the whole gallery</a></p>' +
+      '</div>';
+  }
+
   function showList(page) {
     if (inSub) {
       // Returning from a sub view — restore the grid's headings.
@@ -878,7 +928,7 @@
       inSub = false;
     }
     if (typeof page === 'number') {
-      gridPage = clampPage(page, plates.filter(isPlainObject).length);
+      gridPage = clampPage(page, visiblePlates().filter(isPlainObject).length);
     }
     currentView.page = gridPage;
     var sig = 'grid:' + gridPage;
@@ -898,8 +948,12 @@
         window.scrollTo(0, 0);
         return;
       }
-      // An ID the catalog does not know: the plain grid.
-      r = { view: 'grid', page: null };
+      // An ID the catalog does not know: say so — a removed plate or a
+      // wrong link deserves better than a silent grid.
+      showNotFound(r.id);
+      currentView = { kind: 'missing', key: r.id, page: null };
+      window.scrollTo(0, 0);
+      return;
     }
     if (r.view === 'author') {
       var page = clampPage(r.page || 1, authorEntries(r.author).length);
