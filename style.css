@@ -1743,6 +1743,42 @@ a.plate-thumb:hover { color: inherit; }
 .plate-pager .is-disabled { opacity: 0.5; pointer-events: none; }
 .plate-pager-gap { color: var(--muted); padding: 0 2px; }
 
+/* ---- The grid's sort control (#community-sort): small quiet pills —
+   lighter than the pixel-art .btn, which is for actions, not filters. */
+.community-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 22px;
+}
+.community-sort .sort-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+.sort-btn {
+    display: inline-block;
+    padding: 4px 14px;
+    border: 2px solid var(--border-accent);
+    background: var(--panel-tint);
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+.sort-btn:hover { text-decoration: none; background: var(--primary); color: #fff; }
+.sort-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    cursor: default;
+}
+
 /* ---- The author profile (#author=…): the author's avatar, name and
    plate count in a hero, then their plates in the same paged grid. ---- */
 .plate-author-hero {
