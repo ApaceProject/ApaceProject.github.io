@@ -1,8 +1,9 @@
 /* ============================================================
    "What's implemented" — live feature status from the Apace README.
    Pure vanilla, no dependencies: fetch + regex + inline SVG.
-   - Fetches RAW README from branch `main` (cache-busted), falls
-     back to `dev` with a small footnote when main is unreachable.
+   - DEV-BRANCH VERSION: fetches RAW README from branch `dev`
+     (cache-busted) so the dev preview shows dev progress; falls
+     back to `main` with a small footnote when dev is unreachable.
    - Parses the `| Feature | Status | Notes |` markdown table.
    - Renders an SVG donut + status bars + a compact feature table.
    - Charts animate once, on scroll-into-view (IntersectionObserver).
@@ -12,7 +13,7 @@
 
   var MAIN_URL = 'https://raw.githubusercontent.com/ApaceProject/Apace/main/README.md';
   var DEV_URL  = 'https://raw.githubusercontent.com/ApaceProject/Apace/dev/README.md';
-  var README_LINK = 'https://github.com/ApaceProject/Apace/blob/main/README.md';
+  var README_LINK = 'https://github.com/ApaceProject/Apace/blob/dev/README.md';
 
   // The ONLY status markers we recognize — GitHub :shortcode: form and
   // the raw emoji form, for resilience against either convention.
@@ -47,14 +48,14 @@
   }
 
   function loadData() {
-    return fetchReadme(MAIN_URL)
+    return fetchReadme(DEV_URL)
       .then(function (text) {
-        return { markdown: text, branch: 'main' };
+        return { markdown: text, branch: 'dev' };
       })
       .catch(function () {
-        // main failed (404 / offline / rate limit) -> try dev
-        return fetchReadme(DEV_URL).then(function (text) {
-          return { markdown: text, branch: 'dev' };
+        // dev failed (404 / offline / rate limit) -> try main
+        return fetchReadme(MAIN_URL).then(function (text) {
+          return { markdown: text, branch: 'main' };
         });
       })
       .then(function (data) {
@@ -175,8 +176,8 @@
 
     html += '</tbody></table>';
 
-    if (data.branch !== 'main') {
-      html += '<p class="feat-branch-note">Showing dev branch data &mdash; the main branch README could not be fetched.</p>';
+    if (data.branch !== 'dev') {
+      html += '<p class="feat-branch-note">Showing main branch data &mdash; the dev branch README could not be fetched.</p>';
     }
 
     root.innerHTML = html;

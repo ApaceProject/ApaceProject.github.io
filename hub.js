@@ -1,0 +1,408 @@
+/* ============================================================
+   The Community Hub (community-hub.html) — the forum, your profile
+   and the admin panel, backed by the community website API (the
+   Discord bot's HTTP server). Same vanilla, defensive style as
+   community.js / community-api.js: every field is checked before
+   use, every user-typed string renders through textContent, and the
+   API being unreachable degrades to friendly empty panels.
+
+   Tabs:
+     · Profile — your identity, your editable profile record
+                 (display name, bio, links) and your account status.
+     · Admin   — visible only to admins (the owner is born one):
+                 the open report queue (dismiss / remove plate /
+                 restrict the uploader) and the user list (roles and
+                 restrictions).
+
+   Login state comes through the SAME localStorage token the
+   gallery's community-api.js uses — sign in once, both pages know.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  // The shared core (community-common.js): API client, session, DOM
+  // toolkit, consent — loaded before this script.
+  var C = window.ApaceCommunity;
+  var API_BASE = C.API_BASE;
+
+  var toolbar = document.getElementById('hub-toolbar');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.hub-tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.hub-panel'));
+  var profileBox = document.getElementById('hub-profile');
+  var adminBox = document.getElementById('hub-admin');
+  if (!profileBox) return;
+
+  // Live references into the core session — refreshed at boot.
+  var identity = C.session.identity; // {id, name, avatar}
+  var user = C.session.user;         // {discordId, role, restricted, createdAt}
+
+  /* ---------------- helpers (shared shape with community-api.js) ---------------- */
+
+  function token() { return C.getToken(); }
+  function api(path, options) { return C.api(path, options); }
+  function el(tag, className, text) { return C.el(tag, className, text); }
+  function when(ms) { return C.when(ms); }
+
+  /* ---------------- the toolbar ---------------- */
+
+  function renderToolbar() {
+    if (!toolbar) return;
+    toolbar.textContent = '';
+    if (identity) {
+      var chip = el('span', 'login-chip');
+      var avatar = document.createElement('img');
+      avatar.className = 'login-avatar';
+      avatar.src = identity.avatar || '';
+      avatar.alt = '';
+      avatar.width = 22;
+      avatar.height = 22;
+      chip.appendChild(avatar);
+      chip.appendChild(el('span', null, identity.name || 'Signed in'));
+      toolbar.appendChild(chip);
+      var gallery = el('a', 'btn-panel btn-sm', 'Buildplates gallery');
+      gallery.href = 'community.html';
+      toolbar.appendChild(gallery);
+      var out = el('button', 'btn btn-secondary btn-sm', 'Sign out');
+      out.type = 'button';
+      out.addEventListener('click', function () {
+        C.clearToken();
+        identity = null;
+        user = null;
+        renderToolbar();
+        renderProfile();
+        syncAdminTab();
+      });
+      toolbar.appendChild(out);
+    } else {
+      var signIn = el('a', 'btn btn-discord btn-sm');
+      signIn.href = API_BASE + '/auth/start';
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'btn-icon');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('fill', 'currentColor');
+      path.setAttribute('d', 'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z');
+      svg.appendChild(path);
+      signIn.appendChild(svg);
+      signIn.appendChild(el('span', null, 'Sign in with Discord'));
+      toolbar.appendChild(signIn);
+      toolbar.appendChild(el('span', 'login-hint', 'to post, comment and upload'));
+    }
+  }
+
+  /* ---------------- tabs ---------------- */
+
+  function activateTab(name) {
+    tabs.forEach(function (tab) { tab.classList.toggle('is-active', tab.getAttribute('data-hub-tab') === name); });
+    panels.forEach(function (panel) { panel.classList.toggle('is-active', panel.getAttribute('data-hub-panel') === name); });
+    try { localStorage.setItem('hubTab', name); } catch (e) {}
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { activateTab(tab.getAttribute('data-hub-tab')); });
+  });
+
+  function syncAdminTab() {
+    var adminTab = tabs.filter(function (t) { return t.getAttribute('data-hub-tab') === 'admin'; })[0];
+    if (adminTab) adminTab.hidden = !(user !== null && user.role === 'admin');
+  }
+
+  /* ---------------- my profile ---------------- */
+
+  function renderProfile() {
+    if (!profileBox) return;
+    profileBox.textContent = '';
+    if (identity === null) {
+      var signIn = el('div', 'feat-msg');
+      signIn.appendChild(el('p', null, 'Sign in with Discord to see and edit your profile.'));
+      var link = el('a', 'btn btn-discord btn-lg', 'Sign in with Discord');
+      link.href = API_BASE + '/auth/start';
+      signIn.appendChild(link);
+      profileBox.appendChild(signIn);
+      return;
+    }
+
+    var head = el('div', 'hub-profile-head');
+    var avatar = document.createElement('img');
+    avatar.className = 'login-avatar';
+    avatar.src = identity.avatar || '';
+    avatar.alt = '';
+    avatar.width = 48;
+    avatar.height = 48;
+    head.appendChild(avatar);
+    var who = el('div');
+    who.appendChild(el('h3', 'hub-profile-name', identity.name || 'You'));
+    var idLine = el('p', 'plate-comment-time', 'Discord ID ' + identity.id);
+    who.appendChild(idLine);
+    if (user !== null) {
+      var statusBits = [];
+      if (user.role === 'admin') statusBits.push('admin');
+      if (user.restricted && Object.keys(user.restricted).length) {
+        statusBits.push('restricted: ' + Object.keys(user.restricted).join(', '));
+      }
+      if (statusBits.length) who.appendChild(el('p', 'hub-profile-status', statusBits.join(' · ')));
+    }
+    head.appendChild(who);
+    profileBox.appendChild(head);
+
+    // The editable profile record.
+    api('/api/profile/' + encodeURIComponent(identity.id))
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (payload) {
+        var profile = (payload && payload.profile) || {};
+        var box = el('div', 'profile-editor');
+        box.appendChild(el('h3', 'profile-editor-title', 'Your community profile'));
+
+        var name = document.createElement('input');
+        name.type = 'text';
+        name.className = 'profile-input';
+        name.maxLength = 64;
+        name.placeholder = 'Display name';
+        name.value = profile.displayName || '';
+
+        var bio = document.createElement('textarea');
+        bio.className = 'profile-input';
+        bio.rows = 3;
+        bio.maxLength = 500;
+        bio.placeholder = 'Bio — what do you build?';
+        bio.value = profile.bio || '';
+
+        var links = document.createElement('input');
+        links.type = 'text';
+        links.className = 'profile-input';
+        links.maxLength = 300;
+        links.placeholder = 'Links (one line)';
+        links.value = profile.links || '';
+
+        var save = el('button', 'btn-panel btn-sm', 'Save profile');
+        save.type = 'button';
+        var status = el('p', 'profile-status');
+        save.addEventListener('click', function () {
+          save.disabled = true;
+          status.textContent = 'Saving…';
+          api('/api/profile', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ displayName: name.value, bio: bio.value, links: links.value }),
+          })
+            .then(function (res) {
+              status.textContent = res.ok ? 'Saved.' : 'Saving failed — try again.';
+            })
+            .catch(function () { status.textContent = 'Saving failed — the API is unreachable.'; })
+            .then(function () { save.disabled = false; });
+        });
+
+        box.appendChild(name);
+        box.appendChild(bio);
+        box.appendChild(links);
+        box.appendChild(save);
+        box.appendChild(status);
+        profileBox.appendChild(box);
+
+        var mine = el('p', 'small-note');
+        var mineLink = el('a', null, 'Your buildplates →');
+        mineLink.href = 'community.html#author=' + encodeURIComponent(identity.id);
+        mine.appendChild(mineLink);
+        profileBox.appendChild(mine);
+      })
+      .catch(function () {
+        var msg = el('p', 'plate-comments-empty', 'The profile service is unreachable right now.');
+        profileBox.appendChild(msg);
+      });
+  }
+
+  /* ---------------- the admin panel ---------------- */
+
+  function renderAdmin() {
+    if (!adminBox) return;
+    adminBox.textContent = '';
+    if (user === null || user.role !== 'admin') {
+      adminBox.appendChild(el('p', 'plate-comments-empty', 'Admins only.'));
+      return;
+    }
+
+    // The report queue.
+    var reports = el('div', 'hub-box');
+    reports.appendChild(el('h3', 'hub-box-title', 'Open reports'));
+    var queue = el('div');
+    queue.id = 'admin-report-queue';
+    reports.appendChild(queue);
+    adminBox.appendChild(reports);
+
+    api('/api/admin/reports')
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (payload) {
+        var list = (payload && payload.reports) || [];
+        if (!list.length) {
+          queue.appendChild(el('p', 'plate-comments-empty', 'Nothing to review — the queue is empty.'));
+          return;
+        }
+        list.forEach(function (report) { queue.appendChild(reportRow(report)); });
+      })
+      .catch(function () {
+        queue.appendChild(el('p', 'plate-comments-empty', 'The report queue is unreachable.'));
+      });
+
+    // The users list.
+    var users = el('div', 'hub-box');
+    users.appendChild(el('h3', 'hub-box-title', 'Accounts'));
+    var usersWrap = el('div');
+    users.appendChild(usersWrap);
+    adminBox.appendChild(users);
+
+    api('/api/admin/users')
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (payload) {
+        var list = (payload && payload.users) || [];
+        if (!list.length) {
+          usersWrap.appendChild(el('p', 'plate-comments-empty', 'No accounts yet.'));
+          return;
+        }
+        list.forEach(function (account) { usersWrap.appendChild(userRow(account)); });
+      })
+      .catch(function () {
+        usersWrap.appendChild(el('p', 'plate-comments-empty', 'The account list is unreachable.'));
+      });
+  }
+
+  function reportRow(report) {
+    var row = el('div', 'hub-admin-row');
+    var text = el('div', 'hub-admin-row-main');
+    text.appendChild(el('strong', null, report.plateId + (report.reason ? ' — ' + report.reason : '')));
+    var meta = el('p', 'plate-comment-time', '#' + report.id + ' · reported ' + when(report.createdAt) + ' · by ' + report.reporterId);
+    text.appendChild(meta);
+    row.appendChild(text);
+
+    var actions = el('div', 'hub-admin-actions');
+    var dismiss = el('button', 'btn btn-secondary btn-sm', 'Dismiss');
+    dismiss.type = 'button';
+    dismiss.addEventListener('click', function () {
+      resolveReport(report, 'dismiss', null);
+    });
+    actions.appendChild(dismiss);
+
+    var remove = el('button', 'btn btn-danger btn-sm', 'Remove plate');
+    remove.type = 'button';
+    remove.addEventListener('click', function () {
+      resolveReport(report, 'remove', null);
+    });
+    actions.appendChild(remove);
+
+    var restrictSelect = document.createElement('select');
+    restrictSelect.className = 'profile-input';
+    [
+      ['upload', 'Remove + block uploads'],
+      ['comment', 'Remove + block comments'],
+      ['suspended', 'Remove + suspend account'],
+    ].forEach(function (pair) {
+      var option = document.createElement('option');
+      option.value = pair[0];
+      option.textContent = pair[1];
+      restrictSelect.appendChild(option);
+    });
+    actions.appendChild(restrictSelect);
+
+    var removeRestrict = el('button', 'btn btn-danger btn-sm', 'Apply');
+    removeRestrict.type = 'button';
+    removeRestrict.addEventListener('click', function () {
+      resolveReport(report, 'remove', restrictSelect.value);
+    });
+    actions.appendChild(removeRestrict);
+
+    row.appendChild(actions);
+    return row;
+  }
+
+  function resolveReport(report, action, restrictUploader) {
+    api(`/api/admin/reports/${report.id}/resolve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: action, restrictUploader: restrictUploader }),
+    })
+      .then(function (res) { if (res.ok) renderAdmin(); })
+      .catch(function () {});
+  }
+
+  function userRow(account) {
+    var row = el('div', 'hub-admin-row');
+    var text = el('div', 'hub-admin-row-main');
+    text.appendChild(el('strong', null, account.discordId));
+    var flags = Object.keys(account.restricted || {});
+    var meta = el('p', 'plate-comment-time', account.role + (flags.length ? ' · restricted: ' + flags.join(', ') : ''));
+    text.appendChild(meta);
+    row.appendChild(text);
+
+    var actions = el('div', 'hub-admin-actions');
+
+    var kind = document.createElement('select');
+    kind.className = 'profile-input';
+    ['upload', 'comment', 'suspended', 'none'].forEach(function (value) {
+      var option = document.createElement('option');
+      option.value = value;
+      option.textContent = value === 'none' ? 'lift all restrictions' : 'restrict ' + value;
+      kind.appendChild(option);
+    });
+    kind.value = 'upload';
+    actions.appendChild(kind);
+
+    var apply = el('button', 'btn btn-secondary btn-sm', 'Apply');
+    apply.type = 'button';
+    apply.addEventListener('click', function () {
+      var flags = {};
+      if (kind.value !== 'none') flags[kind.value] = true;
+      api(`/api/admin/users/${account.discordId}/restrictions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(flags),
+      })
+        .then(function (res) { if (res.ok) renderAdmin(); })
+        .catch(function () {});
+    });
+    actions.appendChild(apply);
+
+    // Admins appoint admins; the owner is protected server-side.
+    var role = el('button', 'btn btn-secondary btn-sm', account.role === 'admin' ? 'Demote' : 'Make admin');
+    role.type = 'button';
+    role.addEventListener('click', function () {
+      api(`/api/admin/users/${account.discordId}/role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: account.role === 'admin' ? 'user' : 'admin' }),
+      })
+        .then(function (res) { if (res.ok) renderAdmin(); })
+        .catch(function () {});
+    });
+    actions.appendChild(role);
+
+    row.appendChild(actions);
+    return row;
+  }
+
+  /* ---------------- the cookie-consent note (from the core) ---------------- */
+
+  C.mountConsent();
+
+  /* ---------------- boot ---------------- */
+
+  C.verifySession(function () {
+    identity = C.session.identity;
+    user = C.session.user;
+    boot();
+  });
+
+  function boot() {
+    renderToolbar();
+    syncAdminTab();
+    renderProfile();
+    renderAdmin();
+    // The deep link first (#admin from the gallery's Admin panel button),
+    // then the remembered tab, then My profile. The admin tab never opens
+    // for a non-admin, link or not.
+    var fromLink = /^#admin$/.test(location.hash) && user !== null && user.role === 'admin' ? 'admin' : null;
+    var savedTab = null;
+    try { savedTab = localStorage.getItem('hubTab'); } catch (e) {}
+    var valid = tabs.some(function (tab) { return tab.getAttribute('data-hub-tab') === savedTab; });
+    activateTab(fromLink || (valid && (savedTab !== 'admin' || (user && user.role === 'admin')) ? savedTab : null) || 'profile');
+  }
+})();

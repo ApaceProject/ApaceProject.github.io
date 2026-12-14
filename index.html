@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apace — Self-Hosted Minecraft Earth Server (Android &amp; iOS)</title>
+  <title>Apace — Self-Hosted Minecraft Earth Server (dev preview)</title>
   <meta name="description" content="Apace is the easiest and fastest way to play Minecraft Earth™ again — the whole server runs on your phone with the mobile launcher (a PC or Raspberry Pi works too).">
   <meta name="keywords" content="minecraft earth, minecraft earth revival, minecraft earth revival project, minecraft earth server, minecraft earth private server, play minecraft earth, minecraft earth android, minecraft earth ios, minecraft earth apk, apace">
   <meta name="author" content="ApaceProject">
@@ -62,7 +62,7 @@
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
   <link rel="preconnect" href="https://api.github.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=10">
   <script>
     // Theme button — same mechanism as the Apace panel: html.dark class +
     // localStorage("darkMode"). Runs before first paint to avoid a flash.
@@ -144,24 +144,25 @@
         <span></span><span></span><span></span>
       </button>
       <div class="nav-links" id="navlinks">
-        <a href="#about">About</a>
-        <a href="#why">Why Apace</a>
         <a href="#features">Features</a>
-        <a href="#start">Get started</a>
-        <a href="#panel">Panel</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="guide.html">Guide</a>
+        <a href="community.html">Community</a>
         <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
-        <a class="nav-github" href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">
+        <a class="nav-github" href="https://github.com/ApaceProject" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           GitHub
         </a>
-        <button class="theme-btn" type="button" onclick="toggleDarkMode()" title="Theme — click to cycle light / dark / auto">
-          <span class="dmb-moon">☀ LIGHT</span>
-          <span class="dmb-sun">🌙 DARK</span>
-          <span class="dmb-auto">🌗 AUTO</span>
-        </button>
       </div>
     </nav>
   </header>
+
+  <!-- Dev preview strip — only on the dev branch -->
+  <div class="dev-banner">
+    <span class="dev-banner-dot" aria-hidden="true"></span>
+    <span><strong>Dev preview</strong> — this copy of the site tracks the <code>dev</code> branches (feature status included).</span>
+    <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
+  </div>
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
@@ -177,14 +178,10 @@
             your phone with the mobile launcher.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">
+            <a class="btn-panel btn-lg" href="#start">Get started</a>
+            <a class="btn btn-discord btn-lg" href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">
               <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
               Join the Discord
-            </a>
-            <a class="btn btn-secondary btn-lg" href="#start">Get the mobile app / Host it yourself</a>
-            <a class="btn btn-ghost btn-lg" href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-              GitHub
             </a>
           </div>
         </div>
@@ -297,7 +294,7 @@
               Real server processes run on the phone — 6&nbsp;GB RAM or more recommended.
             </p>
             <div class="hero-actions app-actions">
-              <a class="btn btn-primary btn-lg" href="https://github.com/ApaceProject/Apace-Launcher" target="_blank" rel="noopener">Get it on GitHub</a>
+              <a class="btn-panel btn-lg" href="https://github.com/ApaceProject/Apace-Launcher" target="_blank" rel="noopener">Get it on GitHub</a>
             </div>
           </div>
         </div>
@@ -338,6 +335,95 @@
             <a href="https://github.com/ApaceProject/Apace/blob/main/Installation.md" target="_blank" rel="noopener">Installation.md</a>.
           </p>
         </div>
+      </div>
+    </section>
+
+    <!-- ======================= COMMUNITY BUILDPLATES ==================== -->
+    <!-- The home-page window into the community catalog: community.js
+         renders the first few cards (same renderer, same fetch as
+         community.html) plus a door to the full page — placed ABOVE the
+         Creator Mod, the community's plates before the tool that builds
+         them. The static panel below is the loading / no-JS state. -->
+    <section id="community" class="section">
+      <div class="container">
+        <p class="section-kicker">Community</p>
+        <h2>Community Buildplates</h2>
+        <p class="section-sub">
+          Community-made buildplates &mdash; copy a code, import the plate
+          in the Apace panel and play it in Minecraft Earth.
+        </p>
+        <div id="community-preview" aria-live="polite">
+          <div class="feat-msg">
+            <p>Community buildplates load after the page renders. No JavaScript?
+            Browse the whole <a href="community.html">Community Buildplates page</a>.</p>
+          </div>
+        </div>
+        <p class="small-note">
+          Built something yourself? Export your <code>.buildplate</code> in the
+          Creator Mod and submit it on the
+          <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
+          &mdash; curator-approved plates land in the catalog.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================== FEATURED MOD ============================ -->
+    <section id="mod" class="section">
+      <div class="container">
+        <p class="section-kicker">Featured mod</p>
+        <h2>Apace Creator Mod</h2>
+        <p class="section-sub">
+          Build your Minecraft Earth&trade; buildplates in regular Minecraft,
+          export them to your panel and play them in Minecraft Earth.
+        </p>
+        <div class="mod-hero">
+          <figure class="shot mod-shot">
+            <img src="assets/mod-buildplate.png" alt="A buildplate inside regular Minecraft" width="512" height="512" loading="lazy">
+          </figure>
+          <div class="app-hero-copy">
+            <p>
+              A mod for Minecraft Java. Create a buildplate world, build
+              whatever you want, add an adventure if you feel like it
+              &mdash; then export it straight to your Apace panel.
+            </p>
+            <ul class="chips" aria-label="At a glance">
+              <li>Minecraft Java 1.20.4</li>
+              <li>Fabric mod</li>
+              <li>Free</li>
+            </ul>
+            <div class="hero-actions app-actions">
+              <a class="btn-panel btn-lg" href="https://github.com/ApaceProject/Apace-Creator-Mod" target="_blank" rel="noopener">Get the mod</a>
+              <a class="btn-panel btn-lg" href="mod.html">Explore the mod</a>
+            </div>
+          </div>
+        </div>
+        <div class="grid cards-3">
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 2h3v3H2V2zm4.5 0h3v3h-3V2zM11 2h3v3h-3V2zM2 6.5h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3zM2 11h3v3H2v-3zm4.5 0h3v3h-3v-3zm4.5 0h3v3h-3v-3z"/></svg>
+            </div>
+            <h3>Build in Minecraft</h3>
+            <p>Your buildplate is a normal Minecraft world &mdash; build with anything you like.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 3h14v2H1V3zm1 3h12v8H2V6zm5 1h2v3H7V7z"/></svg>
+            </div>
+            <h3>Add an adventure</h3>
+            <p>Hidden chests, mobs and rules &mdash; the Trigger Builder writes them for you.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1l4 5H9v6H7V6H4l4-5zM1 13h14v2H1v-2z"/></svg>
+            </div>
+            <h3>Play in Minecraft Earth</h3>
+            <p>Export from the game menu and play your buildplate in Minecraft Earth.</p>
+          </article>
+        </div>
+        <p class="small-note">
+          Fresh on dev: in-place playtests, night plates and a demo adventure &mdash;
+          <a href="mod.html#tab-whatsnew">see What&rsquo;s new</a>.
+        </p>
       </div>
     </section>
 
@@ -460,11 +546,17 @@
       </div>
       <nav class="footer-links" aria-label="Footer">
         <a href="https://github.com/ApaceProject/Apace" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/ApaceProject/Apace-Launcher" target="_blank" rel="noopener">Launcher</a>
+        <a href="mod.html">Creator Mod</a>
+        <a href="guide.html">Guide</a>
+        <a href="community.html">Community</a>
         <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Discord</a>
-        <a href="https://github.com/ApaceProject/Apace/blob/main/README.md" target="_blank" rel="noopener">Docs</a>
         <a href="#tech-details">Technical details</a>
         <a href="#top">Back to top</a>
+        <button class="theme-btn" type="button" onclick="toggleDarkMode()" title="Theme — click to cycle light / dark / auto">
+          <span class="dmb-moon">☀ LIGHT</span>
+          <span class="dmb-sun">🌙 DARK</span>
+          <span class="dmb-auto">🌗 AUTO</span>
+        </button>
       </nav>
       <div class="footer-bottom">
         <div class="footer-legal">
@@ -553,8 +645,10 @@
     })();
   </script>
   <!-- Live "What's implemented" section — deferred, never blocks render -->
-  <script src="features.js?v=4" defer></script>
+  <script src="features.js?v=5" defer></script>
   <!-- Live "Who makes Apace?" contributor cards — deferred, never blocks render -->
   <script src="contributors.js?v=3" defer></script>
+  <!-- Community buildplates preview — same catalog, same renderer as community.html -->
+  <script src="community.js?v=7" defer></script>
 </body>
 </html>

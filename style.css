@@ -241,7 +241,8 @@ code {
 .nav-links a.nav-github:hover { background: var(--btn-2-hover); color: var(--btn-2-text); }
 .nav-links a.nav-github svg { width: 16px; height: 16px; }
 
-/* ---------- Theme toggle button (copied from the panel's .theme-btn) ---------- */
+/* ---------- Theme toggle button (moved to the footer; a compact green
+   panel button — the same 9-slice art as every other button) ---------- */
 .theme-btn {
     background: #3B8526;
     color: #fff;
@@ -255,7 +256,6 @@ code {
     text-transform: uppercase;
     letter-spacing: 0.5px;
     transition: all 0.1s;
-    margin-left: 8px;
     line-height: 1;
     border-radius: 0;
     font-family: inherit;
@@ -263,7 +263,7 @@ code {
 }
 
 .theme-btn:hover { background: #4B9736; border-image-source: url('assets/button-accent-hover.png'); }
-.theme-btn:active { background: #236212; border-width: 4px; border-image: url('assets/checkbox-checked-pressed.png') 4 / 4px stretch; margin-top: 4px; }
+.theme-btn:active { background: #236212; margin-top: 4px; }
 
 /* Sun/moon/auto label swap — like the panel's dark-mode button, plus the AUTO
    state of the light -> dark -> auto cycle; .theme-auto wins over .dark so the
@@ -333,56 +333,96 @@ html.theme-auto .dmb-auto { display: inline; }
     gap: 14px;
 }
 
-/* ---------- Buttons (pixel bevel, like the panel's border-image buttons) ---------- */
-.btn {
+/* ---------- Buttons — ONE chassis, ONE 9-slice panel design.
+   Every action button on the site wears the same 3D art; a variant
+   changes only the palette (and its icon): green = primary, discord =
+   the community invite, neutral = utility (Copy, chips, tools),
+   ghost = transparent fill. Same sizes = same heights, always. ---------- */
+.btn, .btn-panel {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
+    gap: 8px;
     border-style: solid;
-    border-width: 3px 3px 6px 3px;
-    padding: 8px 18px;
+    border-color: transparent;
+    border-width: 4px 4px 8px 4px;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 20px;
+    cursor: pointer;
     font-family: var(--font);
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+    transition: background 0.15s, color 0.15s;
 }
 
-.btn:hover { text-decoration: none; }
+.btn:hover, .btn-panel:hover { text-decoration: none; }
 
-.btn-primary {
-    background: var(--primary);
-    border-color: var(--primary-hover) var(--primary-active) var(--primary-active) var(--primary-hover);
-    color: #fff;
-}
-.btn-primary:hover { background: var(--primary-hover); color: #fff; }
-.btn-primary:active { background: var(--primary-active); border-color: var(--primary-active); transform: translateY(2px); }
-
-.btn-secondary {
-    background: var(--btn-2);
-    border-color: var(--btn-2-hover) var(--btn-2-active) var(--btn-2-active) var(--btn-2-hover);
-    color: var(--btn-2-text);
-}
-.btn-secondary:hover { background: var(--btn-2-hover); color: var(--btn-2-text); }
-.btn-secondary:active { background: var(--btn-2-active); border-color: var(--btn-2-active); transform: translateY(2px); }
-
-.btn-ghost {
-    background: transparent;
-    border-color: var(--border);
-    color: var(--lead);
-}
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
+/* Sizes — one size class, one height, whatever the color. */
 .btn-lg { padding: 11px 26px; font-size: 1rem; }
-.btn-sm { padding: 2px 10px; font-size: 0.75rem; border-width: 2px 2px 4px 2px; }
+.btn-sm {
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    border-width: 3px 3px 6px 3px;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 3px 3px 6px 3px stretch;
+}
 
 .btn:disabled { opacity: 0.7; cursor: wait; }
-
 .btn-icon { width: 20px; height: 20px; }
+
+/* Green (primary) — the chassis colors above; hover brightens the
+   fill and swaps in the lighter-textured art, press darkens + drops. */
+.btn:hover, .btn-panel:hover {
+    background: var(--primary-hover);
+    border-image-source: url('assets/button-accent-hover.png');
+}
+.btn:active, .btn-panel:active {
+    background: var(--primary-active);
+    margin-top: 4px;
+}
+
+/* Discord (the community invite) — the same button, blurple. */
+.btn-discord {
+    background: #4651C2;
+    border-image-source: url('assets/button-discord-default.png');
+}
+.btn-discord:hover {
+    background: #5865F2;
+    border-image-source: url('assets/button-discord-hover.png');
+}
+.btn-discord:active { background: #3A44A8; margin-top: 4px; }
+
+/* Neutral (utility: Copy buttons, ID chips, tool controls) — stone.
+   Fixed palette, so the texture edges and the fill always match. */
+.btn-secondary, .btn-neutral {
+    background: #39393B;
+    border-image-source: url('assets/button-neutral-default.png');
+    color: #fff;
+}
+.btn-secondary:hover, .btn-neutral:hover {
+    background: #47484A;
+    border-image-source: url('assets/button-neutral-hover.png');
+    color: #fff;
+}
+.btn-secondary:active, .btn-neutral:active { background: #2A2B2C; margin-top: 4px; }
+
+/* Ghost — transparent fill, the same stone edges (inline expanders). */
+.btn-ghost {
+    background: transparent;
+    color: var(--lead);
+    border-image-source: url('assets/button-neutral-default.png');
+}
+.btn-ghost:hover {
+    background: var(--surface-2);
+    color: #fff;
+    border-image-source: url('assets/button-neutral-hover.png');
+}
+.btn-ghost:active { background: var(--surface); margin-top: 4px; }
 
 /* ---------- Sections ---------- */
 .section { padding: 64px 0 8px; }
@@ -951,7 +991,8 @@ html.theme-auto .dmb-auto { display: inline; }
 @media (max-width: 900px) {
     .app-hero { grid-template-columns: 1fr; padding: 20px; }
     .phone-frame { max-width: 420px; margin: 0 auto; }
-    .app-actions .btn { flex: 1 1 auto; }
+    .app-actions .btn,
+    .app-actions .btn-panel { flex: 1 1 auto; }
 }
 
 /* ---------- Footer ---------- */
@@ -1059,22 +1100,17 @@ html.theme-auto .dmb-auto { display: inline; }
         justify-content: center;
     }
 
-    .nav-links .theme-btn {
-        margin-left: 0;
-        margin-top: 8px;
-        align-self: center;
-    }
-
     .hero { padding-top: 32px; }
     .hero-panel { padding: 28px 14px; }
-    .hero-actions .btn { flex: 1 1 100%; }
+    .hero-actions .btn,
+    .hero-actions .btn-panel { flex: 1 1 100%; }
     .section { padding-top: 44px; }
     .footer-inner { flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .card, .btn { transition: none; }
+    .card, .btn, .btn-panel { transition: none; }
     .card:hover { transform: none; }
     .feat-bars .bar-fill { transition: none; width: var(--w, 0%); }
     .feat-donut-fill { transition: none; stroke-dashoffset: var(--o, 326.73); }
@@ -1177,3 +1213,1039 @@ html.theme-auto .dmb-auto { display: inline; }
     .contrib-card { transition: none; }
     .contrib-card:hover { transform: none; }
 }
+
+/* ================================================================
+   Dev branch additions — preview strip + the featured Creator Mod
+   page (mod.html). Everything above is the stable main-branch
+   stylesheet; new rules stay namespaced under .dev-banner /
+   .mod-* / .section-kicker so the two copies never drift apart.
+   ================================================================ */
+
+/* --- Dev preview strip (dev branch only) --- */
+.dev-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 9px 16px;
+    background: var(--icon-box-bg);
+    border-bottom: 2px solid var(--border-accent);
+    color: var(--text-body);
+    font-size: 0.8rem;
+    text-align: center;
+}
+.dev-banner strong { color: var(--accent); }
+.dev-banner a { color: var(--accent); font-weight: 700; }
+.dev-banner a:hover { color: var(--accent-hover); text-decoration: none; }
+.dev-banner code { font-size: 0.75rem; }
+.dev-banner-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 195, 74, 0.25);
+}
+
+/* --- Small kicker label above a section heading ("Featured mod") --- */
+.section-kicker {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+/* --- Featured mod split: framed screenshot + copy --- */
+.mod-hero {
+    display: grid;
+    grid-template-columns: minmax(240px, 380px) 1fr;
+    gap: 30px;
+    align-items: center;
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 26px;
+    margin: 0 0 30px;
+}
+.mod-shot { align-self: center; max-width: 380px; }
+.mod-shot img { display: block; width: 100%; height: auto; }
+
+@media (max-width: 800px) {
+    .mod-hero { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    .mod-shot { max-width: 360px; margin: 0 auto; width: 100%; }
+}
+
+/* --- Creator Mod page tabs (mod.html) — square panel-style buttons;
+   the selected tab wears the same 9-slice border-image texture the
+   Apace panel's buttons use (see .theme-btn) --- */
+.mod-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 34px 0 28px;
+}
+.mod-tab {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    background: var(--btn-2);
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    padding: 8px 14px 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.1s;
+}
+.mod-tab:hover { color: var(--text); background: var(--btn-2-hover); border-color: var(--border-accent); text-decoration: none; }
+.mod-tab[aria-selected="true"] {
+    color: #fff;
+    background: var(--primary);
+    border: 4px solid transparent;
+    border-image: url('assets/button-accent-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
+    padding: 6px 12px 2px;
+}
+
+.tab-panel { padding-top: 0; }
+.tab-panel[hidden] { display: none; }
+.tab-panel h2:not(:first-child) { margin-top: 34px; }
+
+/* --- Panel-textured action button: the chassis above (.btn-panel is
+   the green primary; see the Buttons section) --- */
+
+/* --- Tool card: the interactive-tool entry inside the Documentation tab --- */
+.tool-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    background: var(--surface);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-card);
+    padding: 22px 26px;
+    margin: 26px 0 6px;
+}
+.tool-card h3 { margin: 0 0 6px; }
+.tool-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+/* The Adventure Builder CTA row (top of the Adventures tab, under the
+   mod section's cards on the main page) */
+.mod-actions { margin: 26px 0 10px; }
+.tab-panel .mod-actions:first-child { margin-top: 0; }
+
+@media (max-width: 640px) {
+    .tool-card { flex-direction: column; align-items: flex-start; }
+}
+
+/* --- "What's new" list (Progress tab; filled live from the README) --- */
+.mod-whatsnew { list-style: none; margin: 0; padding: 0; }
+.mod-whatsnew li {
+    position: relative;
+    padding: 0 0 14px 26px;
+    color: var(--text-body);
+    font-size: 0.92rem;
+}
+.mod-whatsnew li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px rgba(139, 195, 74, 0.25);
+}
+.mod-whatsnew li strong { color: var(--text); }
+.mod-live-note {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin: 18px 0 0;
+}
+.mod-live-note a { color: var(--accent); }
+
+/* Visually hidden but screen-reader available */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Inline tab link inside a card ("the Adventures tab walks the loop") */
+.mod-tab-inline { color: var(--accent); font-weight: 700; }
+.mod-tab-inline:hover { color: var(--accent-hover); }
+
+/* ================================================================
+   Community Buildplates page (community.html) — cards rendered by
+   community.js from the community catalog the bot publishes to the
+   GitHub catalog repo (raw.githubusercontent.com).
+   Namespaced .plate-*; same tokens, bevels and square corners as
+   everything above.
+   ================================================================ */
+
+.plate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+/* .card with padding 0, so the thumbnail bleeds to the card edges */
+.plate-card {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 92px;      /* community.html#<ID> anchors clear the sticky nav */
+}
+.plate-card:target { border-color: var(--accent); }
+
+.plate-thumb {
+    display: block;
+    border-bottom: 3px solid var(--border);
+    background: var(--surface-2);
+}
+.plate-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    image-rendering: auto;       /* renders/photos, not pixel art */
+    border: none;
+}
+/* Placeholder when a plate has no (or a broken) thumbnail */
+.plate-thumb-ph {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    background: repeating-linear-gradient(45deg,
+        var(--surface-2) 0 14px, var(--icon-box-bg) 14px 28px);
+    color: var(--disclaimer);
+}
+.plate-thumb-ph svg { width: 42px; height: 42px; }
+
+.plate-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 18px;
+}
+
+.plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 10px;
+}
+.plate-head h3 { margin: 0; }
+
+/* Type badge — same recipe as the .fstat status badges */
+.plate-type {
+    flex: 0 0 auto;
+    display: inline-block;
+    border: 2px solid var(--border);
+    color: var(--muted);
+    padding: 1px 8px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.plate-type-adventure  { border-color: var(--accent); color: var(--accent); }
+.plate-type-buildplate { border-color: var(--lead);    color: var(--lead); }
+.plate-type-both       { border-color: #d9a520;        color: #d9a520; }
+
+.plate-desc {
+    color: var(--text-body);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+.plate-tags { margin: 0; }
+
+.plate-meta {
+    margin-top: auto;             /* pins the author/price row to the card bottom */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+.plate-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+/* Small Discord avatar — circular, like the contributor avatars */
+.plate-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    image-rendering: auto;
+    object-fit: cover;
+}
+.plate-avatar-ph {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--disclaimer);
+    font-size: 0.68rem;
+}
+.plate-price { color: var(--accent); }
+.plate-price-free { color: var(--muted); }
+
+.plate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-top: 2px solid var(--border);
+    padding-top: 12px;
+}
+/* The community ID chip: monospace like the code blocks, so the
+   XXX-XXX code reads as one token */
+.plate-id-chip {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+}
+.plate-id-chip.copied { border-color: var(--accent); color: var(--accent); }
+
+/* ================================================================
+   Community Buildplates — the plate detail view (community.html#<ID>)
+   and the home-page preview door. Same tokens, bevels and square
+   corners as everything above. Namespaced .plate-detail-* / .plate-
+   strip-* / .plate-viewall / .plate-browse.
+   ================================================================ */
+
+/* Home-page preview: the Browse-all door sits clearly BELOW the cards —
+   a breath of space, centered, not glued to the grid. */
+.plate-browse { margin-top: 38px; justify-content: center; }
+
+/* The whole list card is a door to the plate's page (thumbnail and
+   name are real links already; the rest of the card follows). */
+.plate-card { cursor: pointer; }
+a.plate-thumb { color: inherit; text-decoration: none; }
+a.plate-thumb:hover { color: inherit; }
+.plate-link { color: inherit; text-decoration: none; }
+.plate-link:hover { color: var(--accent); text-decoration: none; }
+
+/* The back link above the hero */
+.plate-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 18px;
+}
+.plate-back:hover { color: var(--accent); text-decoration: none; }
+.plate-back svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* The hero: one plate, front and center */
+.plate-detail-hero {
+    display: grid;
+    grid-template-columns: minmax(230px, 340px) 1fr;
+    gap: 30px;
+    align-items: start;
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 26px;
+}
+.plate-detail-figure {
+    margin: 0;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 10px;
+}
+.plate-detail-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--border);
+    image-rendering: auto;
+}
+.plate-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+.plate-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+.plate-detail-head h2 {
+    margin: 0;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1.45rem;
+    overflow-wrap: break-word;
+}
+.plate-detail-desc {
+    color: var(--text-body);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* The fact row: author, price, file size, approval date */
+.plate-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px 22px;
+    margin: 6px 0 0;
+    padding: 14px 0 2px;
+    border-top: 2px solid var(--border);
+}
+.plate-facts > div { min-width: 0; }
+.plate-fact-label {
+    color: var(--muted);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0 0 5px;
+}
+.plate-fact-value {
+    color: var(--text);
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+/* Copy the code / download the file */
+.plate-detail-actions { margin-top: 10px; justify-content: flex-start; }
+
+/* The strip of the other plates — small, scrollable, snap-aligned */
+.plate-strip-title {
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.95rem;
+    margin: 36px 0 14px;
+}
+.plate-strip-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 2px 2px 16px;
+    scroll-snap-type: x mandatory;
+}
+.plate-mini {
+    flex: 0 0 auto;
+    width: 190px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    scroll-snap-align: start;
+    transition: border-color 0.15s, transform 0.15s;
+    text-decoration: none;
+    color: var(--text);
+}
+.plate-mini:hover { border-color: var(--border-accent); transform: translateY(-3px); text-decoration: none; color: var(--text); }
+.plate-mini-name {
+    padding: 10px 12px 4px;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.plate-mini-id {
+    padding: 0 12px 12px;
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+/* The View-all door at the very bottom of the detail view */
+.plate-viewall {
+    margin-top: 36px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 22px 24px 26px;
+    text-align: center;
+}
+.plate-viewall p { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+
+@media (max-width: 800px) {
+    .plate-detail-hero { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    .plate-detail-figure { max-width: 420px; margin: 0 auto; width: 100%; }
+    .plate-mini { width: 170px; }
+}
+
+/* ---- The pager under the grid (pages of 12 — hundreds of cards in
+   one DOM would grind the page down). The buttons wear the site's one
+   button chassis; the current page wears the green panel. ---- */
+.plate-pager {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 30px 0 6px;
+    text-align: center;
+}
+.plate-pager-info {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.plate-pager-btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+.plate-pager-btns .btn,
+.plate-pager-btns .btn-panel { min-width: 44px; }
+.plate-page-cur { cursor: default; }
+.plate-pager .is-disabled { opacity: 0.5; pointer-events: none; }
+.plate-pager-gap { color: var(--muted); padding: 0 2px; }
+
+/* ---- The author profile (#author=…): the author's avatar, name and
+   plate count in a hero, then their plates in the same paged grid. ---- */
+.plate-author-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border-accent);
+    box-shadow: var(--shadow-hero);
+    padding: 24px 26px;
+    margin: 0 0 26px;
+}
+.plate-author-hero .plate-avatar,
+.plate-author-hero .plate-avatar-ph {
+    width: 64px;
+    height: 64px;
+}
+.plate-author-hero .plate-avatar-ph { font-size: 1.35rem; }
+.plate-author-name {
+    margin: 0;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+}
+.plate-author-count { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+/* The unforgeable identity under the display name: the Discord ID
+   the profile is keyed by, in small muted mono digits. */
+.plate-author-id { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; }
+.plate-author-id span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+}
+
+/* The author line on a card (and the Author fact on a plate's page)
+   is a door to that author's profile. */
+a.plate-author { color: inherit; text-decoration: none; }
+a.plate-author:hover { color: var(--accent); text-decoration: none; }
+
+/* ================================================================
+   Adventure guide page (guide.html) — the numbered checklist.
+   Namespaced .guide-*; the number chip reuses the .steps counter
+   box recipe (primary square with a lighter border).
+   ================================================================ */
+
+.guide-progress {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin: 18px 0 22px;
+}
+.guide-progress strong { color: var(--accent); }
+
+.guide-step {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: var(--shadow-card);
+    padding: 20px 22px 22px;
+    margin-bottom: 18px;
+    scroll-margin-top: 92px;      /* #step-n anchors clear the sticky nav */
+}
+
+.guide-step-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.guide-check {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.guide-num {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid var(--primary-hover);
+    font-size: 0.85rem;
+}
+.guide-step-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+.guide-step-head h2 label { cursor: pointer; }
+
+.guide-step-body { font-size: 0.92rem; }
+.guide-step-body p { color: var(--text-body); }
+
+/* A ticked step: the card gets the accent border, the heading dims
+   and the body fades a little — still readable, clearly done */
+.guide-step.done { border-color: var(--border-accent); }
+.guide-step.done .guide-step-head h2 { color: var(--muted); }
+.guide-step.done .guide-step-body { opacity: 0.72; }
+
+
+
+/* ================================================================
+   Community API layer (community-api.js) — the toolbar (sign in /
+   upload), the reaction rows (fire / trophy / downloads), the
+   comments and the profile editor. All of it degrades away when the
+   API is not configured: nothing renders, this CSS stays unused.
+   ================================================================ */
+
+/* The toolbar under the section heading: login chip + Upload door */
+.community-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 22px;
+}
+.community-toolbar:empty { display: none; }
+.login-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-size: 0.85rem;
+}
+.login-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    object-fit: cover;
+}
+.login-hint { color: var(--muted); font-size: 0.8rem; }
+.upload-note {
+    margin: 0;
+    padding: 6px 10px;
+    background: var(--surface);
+    border: 2px solid var(--border-accent);
+    color: var(--text-body);
+    font-size: 0.82rem;
+}
+
+/* Mobile-safe long content: every text surface breaks at any character,
+   and every flex/grid child may shrink — a plate named with a pasted
+   18-digit id (or a long username in the login chip) must never stretch
+   the card, the strip or the whole page wide. Applied to the element AND
+   to its flexible ancestors via min-width: 0, which is what actually
+   lets flex/grid children shrink below their content. */
+.plate-card,
+.plate-card > *,
+.plate-body,
+.plate-body > *,
+.plate-head,
+.plate-head > *,
+.plate-head h3 .plate-link,
+.plate-detail-hero,
+.plate-detail-hero > *,
+.plate-detail-body,
+.plate-detail-body > *,
+.plate-detail-head,
+.plate-detail-head > *,
+.plate-mini,
+.plate-mini > *,
+.hub-post,
+.hub-post > *,
+.hub-admin-row,
+.hub-admin-row > *,
+.plate-comments,
+.plate-comments > *,
+.cookie-consent > * {
+    min-width: 0;
+}
+.plate-head h3 .plate-link { display: inline; }
+.plate-link,
+.plate-detail-head h2,
+.plate-author-name,
+.plate-author-bio,
+.plate-author-links,
+.plate-comment-author,
+.plate-comment-body,
+.plate-mini-name,
+.plate-mini-id,
+.hub-post-title,
+.hub-post-body,
+.hub-profile-name,
+.login-chip span,
+.hub-admin-row-main strong,
+.plate-react-count,
+.plate-id-chip {
+    overflow-wrap: anywhere;
+}
+/* The strips (mini plates) shrink on narrow screens instead of forcing
+   the page wide. */
+.plate-strip-track { max-width: 100%; }
+/* And the page itself never scrolls sideways, whatever lands in it. */
+html, body { overflow-x: hidden; }
+
+/* Reactions: downloads, fire, trophy — their own row under the card's
+   actions (and under the picture in the detail view). Downloads leads,
+   then fire, then trophy; every element the same height (16px icons,
+   shared padding). */
+.plate-reactions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+.plate-react {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 4px 9px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    color: var(--text-body);
+    font-size: 0.8rem;
+    font-family: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.1s;
+}
+.react-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+.plate-react:hover { border-color: var(--accent); }
+.plate-react.is-on { border-color: var(--primary); color: var(--accent); }
+.plate-react-downloads { cursor: default; }
+.plate-react-downloads:hover { border-color: var(--border); }
+.plate-react-count { min-width: 1.2em; text-align: left; }
+
+/* Comments under a plate's detail view */
+.plate-comments {
+    margin: 26px 0 10px;
+    padding: 18px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+}
+.plate-comments-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+.plate-comments-list { display: grid; gap: 10px; margin-bottom: 14px; }
+.plate-comment {
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+}
+.plate-comment-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+.plate-comment-author {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.plate-comment-author:hover { text-decoration: underline; }
+.plate-comment-time { color: var(--muted); font-size: 0.75rem; }
+.plate-comment-body {
+    margin: 0;
+    color: var(--text-body);
+    font-size: 0.92rem;
+    overflow-wrap: break-word;
+}
+.plate-comments-empty { color: var(--muted); margin: 0; font-size: 0.88rem; }
+.plate-comments-form { display: grid; gap: 10px; }
+.plate-comments-input, .profile-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.92rem;
+    resize: vertical;
+}
+.plate-comments-input:focus, .profile-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.plate-comments-status, .profile-status { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.plate-comments-login { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.plate-comments-login a { color: var(--accent); }
+
+/* The profile editor on your own author page */
+.profile-editor {
+    margin: 26px 0 10px;
+    padding: 18px;
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    display: grid;
+    gap: 10px;
+}
+.profile-editor-title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+/* ================================================================
+   The Community Hub (community-hub.html + hub.js) and the gallery's
+   moderation/edit touches (community-api.js).
+   ================================================================ */
+
+/* The hub tabs */
+.hub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 18px;
+}
+.hub-tab {
+    padding: 10px 18px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text-body);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+.hub-tab:hover { border-color: var(--accent); color: var(--text); }
+.hub-tab.is-active {
+    background: var(--primary);
+    border-color: var(--primary-hover);
+    color: #fff;
+}
+.hub-panel { display: none; }
+.hub-panel.is-active { display: block; }
+
+.hub-box {
+    background: var(--panel-tint);
+    border: 3px solid var(--border);
+    padding: 18px;
+    margin-bottom: 18px;
+    display: grid;
+    gap: 10px;
+}
+.hub-box-title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.hub-post-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+.hub-post-delete:hover { color: #ed4245; }
+
+/* The profile head */
+.hub-profile-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.hub-profile-head .login-avatar { width: 48px; height: 48px; }
+.hub-profile-name { margin: 0; font-size: 1.2rem; color: var(--text); }
+.hub-profile-status { margin: 4px 0 0; color: var(--accent); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+
+/* The admin rows */
+.hub-admin-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    margin-bottom: 10px;
+}
+.hub-admin-row-main { flex: 1 1 260px; min-width: 0; }
+.hub-admin-row-main strong { color: var(--text); }
+.hub-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.hub-admin-actions .profile-input { width: auto; min-width: 160px; }
+
+/* The moderation row (report/edit) under a plate's detail actions */
+.plate-moderation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* The edit panel on a plate's detail view */
+.plate-edit-files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-top: 2px solid var(--border);
+    padding-top: 10px;
+}
+.plate-edit-files input[type='file'] { color: var(--text-body); font-size: 0.8rem; max-width: 220px; }
+
+/* The cookie-consent note */
+.cookie-consent {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1200;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 3px solid var(--border-accent);
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+    color: var(--text-body);
+    font-size: 0.85rem;
+}
+.cookie-consent span { flex: 1 1 320px; }
+.cookie-consent button { flex: 0 0 auto; }
+
+/* The profile page: bio + links under the identity, the guestbook below */
+.plate-author-bio {
+    margin: 10px 0 0;
+    color: var(--text-body);
+    font-size: 0.9rem;
+    max-width: 560px;
+}
+.plate-author-links { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
+.plate-author-links a { color: var(--accent); text-decoration: none; }
+.plate-author-links a:hover { text-decoration: underline; }
+
+/* The card-level Delete (admin or the plate's author), at the end of the
+   reaction row */
+.plate-card-delete {
+    margin-left: auto;
+    background: none;
+    border: 2px solid transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+.plate-card-delete:hover { color: #ed4245; border-color: var(--border); }
+.plate-card-delete:disabled { opacity: 0.5; cursor: wait; }
+
+/* The small in-place Delete used on comments and posts (kept from the
+   forum styles — the comment moderation buttons wear it). */
+.hub-post-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+.hub-post-delete:hover { color: #ed4245; }
+
+/* The expired-session hint in the toolbar (token present, bot refused) */
+.session-expired { color: #ffb300; }
