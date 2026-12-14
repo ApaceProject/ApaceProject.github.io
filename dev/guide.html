@@ -129,16 +129,12 @@
         </p>
         <p>
           An adventure is a buildplate with hostile mobs guarding a hidden
-          chest: you build the plate in regular Minecraft, mark the pieces,
-          write the trigger rules, playtest the whole thing in place, and
-          export it as one <code>.buildplate</code> file. This walkthrough
-          covers each step below &mdash; tick the checkboxes as you go.
+          chest: build the plate in regular Minecraft, mark the pieces,
+          write the trigger rules, playtest, export.
         </p>
         <p class="small-note">
           You need the <a href="mod.html">Apace Creator Mod</a> installed
-          (Minecraft Java 1.20.4 with Fabric) &mdash; see
-          <a href="mod.html#tab-docs">How to use</a>. In-game, bare
-          <code>/adventure</code> lists every adventure command.
+          &mdash; see <a href="mod.html#tab-docs">How to use</a>.
         </p>
 
         <p class="guide-progress" id="guideProgress" aria-live="polite">
@@ -163,11 +159,8 @@
               well for adventures.
             </p>
             <p>
-              Then just build &mdash; the buildplate world is an ordinary
-              singleplayer world, so your tools, your mobs and WorldEdit all
-              work. The plate is centered on (0, 0), which means the x/z
-              coordinates your triggers will use later are plate-relative
-              (a 16&times;16 plate spans <code>-8..7</code>); Y is the real height.
+              Then just build &mdash; it is an ordinary singleplayer world,
+              so your tools, your mobs and WorldEdit all work.
             </p>
             <p class="small-note">
               Full setup, including where the jar goes:
@@ -219,10 +212,9 @@
               </div>
             </div>
             <p>
-              No coordinates, no arguments &mdash; the command marks the chest
-              your crosshair is on (about 6 blocks). The rarity tier is
-              <code>&lt;common|uncommon|rare|epic&gt;</code>; or author the
-              loot yourself, entry by entry:
+              The command marks the chest your crosshair is on &mdash; the
+              rarity tier is <code>&lt;common|uncommon|rare|epic&gt;</code>.
+              Or author the loot yourself, entry by entry:
             </p>
             <div class="grid cards-3">
               <div class="codeblock">
@@ -247,22 +239,16 @@
                 <pre><code>/adventure set loot clear</code></pre>
               </div>
             </div>
-            <p>
-              The full <code>/adventure set</code> family:
-              <code>name</code> and <code>author</code> take any text,
-              <code>rarity</code> one of the four tiers, <code>chest</code>
-              marks the reward chest, and <code>loot</code> authors its table
-              &mdash; item ids may be short (<code>apple</code>) or full
-              (<code>minecraft:apple</code>). The description, tags and type
-              of the plate itself are filled on the export screen, not in
-              commands.
+            <p class="small-note">
+              Item ids may be short (<code>apple</code>) or full
+              (<code>minecraft:apple</code>). The plate&rsquo;s description,
+              tags and type are filled on the export screen, not in commands.
             </p>
             <p>
               The placed chest is a <strong>marker, not a container</strong>:
               rewards roll from the rarity when the chest is found, and
               items you leave in it never travel &mdash; <code>/adventure stop</code>
-              hands them back after a playtest. <code>/adventure check</code>
-              notes when the marked chest holds items, so the surprise stays out.
+              hands them back.
             </p>
             <p>
               <strong>The mobs.</strong> Spawn the guardians with plain
@@ -280,12 +266,10 @@
             </div>
             <p>
               <strong>The barriers.</strong> Place <code>minecraft:barrier</code>
-              blocks (from the creative inventory, or with vanilla
-              <code>/setblock</code>) wherever you need them &mdash; they are
-              authoring scaffolding: every barrier inside the plate footprint
-              vanishes for the playtest and returns on <code>/adventure stop</code>.
-              One trick: exactly one barrier on one of the plate&rsquo;s four
-              corner columns also chooses which corner the export&rsquo;s
+              blocks wherever you need them &mdash; they vanish for the
+              playtest and return on <code>/adventure stop</code>. One trick:
+              exactly one barrier on one of the plate&rsquo;s four corner
+              columns also chooses which corner the export&rsquo;s
               <code>preview.png</code> is rendered from.
             </p>
             <p class="small-note">
@@ -369,11 +353,7 @@
             </div>
             <p>
               Paste one statement per block &mdash; need more rules? Use more
-              blocks. The compiler scans the command blocks at
-              <code>/adventure start</code> and at export; each rule&rsquo;s
-              id comes from its block position (<code>cb_&lt;x&gt;_&lt;y&gt;_&lt;z&gt;</code>),
-              which is what <code>/adventure status</code> and error messages
-              print. A welcome message is just an ordinary rule:
+              blocks. A welcome message is just an ordinary rule:
             </p>
             <div class="grid cards-3">
               <div class="codeblock">
@@ -385,10 +365,9 @@
               </div>
             </div>
             <p>
-              Command blocks <strong>never travel into an exported plate</strong>
-              (they are rewritten to air) &mdash; they are authoring scaffolding.
-              Keep them on the plate: a block outside the footprint is
-              invisible to the compiler and survives the export unscathed.
+              Command blocks <strong>never travel into an exported plate</strong>.
+              Keep them inside the plate footprint &mdash; a block outside it
+              is invisible to the compiler.
             </p>
             <p class="small-note">
               The full walkthrough, with every gotcha:
@@ -407,8 +386,7 @@
           <div class="guide-step-body">
             <p>
               <code>/adventure check</code> validates the whole authored
-              adventure &mdash; the green summary, or every problem numbered.
-              Then play it exactly the way Minecraft Earth would have run it:
+              adventure &mdash; then play it through yourself:
             </p>
             <div class="grid cards-3">
               <div class="codeblock">
@@ -442,26 +420,17 @@
             </div>
             <p>
               <code>/adventure start</code> arms the playtest two seconds
-              later: survival mode, mobs awake, the chest hidden under its
-              cover block, your command blocks compiled in, barriers gone.
-              Play it through, then <code>/adventure stop</code> restores
-              the authoring world exactly &mdash; blocks and chest contents
-              back, killed mobs respawned at their authored spots, your
-              game mode back. The reply to <code>/adventure start</code>
-              says how many rules armed &mdash; if it says zero, the
-              compiler sees no command blocks.
+              later: survival mode, mobs awake, the chest hidden, barriers
+              gone. <code>/adventure stop</code> restores the authoring world
+              exactly. The reply to <code>/adventure start</code> says how
+              many rules armed &mdash; if it says zero, the compiler sees no
+              command blocks.
             </p>
             <p class="small-note">
-              An adventure that playtests cleanly exports cleanly &mdash;
-              both flows validate the same authored spec. But export
-              <strong>after</strong> <code>/adventure stop</code>: while a
-              playtest runs, your command blocks are removed from the
-              world (they live in the armed session), so the export screen
-              refuses with a yellow line &mdash; a plate exported
-              mid-playtest would ship <code>adventure.json</code> with
-              empty <code>rules</code>. Since 0.3.10 closing the world
-              mid-playtest is safe too: the blocks are restored before
-              the world saves.
+              Export <strong>after</strong> <code>/adventure stop</code>:
+              while a playtest runs, your command blocks are hidden from the
+              world, so the export screen refuses &mdash; a plate exported
+              mid-playtest would ship without its rules.
             </p>
           </div>
         </section>
@@ -475,12 +444,10 @@
           </div>
           <div class="guide-step-body">
             <p>
-              A pure build needs nothing else &mdash; but publishing to the
-              community requires three more things, and you fill them in on
-              the <strong>export screen</strong> before exporting: a
-              <strong>description</strong>, <strong>tags</strong> and a
-              <strong>type</strong>. The screen warns you about a plate
-              that is still missing them.
+              Publishing to the community requires three things, filled in
+              on the <strong>export screen</strong>: a <strong>description</strong>,
+              <strong>tags</strong> and a <strong>type</strong>. The screen
+              warns you about a plate that is still missing them.
             </p>
             <ul class="mod-whatsnew">
               <li><strong>buildplate</strong> &mdash; a pure build, nothing to play through.</li>
@@ -489,12 +456,8 @@
             </ul>
             <p>
               Tags are short lowercase labels &mdash; <code>parkour</code>,
-              <code>pvp</code>, <code>exploration</code> &mdash; shown on
-              the Community card. The description is what curators and
-              players read first, so write a sentence or two about what
-              happens on the plate. The byline on the Community page comes
-              from your Discord account and is filled in at approval time,
-              so there is nothing to type for it.
+              <code>pvp</code> &mdash; and the description is what players
+              read first: a sentence or two about what happens on the plate.
             </p>
           </div>
         </section>
@@ -516,12 +479,8 @@
             </p>
             <p>
               The file lands in <code>.minecraft/Apace-Creator/Exports/</code>
-              as <code>&lt;name&gt;.buildplate</code>. It carries the clean
-              playable plate for the Apace panel, the authoring part for
-              re-import in the Creator Mod, your adventure as
-              <code>adventure.json</code>, and <code>preview.png</code>
-              &mdash; the 512&times;512 render that becomes the plate&rsquo;s
-              thumbnail on the Community page.
+              as <code>&lt;name&gt;.buildplate</code> &mdash; the playable
+              plate, your adventure and the thumbnail render in one file.
             </p>
             <p class="small-note">
               Import it into your own server from the panel&rsquo;s
@@ -536,27 +495,19 @@
           <div class="guide-step-head">
             <input type="checkbox" class="guide-check" id="gsc8">
             <span class="guide-num" aria-hidden="true">8</span>
-            <h2><label for="gsc8">Submit it on the community Discord</label></h2>
+            <h2><label for="gsc8">Publish it on the community site</label></h2>
           </div>
           <div class="guide-step-body">
             <p>
-              Post the exported file in the community buildplates channel on
-              the <a href="https://discord.gg/5K8HJukMSX" target="_blank" rel="noopener">Apace Discord</a>.
-              The file has to be <strong>1 MB or smaller</strong> &mdash;
-              bigger submissions are refused automatically.
+              Sign in with Discord on the
+              <a href="community.html">Community page</a> and upload the
+              file &mdash; it has to be <strong>1 MB or smaller</strong>.
             </p>
             <p>
-              A curator reviews the plate &mdash; the thumbnail, name, type,
-              description and tags from step 6 &mdash; and approves or
-              rejects it. Once approved, your buildplate is published on the
-              <a href="community.html">Community page</a> with its own
-              six-character code, like <code>1BF-1H9</code>: click the code
-              on the card to copy it, and anyone can import the plate into
-              their Apace panel straight from that code.
-            </p>
-            <p class="small-note">
-              The DM you get on approval links straight to your card &mdash;
-              <code>community.html#&lt;your code&gt;</code>.
+              Your buildplate gets its own six-character code, like
+              <code>1BF-1H9</code>: click the code on the card to copy it,
+              and anyone can import the plate into their Apace panel
+              straight from that code.
             </p>
           </div>
         </section>
