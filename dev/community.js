@@ -67,7 +67,6 @@
   // read anonymously via raw URLs.
   var CATALOG_REPO = 'ApaceProject/buildplates';
   var RAW_BASE = 'https://raw.githubusercontent.com/' + CATALOG_REPO;
-  var DISCORD_URL = 'https://discord.gg/5K8HJukMSX';
 
   // The grid is rendered one page at a time — this many cards per
   // page, pager links under the grid. Hundreds of cards in one DOM
@@ -597,7 +596,7 @@
     // The View-all door at the very bottom.
     html += '<div class="plate-viewall">' +
       '<p>' + (shown.length === 1
-        ? 'This is the only community buildplate in the catalog so far — the next one lands as soon as the curators wave it through.'
+        ? 'This is the only community buildplate in the catalog so far — the next one lands as soon as someone publishes it.'
         : 'One of ' + shown.length + ' community buildplates in the catalog — browse the whole gallery on one page.') + '</p>' +
       '<a class="btn-panel btn-lg" href="#">View all' +
       (shown.length > 1 ? ' ' + shown.length + ' buildplates' : '') + '</a>' +
@@ -624,9 +623,8 @@
     if (!entries.length) {
       html += '<div class="feat-msg">' +
         '<p>No community buildplates by Discord ID ' + escapeHtml(id) + ' yet.</p>' +
-        '<p>Plates land here as soon as the curators wave one of this author&rsquo;s ' +
-        'submissions through &mdash; <a href="' + DISCORD_URL + '" target="_blank" rel="noopener">come by ' +
-        'the Discord</a> and publish one.</p>' +
+        '<p>Plates land here as soon as this author publishes one &mdash; ' +
+        '<a href="guide.html">build one</a> and upload it on the site.</p>' +
       '</div>';
       return html;
     }
@@ -799,21 +797,23 @@
 
   function renderEmpty() {
     if (PREVIEW) {
-      // Home-page preview: keep it one short line — the call to
-      // action lives in the section copy below the container.
+      // Home-page preview: one short line — the door stays even with
+      // an empty catalog, so the section always leads somewhere.
       listRoot.innerHTML =
         '<div class="feat-msg">' +
-          '<p>No community buildplates yet &mdash; the first approved plate ' +
-          'lands here as soon as the curators wave one through.</p>' +
-        '</div>';
+          '<p>No community buildplates yet &mdash; be the first.</p>' +
+        '</div>' +
+        '<div class="hero-actions app-actions plate-browse">' +
+          '<a class="btn-panel btn-lg" href="community.html">' +
+          'Explore community Buildplates' +
+          '</a></div>';
       return;
     }
     listRoot.innerHTML =
       '<div class="feat-msg">' +
         '<p>No community buildplates yet.</p>' +
-        '<p>The first approved plate lands here as soon as the curators wave one through &mdash; ' +
-        '<a href="guide.html">build one</a> and submit it on the ' +
-        '<a href="' + DISCORD_URL + '" target="_blank" rel="noopener">Discord</a>.</p>' +
+        '<p>The first one lands here as soon as it is uploaded &mdash; ' +
+        '<a href="guide.html">build one</a> and publish it right here on the site.</p>' +
       '</div>';
   }
 
@@ -829,7 +829,7 @@
       // BELOW the cards, not glued to them.
       html += '<div class="hero-actions app-actions plate-browse">' +
         '<a class="btn-panel btn-lg" href="community.html">' +
-        'Browse community buildplates' +
+        'Explore community Buildplates' +
         '</a></div>';
       listRoot.innerHTML = html;
       bindImageFallbacks(listRoot);
