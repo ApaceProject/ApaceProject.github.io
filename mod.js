@@ -139,11 +139,12 @@
 // mod-stats.json is regenerated hourly by the "Refresh site stats"
 // workflow — same pattern as contributors.json: the page never asks
 // GitHub anything at runtime, so no rate limit can freeze the number.
-// The span ships empty; a fetch failure just leaves the sentence as is.
+// The chip ships hidden; a fetch failure just leaves the chips row
+// without the counter (nothing stale, no empty rectangle).
 (function () {
   'use strict';
-  var el = document.getElementById('mod-download-count');
-  if (!el || typeof fetch !== 'function') { return; }
+  var chip = document.getElementById('mod-download-chip');
+  if (!chip || typeof fetch !== 'function') { return; }
   fetch('mod-stats.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (res) {
       if (!res.ok) { throw new Error('HTTP ' + res.status); }
@@ -153,8 +154,9 @@
       var n = Number(stats.downloads);
       // Zero or missing: show nothing rather than a lie.
       if (!n) { return; }
-      el.textContent = '(' + n.toLocaleString('en-US') +
-        (n === 1 ? ' download so far) ' : ' downloads so far) ');
+      chip.textContent = '↓ ' + n.toLocaleString('en-US') +
+        (n === 1 ? ' download' : ' downloads');
+      chip.hidden = false;
     })
-    .catch(function () { /* the sentence reads fine without the count */ });
+    .catch(function () { /* the chips row is fine without the counter */ });
 })();
