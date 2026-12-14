@@ -381,8 +381,12 @@
       del.disabled = true;
       api('/api/plates/' + encodeURIComponent(id) + '/delete', { method: 'POST' })
         .then(function (res) {
-          if (res.ok) window.location.reload();
-          else del.disabled = false;
+          if (res.ok) {
+            // Same reason as the detail view's Delete: the catalog
+            // lags behind the API, the tombstone hides the plate now.
+            C.rememberDeleted(id);
+            window.location.reload();
+          } else del.disabled = false;
         })
         .catch(function () { del.disabled = false; });
     });
@@ -1030,8 +1034,13 @@
         del.disabled = true;
         api('/api/plates/' + encodeURIComponent(id) + '/delete', { method: 'POST' })
           .then(function (res) {
-            if (res.ok) window.location.hash = '';
-            else del.disabled = false;
+            if (res.ok) {
+              // The deletion is instant here, the catalog is not
+              // (index.json travels through caches) — remember it
+              // locally so this browser hides the plate immediately.
+              C.rememberDeleted(id);
+              window.location.hash = '';
+            } else del.disabled = false;
           })
           .catch(function () { del.disabled = false; });
       });

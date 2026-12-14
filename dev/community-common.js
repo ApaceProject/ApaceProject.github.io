@@ -118,12 +118,74 @@
     fetch(catalogUrl(), { cache: 'no-cache' })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (parsed) {
-        catalog.plates = parsed && parsed.plates ? parsed.plates : [];
+        catalog.plates = filterDeleted(parsed && parsed.plates ? parsed.plates : []);
       })
       .catch(function () {
         catalog.plates = [];
       })
       .then(then);
+  }
+
+  /* ---------------- the deletion tombstones ---------------- */
+
+  /**
+   * Deletions are instant for the API but not for the catalog: index.json
+   * travels through caches, so a just-deleted plate keeps appearing for
+   * a while. The browser that deleted it therefore remembers the ID
+   * locally (the same storage the login token and the consent live in)
+   * for one hour — filterDeleted() hides those IDs from every catalog
+   * render, and after the hour the entry expires and the long-synced
+   * catalog rules on its own.
+   */
+  var TOMBSTONE_KEY = 'apaceDeleted';
+  var TOMBSTONE_TTL_MS = 60 * 60 * 1000;
+
+  /** A plate id in tombstone form: alphanumerics, upper-case. */
+  function tombstoneId(id) {
+    return String(id).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  }
+
+  /** The live tombstones (id → deleted-at ms), pruned of expired ones. */
+  function readTombstones() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(TOMBSTONE_KEY) || 'null'); } catch (e) { raw = null; }
+    if (!raw || typeof raw !== 'object') return {};
+    var now = Date.now();
+    var live = {};
+    var expired = false;
+    for (var key in raw) {
+      var at = raw[key];
+      if (typeof at === 'number' && now - at < TOMBSTONE_TTL_MS) live[key] = at;
+      else expired = true;
+    }
+    if (expired) writeTombstones(live); // prune the storage in passing
+    return live;
+  }
+
+  function writeTombstones(map) {
+    try { localStorage.setItem(TOMBSTONE_KEY, JSON.stringify(map)); }
+    catch (e) { /* storage unavailable: the catalog just syncs the slow way */ }
+  }
+
+  /** Remembers that THIS browser deleted a plate — the deleting user's local copy of the deletion. */
+  function rememberDeleted(id) {
+    var key = tombstoneId(id);
+    if (!key) return;
+    var map = readTombstones();
+    map[key] = Date.now();
+    writeTombstones(map);
+  }
+
+  /** Drops tombstoned plates from a catalog array (idempotent, safe on anything). */
+  function filterDeleted(catalogPlates) {
+    if (!Array.isArray(catalogPlates)) return catalogPlates;
+    var dead = readTombstones();
+    var any = false;
+    for (var k in dead) { any = true; break; }
+    if (!any) return catalogPlates;
+    return catalogPlates.filter(function (entry) {
+      return !(entry && entry.id && dead[tombstoneId(entry.id)]);
+    });
   }
 
   /** The catalog entry of a plate id (normalized), or null. */
@@ -191,6 +253,8 @@
     catalog: catalog,
     loadCatalog: loadCatalog,
     catalogEntryFor: catalogEntryFor,
+    rememberDeleted: rememberDeleted,
+    filterDeleted: filterDeleted,
     el: el,
     when: when,
     mountConsent: mountConsent,
