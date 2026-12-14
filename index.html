@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apace — Self-Hosted Minecraft Earth Server (dev preview)</title>
+  <title>Apace — Self-Hosted Minecraft Earth Server</title>
   <meta name="description" content="Apace is the easiest and fastest way to play Minecraft Earth™ again — the whole server runs on your phone with the mobile launcher (a PC or Raspberry Pi works too).">
   <meta name="keywords" content="minecraft earth, minecraft earth revival, minecraft earth revival project, minecraft earth server, minecraft earth private server, play minecraft earth, minecraft earth android, minecraft earth ios, minecraft earth apk, apace">
   <meta name="author" content="ApaceProject">
@@ -157,12 +157,20 @@
     </nav>
   </header>
 
-  <!-- Dev preview strip — only on the dev branch -->
-  <div class="dev-banner">
+  <!-- Dev preview strip — un-hidden only on the /dev mirror -->
+  <div class="dev-banner" hidden>
     <span class="dev-banner-dot" aria-hidden="true"></span>
     <span><strong>Dev preview</strong> — this copy of the site tracks the <code>dev</code> branches (feature status included).</span>
     <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
   </div>
+  <script>
+    // The dev-preview strip ships hidden; un-hide it on the /dev mirror
+    // of this site so the stable copy never announces itself as dev.
+    if (location.pathname.split('/')[1] === 'dev') {
+      document.querySelector('.dev-banner').hidden = false;
+      document.title += ' (dev preview)';
+    }
+  </script>
 
   <main id="main">
     <!-- ============================== HERO ============================== -->
