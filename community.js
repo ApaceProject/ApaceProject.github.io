@@ -108,6 +108,29 @@
   // The whole catalog once fetched (null while loading, [] on failure).
   var plates = [];
 
+  // Grid sorting: 'latest' (approved first — newest plates lead) or a
+  // counter from the community API ('downloads' | 'likes' | 'trophies',
+  // descending). 'likes' is what the site calls a fire. The counters for
+  // sorting live in statById, fetched once per catalog load; until they
+  // arrive the grid just renders (zeros), then re-sorts in place.
+  var SORT_KEYS = ['latest', 'downloads', 'likes', 'trophies'];
+  var sortKey = 'latest';
+  var statById = {};
+
+  // The sort control (community.html, above the grid): its buttons ARE
+  // hash links, so the router owns everything — a click changes the hash,
+  // route() re-renders the grid and repaints the active button.
+  var sortBar = document.getElementById('community-sort');
+  function updateSortButtons() {
+    if (!sortBar) return;
+    var buttons = sortBar.querySelectorAll('.sort-btn');
+    for (var i = 0; i < buttons.length; i++) {
+      var on = buttons[i].getAttribute('data-sort') === sortKey;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
   /**
    * The catalog as it may be SHOWN: the raw array minus this browser's
    * deletion tombstones (community-common.js — a plate deleted here
@@ -261,6 +284,13 @@
     var raw = hash.slice(1);
     var m = /^page=(\d+)$/.exec(raw);
     if (m) return { view: 'grid', page: parseInt(m[1], 10) };
+    var sm = /^sort=([a-z]+)(?:&page=(\d+))?$/.exec(raw);
+    if (sm) {
+      // An unknown key degrades to 'latest' — a link like #sort=old is
+      // just outdated, not an error.
+      var key = SORT_KEYS.indexOf(sm[1]) === -1 ? 'latest' : sm[1];
+      return { view: 'grid', sort: key, page: sm[2] === undefined ? null : parseInt(sm[2], 10) };
+    }
     if (/^author=/.test(raw)) {
       // The route key is the author's Discord ID — digits only, so
       // no & or # ever hides inside it.
@@ -278,9 +308,10 @@
     return { view: 'grid', page: null };
   }
 
-  // The pager's href builders — plain hash links.
+  // The pager's href builders — plain hash links. A sorted grid keeps its
+  // sort through page turns (the control above the grid mirrors it).
   function pageHref(page) {
-    return '#page=' + page;
+    return sortKey === 'latest' ? '#page=' + page : '#sort=' + sortKey + '&page=' + page;
   }
 
   function authorHref(id, page) {
@@ -817,13 +848,68 @@
       '</div>';
   }
 
-  function renderList() {
-    var entries = visiblePlates().filter(isPlainObject);
-    if (!entries.length) { renderEmpty(); return; }
+  function approvedAtOf(entry) {
+    var t = Date.parse(entry.approvedAt);
+    return Number.isNaN(t) ? 0 : t;
+  }
 
+  // The grid's order: 'latest' leads with the newest approvals, a counter
+  // sort ('downloads' | 'likes' = fires | 'trophies') descends by it — the
+  // approval date always breaks ties, so plates that never collected the
+  // counter keep a stable, sensible order instead of jumping around.
+  function sortedForGrid(entries) {
+    var keyed = entries.map(function (entry, index) { return { entry: entry, index: index }; });
+    keyed.sort(function (a, b) {
+      var diff = 0;
+      if (sortKey === 'latest') {
+        diff = approvedAtOf(b.entry) - approvedAtOf(a.entry);
+      } else {
+        var stat = sortKey === 'likes' ? 'fire' : sortKey === 'trophies' ? 'trophy' : 'downloads';
+        diff = ((statById[b.entry.id] || {})[stat] || 0) - ((statById[a.entry.id] || {})[stat] || 0);
+      }
+      if (diff !== 0) return diff;
+      diff = approvedAtOf(b.entry) - approvedAtOf(a.entry);
+      if (diff !== 0) return diff;
+      return a.index - b.index;
+    });
+    return keyed.map(function (pair) { return pair.entry; });
+  }
+
+  // Sorting by a counter needs every plate's counters, not only the ones
+  // in the DOM (that is what the reaction row paints). One batched
+  // /api/plates/stats call per 100 plates, merged into statById; a slow
+  // or unreachable API never blocks the grid — it renders at once with
+  // zeros and re-sorts in place if the counters arrive later.
+  function loadGridStats() {
+    if (PREVIEW) return;
+    var core = window.ApaceCommunity;
+    if (!core || typeof core.api !== 'function') return;
+    var ids = plates.map(function (entry) { return entry.id; }).filter(Boolean);
+    for (var start = 0; start < ids.length; start += 100) {
+      (function (chunk) {
+        var query = chunk.map(function (id) { return 'ids=' + encodeURIComponent(id); }).join('&');
+        core.api('/api/plates/stats?' + query)
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (payload) {
+            if (!payload || !payload.stats) return;
+            Object.keys(payload.stats).forEach(function (id) { statById[id] = payload.stats[id]; });
+            // The counters landed after the grid painted — re-sort it.
+            if (sortKey !== 'latest' && currentView.kind === 'grid') {
+              lastRender = null;
+              route();
+            }
+          })
+          .catch(function () { /* offline — the grid keeps the order it has */ });
+      })(ids.slice(start, start + 100));
+    }
+  }
+
+  function renderList() {
     if (PREVIEW) {
+      var shown = visiblePlates().filter(isPlainObject);
+      if (!shown.length) { renderEmpty(); return; }
       var html = '<div class="plate-grid">' +
-        entries.slice(0, PREVIEW_CARDS).map(function (e) { return cardHtml(e, 'community.html#'); }).join('') +
+        shown.slice(0, PREVIEW_CARDS).map(function (e) { return cardHtml(e, 'community.html#'); }).join('') +
         '</div>';
       // The one door from the home page to the full catalog — clearly
       // BELOW the cards, not glued to them.
@@ -836,6 +922,10 @@
       bindIdChips(listRoot);
       return;
     }
+
+    var entries = sortedForGrid(visiblePlates().filter(isPlainObject));
+    if (!entries.length) { renderEmpty(); return; }
+    if (sortBar) sortBar.hidden = false;
 
     currentView.page = gridPage = clampPage(gridPage, entries.length);
     listRoot.innerHTML = gridHtml(entries, gridPage, pageHref);
@@ -931,7 +1021,8 @@
       gridPage = clampPage(page, visiblePlates().filter(isPlainObject).length);
     }
     currentView.page = gridPage;
-    var sig = 'grid:' + gridPage;
+    // The sort is part of the signature: same page, new sort must re-render.
+    var sig = 'grid:' + gridPage + ':' + sortKey;
     if (sig !== lastRender) {
       renderList();
     }
@@ -965,12 +1056,18 @@
       return;
     }
     // The plain grid. A hash that does not name a page (e.g. #top,
-    // the skip link, Back to top) keeps the page you were on.
+    // the skip link, Back to top) keeps the page you were on; one that
+    // does not name a sort keeps the sort you chose (the buttons above
+    // the grid stay in sync either way). Switching the sort lands you
+    // back on page one — page three of a re-sorted grid is a lottery.
+    if (r.sort) sortKey = r.sort;
+    updateSortButtons();
     var wasPage = currentView.kind === 'grid' ? gridPage : null;
-    var target = (typeof r.page === 'number') ? r.page : gridPage;
+    var sortChanged = currentView.kind === 'grid' && currentView.sort !== sortKey;
+    var target = (typeof r.page === 'number') ? r.page : (sortChanged ? 1 : gridPage);
     showList(target);
     var gridTurn = wasPage !== null && wasPage !== gridPage;
-    currentView = { kind: 'grid', key: null, page: gridPage };
+    currentView = { kind: 'grid', key: null, page: gridPage, sort: sortKey };
     if (gridTurn) scrollTopOf(listRoot);
   }
 
@@ -1031,6 +1128,7 @@
           throw new Error('malformed community index');
         }
         plates = data.plates.filter(isPlainObject);
+        loadGridStats();
         route();
       })
       .catch(function (err) {

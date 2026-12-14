@@ -147,11 +147,22 @@
              sign-in / upload door. Empty until JavaScript fills it. -->
         <div id="community-toolbar" class="community-toolbar"></div>
 
+        <!-- The grid's sort control (community.js): plain hash links, so
+             the router owns the re-render. Hidden until the catalog
+             renders (a dead control over an empty gallery says nothing). -->
+        <div id="community-sort" class="community-sort" hidden>
+          <span class="sort-label">Sort</span>
+          <a class="sort-btn" href="#sort=latest" data-sort="latest">Latest</a>
+          <a class="sort-btn" href="#sort=downloads" data-sort="downloads">Downloads</a>
+          <a class="sort-btn" href="#sort=likes" data-sort="likes">Likes</a>
+          <a class="sort-btn" href="#sort=trophies" data-sort="trophies">Trophies</a>
+        </div>
+
         <div id="community-list">
           <div class="tool-card">
             <div>
               <h3>Built something? Publish it.</h3>
-              <p>Export a <code>.buildplate</code> in the Creator Mod and post it on the Discord.</p>
+              <p>Export a <code>.buildplate</code> in the Creator Mod and upload it right here &mdash; sign in above.</p>
             </div>
             <div class="hero-actions app-actions mod-actions">
               <a class="btn-panel btn-lg" href="guide.html">Create an adventure from scratch</a>
