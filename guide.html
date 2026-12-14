@@ -447,11 +447,21 @@
               Play it through, then <code>/adventure stop</code> restores
               the authoring world exactly &mdash; blocks and chest contents
               back, killed mobs respawned at their authored spots, your
-              game mode back.
+              game mode back. The reply to <code>/adventure start</code>
+              says how many rules armed &mdash; if it says zero, the
+              compiler sees no command blocks.
             </p>
             <p class="small-note">
               An adventure that playtests cleanly exports cleanly &mdash;
-              both flows validate the same authored spec.
+              both flows validate the same authored spec. But export
+              <strong>after</strong> <code>/adventure stop</code>: while a
+              playtest runs, your command blocks are removed from the
+              world (they live in the armed session), so the export screen
+              refuses with a yellow line &mdash; a plate exported
+              mid-playtest would ship <code>adventure.json</code> with
+              empty <code>rules</code>. Since 0.3.10 closing the world
+              mid-playtest is safe too: the blocks are restored before
+              the world saves.
             </p>
           </div>
         </section>
