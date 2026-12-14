@@ -6,16 +6,16 @@
      The Trigger Builder is deliberately NOT a tab-panel here —
      it is its own subpage (trigger-builder.html), reached via
      the tab bar link.
-   - The Progress tab fetches the RAW README of the Creator Mod
-     (cache-busted), extracts the "## What's new" section and
-     re-renders the list. The static list already in the page is
+   - The Progress tab fetches the generated mod-stats.json (release
+     notes + download count, refreshed hourly by the site-stats
+     workflow — the README no longer carries a changelog) and renders
+     the latest release notes. The static list already in the page is
      the no-JS / offline snapshot and stays if the fetch fails.
    ============================================================ */
 (function () {
   'use strict';
 
-  var README_URL  = 'https://raw.githubusercontent.com/ApaceProject/Apace-Creator-Mod/main/README.md';
-  var README_LINK = 'https://github.com/ApaceProject/Apace-Creator-Mod#whats-new';
+  var RELEASES_URL = 'https://github.com/ApaceProject/Apace-Creator-Mod/releases';
 
   /* ---------------- tabs ---------------- */
 
@@ -90,44 +90,29 @@
     return html;
   }
 
-  // "## What's new" until the next "## " heading
-  function extractWhatsNew(md) {
-    var start = md.indexOf("## What's new");
-    if (start === -1) { return ''; }
-    var body = md.slice(start + 14);
-    var next = body.indexOf('\n## ');
-    if (next !== -1) { body = body.slice(0, next); }
-    return body.trim();
-  }
-
   function loadProgress() {
     var list = document.getElementById('modWhatsNew');
     var note = document.getElementById('modLiveNote');
     if (!list || !note || typeof fetch !== 'function') { return; }
 
-    fetch(README_URL + '?t=' + Date.now(), { cache: 'no-store' })
+    fetch('mod-stats.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) { throw new Error('HTTP ' + res.status); }
-        return res.text();
+        return res.json();
       })
-      .then(function (md) {
-        var section = extractWhatsNew(md);
-        if (!section) { throw new Error("No What's new section"); }
-        var html = renderLite(section);
-        if (!html) { throw new Error('Empty section'); }
-        // The static element is already a <ul>: if renderLite produced its
-        // own wrapper <ul>, use only the inner <li> items.
-        if (html.indexOf('<ul') === 0) {
-          html = html.replace(/^<ul[^>]*>/, '').replace(/<\/ul>$/, '');
-        }
-        list.innerHTML = html;
-        note.innerHTML = 'Pulled live just now from the <a href="' + README_LINK +
-          '" target="_blank" rel="noopener">Creator Mod README</a> (' +
-          new Date().toLocaleDateString() + ').';
+      .then(function (stats) {
+        if (!stats.notes) { throw new Error('No release notes'); }
+        // Drop the release's own "## Scope" heading — the tab already
+        // has a title; the meat starts with the intro paragraph.
+        var body = String(stats.notes).replace(/^## [^\n]*\n+/, '');
+        list.innerHTML = renderLite(body);
+        note.innerHTML = 'Pulled live just now from the <a href="' + RELEASES_URL +
+          '" target="_blank" rel="noopener">' + (stats.version || 'latest') +
+          ' release notes</a> (' + new Date().toLocaleDateString() + ').';
       })
       .catch(function () {
-        // Offline / rate limited: the static snapshot stays; say so.
-        note.textContent = 'Showing the snapshot baked into the page — the live README could not be fetched. Read it on GitHub instead.';
+        // Offline / stale file: the static snapshot stays; say so.
+        note.textContent = 'Showing the snapshot baked into the page — the release notes could not be fetched. Read them on GitHub instead.';
       });
   }
 
