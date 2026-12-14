@@ -84,12 +84,19 @@
     </nav>
   </header>
 
-  <!-- Dev preview strip — only on the dev branch -->
-  <div class="dev-banner">
+  <!-- Dev preview strip — un-hidden only on the /dev mirror -->
+  <div class="dev-banner" hidden>
     <span class="dev-banner-dot" aria-hidden="true"></span>
     <span><strong>Dev preview</strong> — this page is part of the <code>dev</code> site.</span>
     <a href="https://apaceproject.github.io/">Stable site &rarr;</a>
   </div>
+  <script>
+    // The dev-preview strip ships hidden; un-hide it on the /dev mirror
+    // of this site so the stable copy never announces itself as dev.
+    if (location.pathname.split('/')[1] === 'dev') {
+      document.querySelector('.dev-banner').hidden = false;
+    }
+  </script>
 
   <main id="main">
     <section class="section">
