@@ -1,0 +1,41 @@
+name: Refresh contributors
+
+# The "Who makes Apace?" cards read contributors.json — a static file,
+# committed to this repository. Browsers used to call the GitHub API
+# directly (anonymous, 60/h per IP) and rate-limited into stale data;
+# this workflow is the only thing that talks to the API now, with the
+# workflow token, roughly every hour.
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main (the branch Pages serves)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Regenerate contributors.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/update-contributors.py
+
+      - name: Commit and push when the file changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contributors.json
+          if git diff --cached --quiet; then
+            echo "contributors.json is up to date"
+            exit 0
+          fi
+          git commit -m "chore(site): refresh contributors.json"
+          git push
