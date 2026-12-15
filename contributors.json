@@ -3,7 +3,7 @@
     "login": "KotPasztet",
     "avatar_url": "https://avatars.githubusercontent.com/u/74453790?v=4",
     "html_url": "https://github.com/KotPasztet",
-    "contributions": 783
+    "contributions": 788
   },
   {
     "login": "BitcoderCZ",
@@ -40,5 +40,11 @@
     "avatar_url": "https://avatars.githubusercontent.com/u/135348722?v=4",
     "html_url": "https://github.com/VoltacceptYT",
     "contributions": 2
+  },
+  {
+    "login": "github-actions[bot]",
+    "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+    "html_url": "https://github.com/apps/github-actions",
+    "contributions": 1
   }
 ]
