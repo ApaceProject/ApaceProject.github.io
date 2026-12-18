@@ -30,15 +30,15 @@
     "contributions": 10
   },
   {
-    "login": "cosmetide",
-    "avatar_url": "https://avatars.githubusercontent.com/u/186645399?v=4",
-    "html_url": "https://github.com/cosmetide",
-    "contributions": 9
-  },
-  {
     "login": "github-actions[bot]",
     "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
     "html_url": "https://github.com/apps/github-actions",
+    "contributions": 10
+  },
+  {
+    "login": "cosmetide",
+    "avatar_url": "https://avatars.githubusercontent.com/u/186645399?v=4",
+    "html_url": "https://github.com/cosmetide",
     "contributions": 9
   },
   {
