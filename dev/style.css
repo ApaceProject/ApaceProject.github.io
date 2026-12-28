@@ -1035,42 +1035,77 @@ html.dark .fstat.s-not { border-color: #d95d5d; color: #d95d5d; }
 .footer-legal .disclaimer { font-size: 0.75rem; color: #7d8660; }
 
 /* ---------- Who makes Apace (live GitHub contributors) ---------- */
-.contrib-lead { color: var(--muted); }
+.contrib-lead {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: -16px 0 24px;   /* tucks the project-lead line under the .section-sub gap */
+}
 .contrib-lead a { font-weight: 700; }
 
 .contrib-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
     margin: 26px 0 0;
 }
 .contrib-card {
-    display: grid;
-    grid-template-columns: 48px 1fr;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 8px;
+    padding: 22px 10px 16px;
     background: var(--surface);
     border: 3px solid var(--border);
     box-shadow: var(--shadow-card);
-    padding: 16px;
+    text-align: center;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.15s;
 }
-.contrib-card:hover { border-color: var(--border-accent); }
+.contrib-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-3px);
+    text-decoration: none;
+    color: var(--text);
+}
 .contrib-avatar {
-    width: 48px; height: 48px;
-    border: 3px solid var(--border);
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;          /* circular avatars */
+    border: 3px solid var(--border-accent);
     background: var(--surface-2);
+    image-rendering: auto;       /* photos, not pixel art */
 }
-.contrib-login { font-size: 0.9rem; word-break: break-all; }
-.contrib-count { font-size: 0.78rem; color: var(--muted); }
-.contrib-count strong { color: var(--accent); }
-.contrib-count-label { color: var(--disclaimer); }
-.contrib-note { margin: 6px 0 0; font-size: 0.7rem; color: var(--muted); }
+.contrib-login {
+    color: var(--accent-soft);
+    font-size: 0.85rem;
+    word-break: break-word;
+}
+.contrib-count {
+    color: var(--lead);
+    font-size: 0.95rem;
+    line-height: 1.3;
+}
+.contrib-count-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+.contrib-note {
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    margin-top: 2px;
+    padding: 0 4px;
+}
 .contrib-msg {
-    background: var(--surface);
+    background: var(--panel-tint);
     border: 3px solid var(--border);
     box-shadow: var(--shadow-card);
     padding: 22px 24px;
     color: var(--muted);
+    text-align: center;
 }
 .contrib-msg p { margin: 0; }
 .contrib-cached { font-size: 0.75rem; color: var(--disclaimer); margin: 14px 0 0; }
