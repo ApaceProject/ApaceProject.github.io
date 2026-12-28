@@ -62,7 +62,7 @@
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
   <link rel="preconnect" href="https://api.github.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
   <script>
     // Theme button — same mechanism as the Apace panel: html.dark class +
     // localStorage("darkMode"). Runs before first paint to avoid a flash.
@@ -207,8 +207,10 @@
             </a>
           </div>
         </div>
-        <!-- The meadow the hero plate hovers over: flowers, tufts, two oaks -->
-        <img class="meadow" src="assets/sprites/meadow.png" alt="" width="420" height="120" aria-hidden="true">
+        <!-- The world the hero plate hovers over: a real Minecraft Earth
+             AR scene on a park lawn (art fetched from the web). -->
+        <img class="hero-ground" src="assets/art/ar-world.jpg" alt=""
+             width="1680" height="1120" aria-hidden="true" loading="lazy">
       </div>
     </section>
 
@@ -247,7 +249,7 @@
     </section>
 
     <!-- ============================ WHY APACE =========================== -->
-    <section id="why" class="section">
+    <section id="why" class="section art-band">
       <div class="container">
         <h2>Why Apace?</h2>
         <p class="section-sub">
