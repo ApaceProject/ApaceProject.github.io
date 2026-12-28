@@ -459,30 +459,6 @@ html.dark .hero-ground {
             drop-shadow(0 12px 0 rgba(0, 0, 0, 0.35));
 }
 
-/* a full-width band of real world art behind a section's cards */
-.art-band {
-    position: relative;
-    background:
-        linear-gradient(180deg,
-            rgba(21, 30, 14, 0.58) 0%,
-            rgba(21, 30, 14, 0.42) 45%,
-            rgba(21, 30, 14, 0.66) 100%),
-        url('assets/art/valley.jpg') center 38% / cover no-repeat;
-    border-top: 3px solid var(--border);
-    border-bottom: 3px solid var(--border);
-    box-shadow: inset 0 6px 24px rgba(28, 40, 18, 0.4);
-    padding: 58px 0 34px;
-}
-html.dark .art-band {
-    background:
-        linear-gradient(180deg,
-            rgba(16, 24, 9, 0.62) 0%,
-            rgba(16, 24, 9, 0.78) 100%),
-        url('assets/art/valley.jpg') center 38% / cover no-repeat;
-}
-.art-band .section-sub { color: rgba(248, 245, 233, 0.92); text-shadow: 0 2px 0 rgba(28, 40, 18, 0.55); }
-.art-band h2 { color: #fff; text-shadow: 0 2px 0 rgba(28, 40, 18, 0.6); }
-
 /* the hero content plate itself */
 .hero-panel {
     position: relative;
