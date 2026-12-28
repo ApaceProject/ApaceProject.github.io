@@ -168,7 +168,7 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
        site's shared element rules win; the reskin block below loads last
        and dresses the tool in the panel's own design. ===== -->
   <link rel="icon" type="image/png" href="assets/Apace_Favicon.png">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=21">
   <script>
     // Theme button — same mechanism as the Apace panel and the site.
     (function () {
@@ -241,6 +241,7 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
       --bd:     var(--border,  #3a3a3a);
       --bd2:    #4a4a4a;
       --tx:     var(--text,   #e0e0e0);
+      --mut:    var(--muted,  #9a9ab0);
       --dim:    var(--disclaimer, #707070);
       --grn:    var(--accent, #8bc34a);
       --grn-b:  var(--accent-hover, #aed581);
@@ -295,6 +296,33 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:.82rem;text-align:center;lin
       border-image: url('assets/button-neutral-default.png') 4 4 8 4 / 4px 4px 8px 4px stretch;
     }
     .chk input { accent-color: var(--accent, #8bc34a); }
+
+    /* Daylight (light theme) mapping — the builder follows the site's
+       light / dark / auto cycle. On the daylight meadow theme the
+       tool's own fixed-dark surfaces map to cream plates; the command
+       preview and the error strip stay dark (command-block look). */
+    html:not(.dark){
+      --in:   #efe9d3;
+      --row:  rgba(70, 85, 58, 0.10);
+      --bd2:  #5a6a3a;
+    }
+    html:not(.dark) .panel { background: var(--surface); }
+    html:not(.dark) details { background: var(--surface-2); }
+    html:not(.dark) th { background: rgba(70, 85, 58, 0.14); color: var(--muted); }
+    html:not(.dark) .btn.add { background: #8a9270; color: #fff; }
+    html:not(.dark) .btn.add:hover { background: #9aa27e; color: #fff; }
+    html:not(.dark) .btn-del { background: rgba(255, 255, 255, 0.55); color: #6f7a5c; box-shadow: 0 2px 0 rgba(70, 85, 58, 0.25); }
+    html:not(.dark) .btn-del:hover { background: #f3d9d9; color: #c5443e; border-color: #c5443e; }
+    html:not(.dark) code { background: #e7e2cc; border-color: #5a6a3a; color: #2f7a1c; }
+    html:not(.dark) h1 { text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.45); }
+    html:not(.dark) h2 { text-shadow: none; }
+    html:not(.dark) .badge.live { background: rgba(124, 194, 74, 0.18); color: #2f7a1c; border-color: #7cc24a; }
+    html:not(.dark) .badge.latched { background: rgba(217, 165, 32, 0.18); color: #8a5a10; border-color: #d9a520; }
+    html:not(.dark) .in.bad { background: #f3d9d9; }
+    html:not(.dark) .hint, html:not(.dark) .mini { color: var(--muted); }
+    html:not(.dark) .chk input { accent-color: #3B8526; }
+    html:not(.dark) .previewHead .pt { color: #c9d8b2; }
+    html:not(.dark) header .creeper { border-color: #46553a; box-shadow: 0 4px 0 rgba(70, 85, 58, 0.3); }
   </style>
 
 </head>
