@@ -62,7 +62,7 @@
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <!-- The "Who makes Apace?" section fetches contributors from here at runtime -->
   <link rel="preconnect" href="https://api.github.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <script>
     // Theme button — same mechanism as the Apace panel: html.dark class +
     // localStorage("darkMode"). Runs before first paint to avoid a flash.
@@ -175,14 +175,20 @@
   <main id="main">
     <!-- ============================== HERO ============================== -->
     <section class="hero">
-      <!-- The daylight sky scene: drifting pixel clouds + the pixel sun
-           (decorative only, aria-hidden). The dusk theme repaints them. -->
-      <div class="cloud c1" aria-hidden="true"></div>
-      <div class="cloud c2" aria-hidden="true"></div>
-      <div class="cloud c3" aria-hidden="true"></div>
-      <div class="pixel-sun" aria-hidden="true"></div>
-      <div class="float-plate fp1" aria-hidden="true"></div>
-      <div class="float-plate fp2" aria-hidden="true"></div>
+      <!-- The daylight sky scene — real pixel-art sprites: a warm sun
+           with rays, drifting clouds, and (in dusk) pixel stars. -->
+      <div class="sky" aria-hidden="true">
+        <img class="cloud c1" src="assets/sprites/cloud-96.png" alt="">
+        <img class="cloud c2" src="assets/sprites/cloud-128.png" alt="">
+        <img class="cloud c3" src="assets/sprites/cloud-72.png" alt="">
+        <img class="cloud c4" src="assets/sprites/cloud-72.png" alt="">
+        <img class="pixel-sun" src="assets/sprites/sun.png" alt="">
+        <img class="pixel-moon" src="assets/sprites/moon.png" alt="">
+        <img class="sky-star s1" src="assets/sprites/star.png" alt="">
+        <img class="sky-star s2" src="assets/sprites/star.png" alt="">
+        <img class="sky-star s3" src="assets/sprites/star.png" alt="">
+        <img class="sky-star s4" src="assets/sprites/star.png" alt="">
+      </div>
       <div class="container">
         <div class="hero-panel">
           <img class="hero-banner" src="assets/Apace_Banner.png"
@@ -201,10 +207,10 @@
             </a>
           </div>
         </div>
+        <!-- The meadow the hero plate hovers over: flowers, tufts, two oaks -->
+        <img class="meadow" src="assets/sprites/meadow.png" alt="" width="420" height="120" aria-hidden="true">
       </div>
     </section>
-
-    <div class="dirt-divider" aria-hidden="true"></div>
 
     <!-- ============================= ABOUT ============================== -->
     <section id="about" class="section">
